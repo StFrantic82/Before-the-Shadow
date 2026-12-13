@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'Ombre de Dol Guldur — prototype jouable</title>
+<meta name="claude:search" content="Prototype jouable et illustré d'un jeu de société de deckbuilding et d'aventure en Terre du Milieu, en français, anglais ou italien. De 2 à 4 joueurs, humains ou IA, jouent à tour de rôle sur un même écran autour d'une carte du sud de Mirkwood : déplacer son héros, jouer ses cartes pour le mouvement, les icônes ou l'effet, recruter, repousser les menaces et gagner des étoiles pendant que l'Ombre avance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cinzel+Decorative:wght@700&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9ddbf,#17130e);--panel:light-dark(#f6edd7,#241d15);--ink:light-dark(#2b2418,#efe5cc);--mute:light-dark(#5e523e,#b9ab8e);--line:light-dark(#cdbb94,#4a3d2b);--acc:#8e2a2a;--gold:#b8892a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;margin:0;line-height:1.1}
+button{font:inherit;cursor:pointer;border-radius:8px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);padding:6px 12px;min-height:40px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:12px 18px;background:#241e16;color:#efe5cc}
+header h1{font-size:22px;color:#efe5cc}
+.track{display:flex;gap:3px;align-items:center}
+.track span{width:26px;height:26px;display:grid;place-items:center;border:2px solid #6b5e48;border-radius:6px;font:700 13px Cinzel,serif}
+.track span.on{background:#4a1e3a;border-color:#b57bc9;color:#fff}
+.track span.m4{border-color:#b57bc9}.track span.m7{border-color:#e2cb73}.track span.m10{border-color:#c0504d}
+.scores{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;padding:14px;max-width:1500px;margin:auto}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+#map svg{width:100%;height:auto;display:block}
+.loc{cursor:pointer}.loc:focus-visible rect{stroke:var(--gold);stroke-width:4}
+.side{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{width:150px;border:2px solid var(--ink);border-radius:10px;background:light-dark(#fbf6e9,#2e251b);padding:7px;display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.25}
+.card.hero{border-color:var(--acc)}.card.cor{border-color:#7a3f8a;background:light-dark(#efe3f2,#2c1d31)}
+.card .t{display:flex;gap:6px;align-items:center}
+.art{border-radius:7px;overflow:hidden;line-height:0;border:1px solid var(--line)}.art svg{width:100%;height:auto;display:block}
+.sart{max-width:320px;margin:0 auto 10px}
+.card .mv{flex:none;width:26px;height:26px;border-radius:50%;background:#2b2418;color:#f6edd7;display:grid;place-items:center;font:700 13px Cinzel,serif;border:2px solid var(--gold)}
+.card .n{font-weight:700;font-size:13.5px}.card .k{font-size:11px;color:var(--mute)}
+.card .fx{color:var(--mute);font-size:12px;min-height:30px}
+.kw{margin-top:4px;padding:2px 4px;border-left:3px solid var(--line);font-size:11.5px;color:var(--ink)}.kw.on{border-color:#5a9a4b;background:light-dark(#e3f0d8,#24361e)}
+.card .b{display:flex;gap:4px;flex-wrap:wrap}.card .b button{min-height:32px;padding:2px 6px;font-size:12px;border-width:1px}
+.ic{display:inline-flex;vertical-align:middle}
+.pool{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:700}
+.act{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.act:first-child{border-top:0}.act small{color:var(--mute);display:block;font-weight:400}
+#log{max-height:200px;overflow:auto;font-size:13px;color:var(--mute)}#log p{margin:2px 0}
+.who{display:flex;gap:10px;align-items:center}
+.dot{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid #fff;display:inline-block;vertical-align:middle}
+.prog{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:4px;font-size:12px}
+.prog div{border:1px solid var(--line);border-radius:6px;padding:3px 5px}.prog .on{background:var(--gold);color:#2b2418;border-color:var(--gold)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:16px;z-index:9}
+#modal.open{display:grid}#modal .box{max-width:560px;width:100%;max-height:90vh;overflow:auto}
+#modal h2{font-size:20px;margin-bottom:8px}#modal .opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#setup .box{display:flex;flex-direction:column;gap:12px}
+select,input{font:inherit;font-size:16px;padding:6px;border-radius:8px;border:1px solid var(--line);background:light-dark(#fff,#2e251b);color:var(--ink);min-height:40px}
+details summary{cursor:pointer;font-weight:700}
+.note{font-size:13px;color:var(--mute)}
+.flags{display:flex;gap:10px}
+.flags button{display:flex;gap:8px;align-items:center;border-width:2px}
+.flags button[aria-pressed=true]{border-color:var(--acc);background:light-dark(#fff,#3a2c20)}
+.flags svg{width:30px;height:20px;border:1px solid #0003;border-radius:2px}
+.aibadge{font-size:11px;background:#2b2418;color:#efe5cc;border-radius:5px;padding:1px 5px;margin-left:4px}
+#think{font-weight:700;color:var(--acc)}
+#tip{position:fixed;z-index:40;max-width:300px;background:#241e16;color:#efe5cc;border:1px solid #6b5e48;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px #0006;display:none}
+#tip b{color:#f3d98a}#tip .ic svg{background:#f6edd7;border-radius:3px}
+[data-tip],[data-tipf]{cursor:help}.loc[data-tipf]{cursor:pointer}
+#tuto{position:fixed;z-index:35;max-width:380px;background:var(--panel);color:var(--ink);border:3px solid var(--gold);border-radius:12px;padding:14px;box-shadow:0 8px 30px #0008}
+#tuto h3{margin-bottom:6px}#tuto .row{justify-content:flex-end;margin-top:10px}
+.tuhl{outline:4px solid var(--gold)!important;outline-offset:3px;position:relative;z-index:31;border-radius:12px}
+#homebtn{margin-left:auto;min-height:32px;padding:2px 12px;background:#3a2e20;color:#efe5cc;border-color:#8b6a3e;font-family:Cinzel,serif}
+#helpbtn{margin-left:6px;min-height:32px;padding:2px 12px;background:#3a2e20;color:#efe5cc;border-color:#6b5e48;font-weight:700}
+/* --- livre de fantasy --- */
+#modal .box.wide{max-width:820px}.optcards{justify-content:center;margin-top:10px}.optcard{display:flex;flex-direction:column;gap:5px;cursor:pointer;border-radius:12px}.optcard:hover .card,.optcard:focus-visible .card{outline:3px solid var(--gold);outline-offset:2px}.optcard button{min-height:32px;font-size:13px;padding:2px 6px}
+.shcard .stx{background:#fbf3dc;border:1px solid #c9b07a;border-radius:6px;margin-top:8px;padding:8px 10px;font-size:14px;line-height:1.4;color:#2b2418;text-align:left}
+.shcard{width:min(320px,100%);margin:0 auto 12px;background:#f3e6c4;border:3px solid #3a1e24;border-radius:12px;padding:8px;box-shadow:0 4px 12px #0005}
+.shcard .tt{font-family:Cinzel,serif;font-weight:700;font-size:18px;text-align:center;background:#3a1e24;color:#f1d58b;border-radius:6px;padding:5px 8px}
+.shcard .ty{text-align:center;font-size:12px;font-style:italic;color:#6b4b27;margin:3px 0 6px}
+.shcard .art{border-radius:6px;overflow:hidden;line-height:0}.shcard .art svg{width:100%;height:auto}
+.shcard .fl{text-align:center;font-style:italic;font-size:13px;color:#4a2c19;margin-top:6px}
+.shcard.ty-mov{border-color:#7a1f6b}.shcard.ty-mov .tt{background:#7a1f6b}
+.shcard.ty-men{border-color:#8e2a2a}.shcard.ty-men .tt{background:#8e2a2a}
+.shcard.ty-tre .tt,.shcard.ty-man .tt{background:#2b2418}
+html,html[data-theme],body,main,#setup,#modal,#tip{color-scheme:light!important}
+:root{--page:light-dark(#f2e4c2,#2c2218);--page2:light-dark(#ead8ae,#251c13);--rule:light-dark(#8b6a3e,#6b5236)}
+body{font-family:Alegreya,Georgia,serif;background:#1e140d radial-gradient(ellipse at 50% 0%,#4a3220 0%,#24170e 60%,#140c07 100%) fixed}
+header{background:linear-gradient(#4a2c19,#331d10);border-bottom:3px double #b8892a;box-shadow:0 3px 10px #0007}
+header h1{font-family:"Cinzel Decorative",Cinzel,serif;color:#f1d58b;text-shadow:0 1px 0 #0008}
+main{max-width:1500px;margin:18px auto;padding:0;gap:0;background:var(--page);border-radius:6px;box-shadow:0 0 0 6px #5b3a20,0 0 0 8px #b8892a,0 18px 40px #000a;position:relative}
+main>.side{padding:18px;background:linear-gradient(90deg,var(--page),var(--page2))}
+main>.side:first-child{box-shadow:inset -22px 0 26px -18px #5b3a2099;border-radius:6px 0 0 6px}
+main>.side:last-child{background:linear-gradient(270deg,var(--page),var(--page2));box-shadow:inset 22px 0 26px -18px #5b3a2099;border-radius:0 6px 6px 0}
+@media(max-width:980px){main>.side:first-child,main>.side:last-child{box-shadow:none;border-radius:6px}}
+.box{background:light-dark(#fbf3dc99,#33281c99);border:1px solid var(--rule);outline:1px solid var(--rule);outline-offset:3px;border-radius:3px}
+h2,h3{font-family:Cinzel,Georgia,serif;color:light-dark(#4a2c19,#f1d58b)}
+.box>h3:first-child::before,.box .row>h3:first-child::before{content:"❧ ";color:#8e2a2a}
+button{font-family:Alegreya,Georgia,serif;border-color:var(--rule);background:light-dark(#f8eed6,#33281c)}
+button.pri{background:radial-gradient(circle at 35% 30%,#b23a3a,#7a1f1f);border-color:#5a1414;box-shadow:0 2px 0 #3a0c0c;color:#fff4e0}
+#setup{max-width:1180px;margin:26px auto;padding:0 14px}
+.book{display:grid;grid-template-columns:1fr 1fr;position:relative;border-radius:8px;box-shadow:0 0 0 10px #4a2c19,0 0 0 12px #b8892a,0 0 0 16px #2e1a0e,0 26px 50px #000c}
+.book::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:60px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#5b3a2055 40%,#3b241455 50%,#5b3a2055 60%,transparent);pointer-events:none;z-index:2}
+.book .page{padding:34px 40px;min-height:560px;position:relative}
+.book .pleft{background:linear-gradient(90deg,#e6d3a8,#f3e5c3 18%,#f1e2bd 88%,#dcc596);border-radius:8px 0 0 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.book .pright{background:linear-gradient(270deg,#e6d3a8,#f3e5c3 18%,#f1e2bd 88%,#dcc596);border-radius:0 8px 8px 0;border:none;outline:none;display:flex;flex-direction:column;gap:12px}
+.book .page::after{content:"❦";position:absolute;bottom:12px;font-size:16px;color:#8b6a3e;opacity:.7}
+.book .pleft::after{left:24px}.book .pright::after{right:24px;transform:scaleX(-1)}
+.frontis{width:100%;max-width:360px;border:3px double #5b3a20;border-radius:4px;padding:5px;background:#e9d9b2;line-height:0}.frontis svg{width:100%;height:auto;border-radius:2px}
+.btitle{font-family:"Cinzel Decorative",Cinzel,serif;font-size:38px;line-height:1.05;color:#4a2c19;letter-spacing:1px;text-shadow:0 1px 0 #fff8}
+.bsub{font-family:Cinzel,serif;font-size:15px;color:#8e2a2a;letter-spacing:1px}
+.flourish{color:#8b6a3e;font-size:22px;line-height:1}
+.pleft #s_intro{text-align:justify;max-width:420px;font-size:16px;line-height:1.55;color:#2b2418}
+#setup h2{font-family:"Cinzel Decorative",Cinzel,serif;font-size:24px;text-align:center;margin-top:4px}
+#setup .pright .row label{min-width:110px;font-family:Cinzel,serif;font-size:14px}
+@media(max-width:860px){.book{grid-template-columns:1fr}.book::before{display:none}.book .pleft,.book .pright{border-radius:8px}.book .page{min-height:0}}
+#setup h2{font-family:"Cinzel Decorative",Cinzel,serif;font-size:26px;text-align:center}
+#setup h2::after{content:"";display:block;margin:8px auto 0;width:180px;height:10px;background:radial-gradient(circle,#8e2a2a 2px,transparent 3px) center/14px 10px repeat-x}
+#s_intro::first-letter{float:left;font-family:"Cinzel Decorative",serif;font-size:42px;line-height:.9;color:#8e2a2a;padding:4px 6px 0 0}
+#s_intro{font-size:15px;color:var(--ink)}
+#modal .box{background:var(--page);outline:2px solid #b8892a;outline-offset:-8px;padding:20px 22px}
+#log p::first-letter{color:#8e2a2a}
+.card{background:light-dark(#fffaf0,#2e251b);box-shadow:0 2px 4px #5b3a2033}
+</style>
+<header>
+  <h1 id="ttl">L'Ombre de Dol Guldur</h1>
+  <div class="track" id="track"></div>
+  <div class="scores" id="scores"></div>
+  <button id="homebtn" hidden></button><button id="helpbtn" hidden aria-label="?">?</button>
+</header>
+<div id="tip" role="tooltip"></div>
+<div id="tuto" hidden role="dialog" aria-live="polite"></div>
+
+<section id="setup">
+  <div class="book">
+   <div class="page pleft">
+    <div class="frontis" id="frontis"></div>
+    <div class="btitle">Before the Shadow</div>
+    <div class="bsub" id="s_sub"></div>
+    <div class="flourish">❦</div>
+    <p id="s_intro"></p>
+   </div>
+   <div class="page pright box">
+    <div class="flags" id="flags"></div>
+    <h2 id="s_new"></h2>
+    <div class="row"><label for="np" id="s_np"></label>
+      <select id="np"><option selected>2</option><option>3</option><option>4</option></select></div>
+    <div class="row" id="planrow" hidden><label for="plan" id="s_plan"></label><select id="plan"></select></div>
+    <div id="seats" class="side"></div>
+    <div class="row"><button class="pri" id="start"></button><button id="tutostart"></button><button id="resume" hidden></button></div>
+    <details><summary id="s_rules"></summary><ul class="note" id="rules"></ul></details>
+   </div>
+  </div>
+</section>
+
+<main id="game" hidden>
+  <div class="side">
+    <div class="box" id="map"></div>
+    <div class="box"><h3 id="s_log"></h3><div id="log" aria-live="polite"></div></div>
+  </div>
+  <div class="side">
+    <div class="box" id="me"></div>
+    <div class="box" id="here"></div>
+    <div class="box" id="handbox"></div>
+  </div>
+</main>
+
+<div id="modal" role="dialog" aria-modal="true"><div class="box" id="mbody"></div></div>
+
+<script>
+{
+/* ================= textes ================= */
+let LANG='fr';
+try{LANG=localStorage.getItem('dg-lang')||'fr'}catch(e){}
+const U={
+fr:{title:"Before the Shadow · L'Ombre de Dol Guldur",sub:"Scénario d'introduction · L'Ombre de Dol Guldur",you:'Ton héros',ally:'Héros IA',newGame:'Nouvelle partie',intro:"En l'an 2951 du Troisième Âge, l'Ombre revient à Dol Guldur. Le Conseil Blanc envoie ses héros contenir le Nécromancien, mais chacun brigue la gloire. Tu incarnes l'un d'eux, face à un à trois héros menés par l'IA ; le jeu en ligne viendra plus tard. Gagne 7 étoiles avant que l'Ombre n'accomplisse son Dessein.",np:'Nombre de héros (toi + IA)',player:'Joueur',name:'Nom (facultatif)',human:'Humain',ai:'IA',start:'Commencer la partie',resume:'Reprendre la partie sauvegardée',rulesT:'Règles appliquées par ce prototype',log:'Journal',map:'Carte',mapNote:'En or : accessible avec ton mouvement. Point noir = étape (1 pas).',here:'Ici',nothing:'Rien de particulier ici.',back:'Revenir à mon lieu',noAct:"Aucune action disponible ici pour l'instant.",pay:'Payer',cost:'Coût',corrupt:'corrompu',closed:'corrompu : services fermés',deck:'Paquet',cards:'cartes',visible:'carte visible',empty:'Paquet épuisé.',threat:'Menace',rumour:'Rumeur',move:'Mouvement',locked:'(verrouillé après une action)',disc:'Réduction : 1',noLoss:'Perte ignorée',board:'Plateau de progression',secrets:'Secrets',council:'Conseil Blanc',excep:'Missions exceptionnelles',endTurn:'Terminer le tour',hand:'Main visible',ring:'Anneau',rings:'Anneaux',oneUse:'Chaque carte sert à une seule chose : son mouvement, ses icônes ou son effet.',handEmpty:'Main vide.',played:'Jouées ce tour',mvt:'Mvt',icons:'Icônes',effect:'Effet',star:'étoile',stars:'étoiles',deckN:'deck',discard:'défausse',gone:'retirées',cors:'Corruptions',round:'Manche',shDeck:"deck d'Ombre",shadow:'Ombre',over:'Fin de partie',wins:"l'emporte",scores:'Scores (étoiles − Corruptions)',trig:'(a déclenché la fin, ne peut pas gagner)',none:'aucune',rare:'rare',cont:'Continuer',shCard:"Carte d'Ombre",cancel:'Annuler',take:'Prendre 1 Corruption',discardX:'Défausser',lose:'Perdre',noneOpt:'Aucune',keep:'Garder ma main',stay:'Rester ici',nochange:'Ne rien changer',ok:'Compris',dupT:'Héros en double',dupM:'Chaque joueur doit choisir un héros différent.',think:"L'IA réfléchit…",
+ tm:{tempt:'Tentation',ambush:'Embuscade',sac:'Sacrifice',loss:'Perte',star:'Placer une étoile',pick:'Choisir une menace',thin:'Retirer une carte',wine:'Vin de Dorwinion',paths:'Chemins secrets',mirror:"Les prochaines cartes d'Ombre"},
+ tx:{sac:'Choisis une carte de ta main à retirer du jeu.',loss:"Quelqu'un tombe au combat : retire du jeu une carte jouée ce tour, ou garde-la et prends 1 Corruption.",star:'Choisis la piste de ton plateau à améliorer.',thin:'Retire du jeu 1 carte de ta main.',wine:'Tu peux défausser 1 carte de ta main.',tempt:'Défausse une carte Sagesse ou prends 1 Corruption.',ambush:'Défausse 1 carte de ta main.',mirror:"Dans l'ordre : {l}. Choisis-en une à glisser sous la pioche.",noS:'Pas de carte Sagesse en main : tu prends 1 Corruption.',forest:'Tu es en forêt : tu prends 1 Corruption.',noForest:"Tu n'es pas en forêt : sans effet.",emptyHand:'Main vide : sans effet.',warded:'Annulé : {p} est protégé.',appears:'{n} apparaît à <b>{l}</b> : {i}',withLoss:' avec Perte ',rumourAt:'{n} à <b>{l}</b>. Coût {i} : {r}.',capAlready:'Le Capitaine est déjà en jeu ; il avance vers sa proie.',track:"Piste d'Ombre : <b>{t}</b>."},
+ act:{mis:'Mission',misS:'Améliore ton plateau (pas d\'étoile) · réservée au premier arrivé',per:'Mission personnelle',perS:'1 étoile',rec:'Recruter',rest:'Repos',restS:'Retire du jeu 1 carte de ta main',pur:'Purification',purS:'Retire du jeu 1 Corruption de ta main ou défausse',clean:'Purifier ce lieu',cleanS:'Le lieu retrouve ses services ; pioche 1 carte',card1:'+ 1 carte',thrS:'1 étoile à partir de 3 jetons (4 à 4 joueurs), sinon 1 carte',gol:'Rattraper Gollum',chief:'Vaincre le Capitaine de Dol Guldur',chiefS:'2 étoiles · Perte',sec1:'Secrets de Dol Guldur, étape 1',sec1S:'Infiltration des Étroits',sec2:'Secrets de Dol Guldur, étape 2',sec2S:'2 étoiles',c1:'Conseil Blanc, étape 1',c1S:'Rassembler les preuves',c2:'Conseil Blanc, étape 2',c2S:'Convaincre le Conseil',c3:'Conseil Blanc, assaut final',c3S:'Victoire immédiate'},
+ prog:{voy:'Voyage',end:'Endurance',her:'Héros',voy0:'+1 mouvement par tour',voy1:'Aucun surcoût de passage',voy2:'+1 mouvement par tour',end0:'5e carte en main',end1:'6e carte en main',end2:'Ignore 1 Anneau au décompte',her0:'Carte héros : +1 icône principale',her1:'Effet héroïque : +1 icône principale',her2:'Effet héroïque : pioche 2 cartes'},
+ planL:"Dessein de l'Ombre",kwSyn:'Synergie',kwSynTx:'avec {n} {ic} ce tour (cette carte comprise)',kwSynTip:'Jouée pour ses icônes, si tu as au moins ce nombre de ces icônes ce tour, cette carte comprise, elle donne le bonus. Encadré vert : condition remplie.',home:'Accueil',kwTer:'Terrain',kwTerTip:"Jouée pour ses icônes (ou son mouvement) dans ce type de lieu, la carte donne ce bonus en plus. Encadré vert : actif là où tu es.",kwGarde:'Garde',kwGardeTx:'en main, pare 1 blessure',kwGardeTip:'Gardée en main en fin de tour, la carte pare 1 blessure, comme une icône Vigilance.',tutoB:'Tutoriel (Aragorn contre une IA)',next:'Suivant',prev:'Précédent',quit:'Quitter le tutoriel',
+ tip:{types:{etape:"Étape : une halte entre deux lieux. On peut s'y arrêter, y combattre une menace ou se soigner ; pas de mission ni de service.",colonie:'Missions de base, Repos (retirer 1 carte de ta main), missions personnelles de Colonie.',sanctuaire:'Purification de la Corruption, soin complet (Sagesse), Repos.',forteresse:'Paquet de recrutement.',passage:'Liaisons et goulets : les orques y patrouillent.',sauvage:'Exploration, rumeurs, danger.',foyer:"Cœur de l'Ombre : étapes finales des missions exceptionnelles."},corrupt:'Corrompu : services fermés ; finir son tour ici donne 1 Corruption.',mission:'Mission de base',doneBy:'déjà accomplie par {p}',recruit:'Recrutement',top:'carte visible',heroes:'Héros présents',enter:'Pour y aller : {c} mouvement',far:'À {n} étapes de ta position',here:'Tu es ici.',per:'Ta mission personnelle est possible ici.',foil:'Manigance déjouable ici',wound:'Si tu finis ton tour ici : {d} blessure(s), moins ta Vigilance en main.',starAt:'1 étoile à partir de {n} jetons',life:'Vie : en fin de tour, chaque menace ou Nazgûl sur ton lieu inflige 1 blessure (le chef 2). Chaque icône Vigilance restée en main en pare 1. À 0, repli sur le Sanctuaire le plus proche, main défaussée, +1 Corruption.',move:'Mouvement restant ce tour. Il se verrouille dès ta première action.',deck:"Cartes restant dans le deck d'Ombre. Mouvements de l'Ombre encore dedans : {m}. Défausse : {d}. Une carte posée sur le plateau n'y revient qu'une fois réglée.",box:'{n} {i} sur {m} : au dernier, tout le monde perd.',player:'{h} · {s} étoile(s) · Vie {hp}/{max} · {l} · {c} Corruption(s) · mission personnelle {pm}/2',round:"Une manche = un tour de chaque joueur.",
+ roles:{C:'vaincre menaces, orques et chefs',V:'parer les blessures si elle reste en main, et pister',I:'recruter (la moitié du coût) et missions des colonies',S:'se soigner, purifier, contrer la sorcellerie',R:"joker ; compte pour l'Ombre tant qu'il est en main",'?':"n'importe quelle icône",X:'retirer une carte de ta main du jeu',P:'retirer du jeu une carte jouée ce tour, ou prendre 1 Corruption'}},
+ tuto:[[null,'Bienvenue',"Tu joues Aragorn contre Gandalf, joué par l'IA. Gagne 7 étoiles avant que l'Ombre n'accomplisse son Dessein, sinon tout le monde perd. Les étoiles viennent surtout de la lutte contre l'Ombre."],
+  ['#track',"Le Dessein de l'Ombre","En haut : le Rituel du Nécromancien (à 8, Sauron se révèle), la Résistance et les Manigances en cours. Passe la souris sur chaque case pour le détail."],
+  ['#map','La carte','13 lieux de 6 types, reliés par des étapes (points noirs) : chaque pas coûte 1 mouvement, un lieu voisin en coûte 2; tout le mouvement vient de tes cartes. Ce qui est cerclé d\'or est accessible : clique pour y aller. Survole un lieu pour voir ce qu\'il offre.'],
+  ['#me','Ton héros','Étoiles, Vie, mouvement restant et icônes disponibles ce tour. Le mouvement se verrouille dès ta première action : déplace-toi d\'abord.'],
+  ['#handbox','Ta main','Visible de tous. Chaque carte sert à une seule chose : son mouvement, ses icônes ou son effet. Les icônes Vigilance gardées en main parent les blessures de fin de tour.'],
+  ['#here','Ici','Les actions du lieu où tu te trouves : missions, menaces, recrutement, soin, Manigances. Joue des cartes pour leurs icônes, puis clique « Payer ».'],
+  ['#scores',"L'Ombre et les Anneaux","Fin de tour : 0 ou 1 Anneau en main = 1 carte d'Ombre au début de ton prochain tour, 2-3 = 2, 4 et plus = 3. Les menaces et Nazgûl sur ton lieu te blessent. Survole un joueur pour voir son état."],
+  ['#log','Le journal','Tout ce qui se passe est noté ici, y compris le tour de l\'IA.'],
+  [null,'À toi !','Commence par jouer une Route pour te déplacer, ou des cartes pour leurs icônes. Le bouton « ? » en haut à droite relance ce tutoriel.']],hpL:'Vie',heal:'Se soigner',healS:'+2 Vie (Vie pleine dans un Sanctuaire)',manH:'Déjouer',manS:'1 étoile · la Manigance retourne à la défausse',resL:'Résistance',resTip:"Actions contre l'Ombre depuis la dernière carte « Mouvement de l'Ombre ». Sous la moitié du nombre de joueurs, les Traîtrises sont plus fortes.",lowRes:'Résistance faible !',lowNo:'Si la résistance était faible :',rnd:'Au hasard',lostM:'Tout le monde perd.',winBy:'{p} l\'emporte.',
+ plans:{gollum:{n:'La Chasse à Gollum',tx:"Gollum erre dans la région et les Traqueurs de Dol Guldur le pourchassent, 1 pas par carte « Mouvement de l'Ombre ». S'ils l'attrapent, ils le ramènent à Dol Guldur ; s'ils y parviennent, il livre « Sacquet, la Comté » et tout le monde perd. Rattraper Gollum le renvoie au Palais (1 étoile) ; vaincre les Traqueurs les renvoie à Dol Guldur et libère Gollum (1 étoile).",why:'Les Traqueurs ont ramené Gollum à Dol Guldur : « Sacquet, la Comté ».'},
+  web:{n:"L'Étau de la forêt",tx:"Chaque carte « Mouvement de l'Ombre » corrompt une forêt voisine d'une forêt corrompue. Le Palais de Thranduil tombe dès que le Sentier des Elfes et les Monts de Mirkwood sont corrompus et que la corruption l'atteint : tout le monde perd. Purifier une forêt corrompue rapporte 1 étoile.",why:'Le Palais de Thranduil est tombé sous la corruption.'},
+  nine:{n:'Le Réveil des Neuf',tx:"Chaque carte « Mouvement de l'Ombre » fait sortir un Nazgûl de Dol Guldur ; ils traquent le héros qui porte le plus d'Anneaux. À 7 Nazgûl sur le plateau (9 à 3 joueurs, 11 à 4), tout le monde perd. Repousser un Nazgûl sur ton lieu rapporte 1 étoile. Chaque Nazgûl sur ton lieu en fin de tour ajoute 1 carte d'Ombre.",why:'Sept Nazgûl chevauchent sur Mirkwood.'},
+  ritual:{n:'Le Rituel du Nécromancien',tx:"Chaque carte « Mouvement de l'Ombre » ajoute 1 Rituel à Dol Guldur. À 8 Rituels (10 à 3 joueurs, 12 à 4), Sauron se révèle et tout le monde perd. Troubler le Rituel à Dol Guldur retire 1 Rituel et rapporte 1 étoile ; le contre-sort de Radagast, à Rhosgobel, retire 1 Rituel.",why:'Le Rituel est achevé : Sauron se révèle.'}},
+ ps:{chase:'Traqueurs à {d} pas de Gollum',carry:'Gollum capturé ! Dol Guldur à {d} pas',web:'Forêts corrompues {n}/8 · Sentier {a} · Monts {b}',nine:'Nazgûl {n}/{m}',ritual:'Rituel {n}/{m}'},
+ hunt:'Vaincre les Traqueurs',huntS:'1 étoile · Perte · ils retournent à Dol Guldur',naz:'Repousser un Nazgûl',nazS:'1 étoile · Perte',rit:'Troubler le Rituel',ritS:'1 étoile · Perte · −1 Rituel',rad:'Contre-sort de Radagast',radS:'−1 Rituel',cleanW:'1 étoile',golS:'1 étoile · Gollum retourne au Palais',
+ L:{start:"Partie lancée à {n} joueurs. {m} Mouvements de l'Ombre dans le deck d'Ombre.",turn:'— Tour de {p} —',reshuffle:"Le deck d'Ombre est remélangé.",threat:'Menace : {n} apparaît à {l}.',gollum:"Gollum s'est évadé du Palais de Thranduil.",rumour:'Rumeur : {n} à {l}.',capMove:'Le Capitaine avance.',capIn:'Le Capitaine de Dol Guldur entre en jeu.',cancelled:'{n} est annulé pour {p}.',takeCor:'{p} prend 1 Corruption.',resist:'{p} résiste à la Tentation.',dark:'Ténèbres sur la Vieille Route.',tired:'{p} a 1 mouvement de moins.',discards:'{p} défausse {c}.',corSpread:'La corruption gagne {l}.',noForest:"Plus de forêt à corrompre : la piste avance d'un cran de plus.",falls:"{n} submerge {l}, qui est corrompu. Le Dessein avance.",corEnd:'{p} finit son tour en terre corrompue et prend 1 Corruption.',gollumGone:'Gollum a disparu vers la Lothlórien.',nazgul:'Un Nazgûl sort de Dol Guldur.',council:'La mission du Conseil Blanc est disponible.',move:"Mouvement de l'Ombre n°{m}. {s}.",caught:'Les Traqueurs capturent Gollum !',man:'{p} déjoue « {n} ».',wound:'{p} subit {d} blessure(s), {v} parée(s) par la Vigilance.',ko:'{p} est hors de combat : il se replie sur {l}, défausse sa main et prend 1 Corruption.',heal:'{p} se soigne.',shc:"Carte d'Ombre : {n}{x}.",per:'{p} accomplit sa mission personnelle « {n} ».',hunt:'{p} met les Traqueurs en déroute.',nazOut:'{p} repousse un Nazgûl.',ritDown:'{p} trouble le Rituel.',radC:'{p} lance le contre-sort de Radagast.',gollumBack:'{p} rattrape Gollum, qui est ramené au Palais.',golFast:'Gollum file plus vite.',lost:"L'Ombre l'emporte : tout le monde perd.",endShadow:"Fin de partie par l'Ombre. {p} l'emporte.",whyShadow:"La piste d'Ombre a atteint 10.",sac:'{p} sacrifie {c}.',noLossL:'La Perte est ignorée.',falls2:'{c} tombe au combat.',loses:'{p} perd {c}.',refuse:'{p} refuse la Perte et prend 1 Corruption.',star:'{p} gagne 1 étoile ({s}).',win7:'{p} atteint 7 étoiles.',upg:'{p} améliore {t}.',playM:'{p} joue {c} pour {m} mouvement.',playI:'{p} joue {c} pour ses icônes.',playE:"{p} joue l'effet de {c}.",noTarget:'Aucune menace ciblable.',notForest:'Pas en forêt : sans effet.',removes:'{p} retire {c}.',bear:'Le Garde-ours écrase {n}.',token1:'Un jeton retiré de {n}.',token2:'Deux jetons retirés de {n}.',jail:'{n} finit aux cachots.',paths:'{p} rejoint {l} par les chemins secrets.',corHand:'{p} retire une Corruption de sa main.',corDisc:'{p} retire une Corruption de sa défausse.',noCor:'Aucune Corruption à retirer.',bury:"Une carte d'Ombre est glissée sous la pioche.",goes:'{p} va à {l} ({c} mvt).',mission:'{p} réussit « {n} ».',recruit:'{p} recrute {c}.',clean:'{p} purifie {l}.',repel:'{p} repousse {n}.',seize:'{p} saisit « {n} ».',gains:'{p} gagne {c}.',gollumC:'{p} rattrape Gollum.',capDown:'{p} abat le Capitaine.',sec1:'{p} franchit les Étroits en secret.',sec2:'{p} perce les secrets de Dol Guldur.',c1:'{p} rassemble les preuves.',c2:'{p} convainc le Conseil.',c3:"{p} mène l'assaut du Conseil Blanc sur Dol Guldur.",show:"{p} montre {r} Anneau(x) : {n} carte(s) d'Ombre à son prochain tour."},
+ rules:["Main visible de 4 cartes ; les cartes non jouées restent en main. Chaque carte se joue pour son mouvement, ses icônes ou son effet.","Déplacement d'abord : après la première action, le mouvement est verrouillé. On peut agir sans bouger. Entre deux lieux se trouve une étape (point noir) : chaque pas coûte 1 mouvement, un lieu voisin en coûte donc 2. Sur une étape, on peut combattre une menace ou se soigner, mais il n'y a ni mission ni service.","Entrer sur un lieu avec une menace ou le Capitaine coûte 1 mouvement de plus ; entrer en Lothlórien ou traverser l'Anduin vers Dol Guldur aussi.","1 symbole Anneau = 1 joker. En fin de tour : 0–1 Anneau en main = 1 carte d'Ombre, 2–3 = 2, 4+ = 3, +1 si le Nazgûl est sur ton lieu.","Recrutement : seule la carte visible du paquet du lieu (Beorn, Thranduil, Lothlórien) s'achète.","Missions de base : 4 icônes, avec Perte au Bourg des Hommes ; elles améliorent ton plateau mais ne rapportent pas d'étoile, une seule fois pour toute la table. Menaces : payer tous leurs jetons d'un coup ; 1 étoile seulement à 3 jetons ou plus, sinon 1 carte. Gollum, le Capitaine et les Secrets coûtent 1 icône de plus.","Perte : retire du jeu une carte jouée ce tour, ou prends 1 Corruption.","Mouvement de l'Ombre : corruption d'une forêt voisine, +1 jeton par menace (à 6 jetons le lieu est corrompu et le Dessein avance), le Capitaine et les Nazgûl avancent, puis le Dessein de l'Ombre progresse. Le deck d'Ombre contient 5 Mouvements à 2 joueurs, 3 à 3, 2 à 4. Au 3e Mouvement un Nazgûl sort ; au 4e, le Conseil Blanc s'ouvre.","Scénario d'introduction : une seule condition de défaite, le Rituel du Nécromancien. Si le Rituel s'achève, Sauron se révèle et tout le monde perd. Les autres Desseins (Chasse à Gollum, Étau de la forêt, Réveil des Neuf) et les niveaux de difficulté sont réservés aux scénarios suivants.","Vie et rôle des icônes : en fin de tour, chaque menace et chaque Nazgûl sur ton lieu inflige 1 blessure (le Capitaine 2) ; chaque icône Vigilance restée visible en main en pare 1. À 0 Vie, le héros se replie sur le Sanctuaire le plus proche, défausse sa main et prend 1 Corruption. Combat : vaincre menaces et chefs. Vigilance : parer et pister. Influence : recruter (la moitié du coût). Sagesse : se soigner (+2 Vie, tout dans un Sanctuaire), purifier, contrer la sorcellerie. Les Patrouilles orques marchent vers le héros le plus proche à chaque carte « Mouvement de l'Ombre ».","Manigances de Sauron : posées à côté du plateau, elles ont un effet permanent (Brume, Espions ailés, Lames empoisonnées, Promesses) jusqu'à ce qu'un héros les déjoue dans un lieu du type indiqué (1 étoile). Les cartes à effet immédiat vont directement à la défausse.","Résistance : nombre d'actions contre l'Ombre depuis la dernière carte « Mouvement de l'Ombre ». Si elle est inférieure à la moitié du nombre de joueurs (arrondie au-dessus), les Traîtrises (Renforts, Impatience, Espions, Trahison, Désespoir) sont plus fortes. Les orques sortent des bois en Patrouilles d'1 jeton qui grossissent.","Le deck d'Ombre est remélangé quand il est vide, mais une carte posée sur le plateau ou à côté (menace, Rumeur, Capitaine, Gollum) n'y retourne qu'une fois vaincue ou résolue : elle passe alors à la défausse et pourra revenir.","Victoire : le premier à 7 étoiles, ou l'assaut final du Conseil Blanc. Les étoiles viennent surtout de la lutte contre l'Ombre : menaces, Gollum et actions contre le Dessein (1 chacune), Capitaine et Secrets de Dol Guldur (2). Chaque héros a aussi une mission personnelle en 2 étapes (1 étoile chacune). Finir son tour sur un lieu corrompu donne 1 Corruption.","L'IA joue de façon simple : elle vise l'action la plus rentable à sa portée. Les decks de Gandalf, Legolas et Gimli sont provisoires."]},
+en:{title:'Before the Shadow · The Shadow of Dol Guldur',sub:'Introductory scenario · The Shadow of Dol Guldur',you:'Your hero',ally:'AI hero',newGame:'New game',intro:'In the year 2951 of the Third Age, the Shadow returns to Dol Guldur. The White Council sends its heroes to contain the Necromancer, yet each one seeks glory. You play one of them, against one to three heroes led by the AI; online play will come later. Earn 7 stars before the Shadow fulfils its Scheme.',np:'Number of heroes (you + AI)',player:'Player',name:'Name (optional)',human:'Human',ai:'AI',start:'Start the game',resume:'Resume saved game',rulesT:'Rules used by this prototype',log:'Log',map:'Map',mapNote:'Gold: reachable with your movement. Black dot = waypoint (1 step).',here:'Here',nothing:'Nothing in particular here.',back:'Back to my location',noAct:'No action available here for now.',pay:'Pay',cost:'Cost',corrupt:'corrupted',closed:'corrupted: services closed',deck:'Deck',cards:'cards',visible:'face-up card',empty:'Deck exhausted.',threat:'Threat',rumour:'Rumour',move:'Movement',locked:'(locked after an action)',disc:'Discount: 1',noLoss:'Loss ignored',board:'Progression board',secrets:'Secrets',council:'White Council',excep:'Exceptional missions',endTurn:'End turn',hand:'Visible hand',ring:'Ring',rings:'Rings',oneUse:'Each card does one thing: its movement, its icons or its effect.',handEmpty:'Empty hand.',played:'Played this turn',mvt:'Move',icons:'Icons',effect:'Effect',star:'star',stars:'stars',deckN:'deck',discard:'discard',gone:'removed',cors:'Corruptions',round:'Round',shDeck:'Shadow deck',shadow:'Shadow',over:'Game over',wins:'wins',scores:'Scores (stars − Corruptions)',trig:'(triggered the end, cannot win)',none:'none',rare:'rare',cont:'Continue',shCard:'Shadow card',cancel:'Cancel',take:'Take 1 Corruption',discardX:'Discard',lose:'Lose',noneOpt:'None',keep:'Keep my hand',stay:'Stay here',nochange:'Change nothing',ok:'Got it',dupT:'Duplicate hero',dupM:'Each player must choose a different hero.',think:'AI is thinking…',
+ tm:{tempt:'Temptation',ambush:'Ambush',sac:'Sacrifice',loss:'Loss',star:'Place a star',pick:'Choose a threat',thin:'Remove a card',wine:'Dorwinion Wine',paths:'Secret Paths',mirror:'The next Shadow cards'},
+ tx:{sac:'Choose a card in your hand to remove from the game.',loss:'Someone falls in battle: remove a card played this turn from the game, or keep it and take 1 Corruption.',star:'Choose the track of your board to upgrade.',thin:'Remove 1 card in your hand from the game.',wine:'You may discard 1 card from your hand.',tempt:'Discard a Wisdom card or take 1 Corruption.',ambush:'Discard 1 card from your hand.',mirror:'In order: {l}. Choose one to slide under the deck.',noS:'No Wisdom card in hand: you take 1 Corruption.',forest:'You are in a forest: you take 1 Corruption.',noForest:'You are not in a forest: no effect.',emptyHand:'Empty hand: no effect.',warded:'Cancelled: {p} is protected.',appears:'{n} appears at <b>{l}</b>: {i}',withLoss:' with Loss ',rumourAt:'{n} at <b>{l}</b>. Cost {i}: {r}.',capAlready:'The Captain is already in play; he closes in on his prey.',track:'Shadow track: <b>{t}</b>.'},
+ act:{mis:'Mission',misS:'Upgrade your board (no star) · first to arrive only',per:'Personal mission',perS:'1 star',rec:'Recruit',rest:'Rest',restS:'Remove 1 card in your hand from the game',pur:'Purification',purS:'Remove 1 Corruption in your hand or discard from the game',clean:'Purify this location',cleanS:'The location gets its services back; draw 1 card',card1:'+ 1 card',thrS:'1 star from 3 tokens (4 at 4 players), otherwise 1 card',gol:'Catch Gollum',chief:'Defeat the Captain of Dol Guldur',chiefS:'2 stars · Loss',sec1:'Secrets of Dol Guldur, stage 1',sec1S:'Slip through the Narrows',sec2:'Secrets of Dol Guldur, stage 2',sec2S:'2 stars',c1:'White Council, stage 1',c1S:'Gather the evidence',c2:'White Council, stage 2',c2S:'Convince the Council',c3:'White Council, final assault',c3S:'Immediate victory'},
+ prog:{voy:'Travel',end:'Endurance',her:'Hero',voy0:'+1 movement per turn',voy1:'No passage surcharge',voy2:'+1 movement per turn',end0:'5th card in hand',end1:'6th card in hand',end2:'Ignore 1 Ring in the count',her0:'Hero card: +1 main icon',her1:'Heroic effect: +1 main icon',her2:'Heroic effect: draw 2 cards'},
+ planL:'Shadow Scheme',kwSyn:'Synergy',kwSynTx:'with {n} {ic} this turn (this card included)',kwSynTip:'Played for its icons, if you have at least this many of these icons this turn, this card included, it gives the bonus. Green box: condition met.',home:'Home',kwTer:'Terrain',kwTerTip:'Played for its icons (or movement) in this type of location, the card gives this extra bonus. Green box: active where you are.',kwGarde:'Guard',kwGardeTx:'in hand, parries 1 wound',kwGardeTip:'Kept in hand at end of turn, the card parries 1 wound, like a Vigilance icon.',tutoB:'Tutorial (Aragorn against an AI)',next:'Next',prev:'Back',quit:'Quit tutorial',
+ tip:{types:{etape:'Waypoint: a halt between two locations. You can stop here, fight a threat or heal; no missions or services.',colonie:'Basic missions, Rest (remove 1 card in hand), Settlement personal missions.',sanctuaire:'Purify Corruption, full healing (Wisdom), Rest.',forteresse:'Recruitment deck.',passage:'Links and bottlenecks: orcs patrol here.',sauvage:'Exploration, rumours, danger.',foyer:'Heart of the Shadow: final stages of exceptional missions.'},corrupt:'Corrupted: services closed; ending your turn here gives 1 Corruption.',mission:'Basic mission',doneBy:'already completed by {p}',recruit:'Recruitment',top:'face-up card',heroes:'Heroes here',enter:'To go there: {c} movement',far:'{n} steps from your position',here:'You are here.',per:'Your personal mission can be done here.',foil:'Plot that can be foiled here',wound:'If you end your turn here: {d} wound(s), minus the Vigilance in your hand.',starAt:'1 star from {n} tokens',life:'Life: at end of turn, each threat or Nazgûl on your location deals 1 wound (the chief 2). Each Vigilance icon left in hand parries 1. At 0, fall back to the nearest Sanctuary, discard your hand, +1 Corruption.',move:'Movement left this turn. It locks as soon as you take your first action.',deck:'Cards left in the Shadow deck. Shadow Moves still in it: {m}. Discard: {d}. A card placed on the board only comes back once dealt with.',box:'{n} {i} of {m}: at the last one, everyone loses.',player:'{h} · {s} star(s) · Life {hp}/{max} · {l} · {c} Corruption(s) · personal mission {pm}/2',round:'A round = one turn for each player.',
+ roles:{C:'defeat threats, orcs and chiefs',V:'parry wounds if kept in hand, and track',I:'recruit (half of the cost) and Settlement missions',S:'heal, purify, counter sorcery',R:'wild icon; counts for the Shadow while in hand','?':'any icon',X:'remove a card in your hand from the game',P:'remove a card played this turn from the game, or take 1 Corruption'}},
+ tuto:[[null,'Welcome','You play Aragorn against Gandalf, played by the AI. Earn 7 stars before the Shadow fulfils its Scheme, or everyone loses. Stars come mostly from fighting the Shadow.'],
+  ['#track','The Shadow Scheme','At the top: the Necromancer\'s Ritual (at 8, Sauron reveals himself), Resistance and active Plots. Hover over each box for details.'],
+  ['#map','The map','13 locations of 6 types, linked by waypoints (black dots): each step costs 1 movement, a neighbouring location costs 2; all movement comes from your cards. Anything rimmed in gold is reachable: click to go there. Hover over a location to see what it offers.'],
+  ['#me','Your hero','Stars, Life, movement left and icons available this turn. Movement locks with your first action: move first.'],
+  ['#handbox','Your hand','Visible to all. Each card does one thing: its movement, its icons or its effect. Vigilance icons kept in hand parry end-of-turn wounds.'],
+  ['#here','Here','Actions at your location: missions, threats, recruitment, healing, Plots. Play cards for their icons, then click "Pay".'],
+  ['#scores','The Shadow and the Rings','End of turn: 0 or 1 Ring in hand = 1 Shadow card at the start of your next turn, 2-3 = 2, 4+ = 3. Threats and Nazgûl on your location wound you. Hover over a player to see their state.'],
+  ['#log','The log','Everything that happens is written here, including the AI\'s turn.'],
+  [null,'Your turn!','Start by playing a Road to move, or cards for their icons. The "?" button at the top right restarts this tutorial.']],hpL:'Life',heal:'Tend wounds',healS:'+2 Life (full Life in a Sanctuary)',manH:'Foil',manS:'1 star · the Plot goes back to the discard',resL:'Resistance',resTip:'Actions against the Shadow since the last “Shadow Move” card. Below half the number of players, Treacheries are stronger.',lowRes:'Low resistance!',lowNo:'With low resistance:',rnd:'Random',lostM:'Everyone loses.',winBy:'{p} wins.',
+ plans:{gollum:{n:'The Hunt for Gollum',tx:"Gollum roams the region and the Trackers of Dol Guldur hunt him, 1 step per “Shadow Move” card. If they catch him they drag him back to Dol Guldur; if they get there, he gives up \"Baggins, the Shire\" and everyone loses. Catching Gollum sends him back to the Halls (1 star); defeating the Trackers sends them back to Dol Guldur and frees Gollum (1 star).",why:'The Trackers brought Gollum to Dol Guldur: "Baggins, the Shire".'},
+  web:{n:'The Forest Snare',tx:"Each “Shadow Move” card corrupts a forest next to a corrupted one. Thranduil's Halls fall as soon as the Elf-path and the Mountains of Mirkwood are corrupted and the corruption reaches them: everyone loses. Purifying a corrupted forest earns 1 star.",why:"Thranduil's Halls have fallen to corruption."},
+  nine:{n:'The Waking of the Nine',tx:"Each “Shadow Move” card sends a Nazgûl out of Dol Guldur; they hunt the hero carrying the most Rings. With 7 Nazgûl on the board (9 at 3 players, 11 at 4), everyone loses. Driving off a Nazgûl on your location earns 1 star. Each Nazgûl on your location at end of turn adds 1 Shadow card.",why:'Seven Nazgûl ride over Mirkwood.'},
+  ritual:{n:"The Necromancer's Ritual",tx:"Each “Shadow Move” card adds 1 Ritual at Dol Guldur. At 8 Rituals (10 at 3 players, 12 at 4) Sauron reveals himself and everyone loses. Disrupting the Ritual at Dol Guldur removes 1 Ritual and earns 1 star; Radagast's counter-spell at Rhosgobel removes 1 Ritual.",why:'The Ritual is complete: Sauron reveals himself.'}},
+ ps:{chase:'Trackers {d} steps from Gollum',carry:'Gollum captured! Dol Guldur {d} steps away',web:'Corrupted forests {n}/8 · Elf-path {a} · Mountains {b}',nine:'Nazgûl {n}/{m}',ritual:'Ritual {n}/{m}'},
+ hunt:'Defeat the Trackers',huntS:'1 star · Loss · they go back to Dol Guldur',naz:'Drive off a Nazgûl',nazS:'1 star · Loss',rit:'Disrupt the Ritual',ritS:'1 star · Loss · −1 Ritual',rad:"Radagast's counter-spell",radS:'−1 Ritual',cleanW:'1 star',golS:'1 star · Gollum goes back to the Halls',
+ L:{start:'Game started with {n} players. {m} Shadow Moves in the Shadow deck.',turn:"— {p}'s turn —",reshuffle:'The Shadow deck is reshuffled.',threat:'Threat: {n} appears at {l}.',gollum:"Gollum has escaped from Thranduil's Halls.",rumour:'Rumour: {n} at {l}.',capMove:'The Captain advances.',capIn:'The Captain of Dol Guldur enters play.',cancelled:'{n} is cancelled for {p}.',takeCor:'{p} takes 1 Corruption.',resist:'{p} resists the Temptation.',dark:'Darkness on the Old Road.',tired:'{p} has 1 less movement.',discards:'{p} discards {c}.',corSpread:'Corruption spreads to {l}.',noForest:'No forest left to corrupt: the track advances one more step.',falls:'{n} overwhelms {l}, which is corrupted. The Scheme advances.',corEnd:'{p} ends the turn on corrupted land and takes 1 Corruption.',gollumGone:'Gollum has vanished towards Lothlórien.',nazgul:'A Nazgûl leaves Dol Guldur.',council:'The White Council mission is available.',move:'Shadow Move no. {m}. {s}.',caught:'The Trackers capture Gollum!',man:'{p} foils "{n}".',wound:'{p} takes {d} wound(s), {v} parried by Vigilance.',ko:'{p} is out of action: falls back to {l}, discards their hand and takes 1 Corruption.',heal:'{p} tends their wounds.',shc:'Shadow card: {n}{x}.',per:'{p} completes a personal mission: "{n}".',hunt:'{p} routs the Trackers.',nazOut:'{p} drives off a Nazgûl.',ritDown:'{p} disrupts the Ritual.',radC:"{p} casts Radagast's counter-spell.",gollumBack:'{p} catches Gollum, who is taken back to the Halls.',golFast:'Gollum runs faster.',lost:'The Shadow prevails: everyone loses.',endShadow:'The game ends through the Shadow. {p} wins.',whyShadow:'The Shadow track reached 10.',sac:'{p} sacrifices {c}.',noLossL:'The Loss is ignored.',falls2:'{c} falls in battle.',loses:'{p} loses {c}.',refuse:'{p} refuses the Loss and takes 1 Corruption.',star:'{p} gains 1 star ({s}).',win7:'{p} reaches 7 stars.',upg:'{p} upgrades {t}.',playM:'{p} plays {c} for {m} movement.',playI:'{p} plays {c} for its icons.',playE:"{p} plays {c}'s effect.",noTarget:'No threat to target.',notForest:'Not in a forest: no effect.',removes:'{p} removes {c}.',bear:'The Bear Guard crushes {n}.',token1:'One token removed from {n}.',token2:'Two tokens removed from {n}.',jail:"{n} ends up in the King's dungeons.",paths:'{p} reaches {l} by secret paths.',corHand:'{p} removes a Corruption from hand.',corDisc:'{p} removes a Corruption from the discard pile.',noCor:'No Corruption to remove.',bury:'A Shadow card slides under the deck.',goes:'{p} goes to {l} ({c} move).',mission:'{p} completes "{n}".',recruit:'{p} recruits {c}.',clean:'{p} purifies {l}.',repel:'{p} drives back {n}.',seize:'{p} seizes "{n}".',gains:'{p} gains {c}.',gollumC:'{p} catches Gollum.',capDown:'{p} slays the Captain.',sec1:'{p} slips through the Narrows.',sec2:'{p} uncovers the secrets of Dol Guldur.',c1:'{p} gathers the evidence.',c2:'{p} convinces the Council.',c3:"{p} leads the White Council's assault on Dol Guldur.",show:'{p} shows {r} Ring(s): {n} Shadow card(s) next turn.'},
+ rules:['Visible hand of 4 cards; unplayed cards stay in hand. Each card is played for its movement, its icons or its effect.','Move first: after the first action, movement is locked. You may act without moving. Between two locations lies a waypoint (black dot): each step costs 1 movement, so a neighbouring location costs 2. On a waypoint you can fight a threat or heal, but there are no missions or services.','Entering a location with a threat or the Captain costs 1 extra movement; so does entering Lothlórien or crossing the Anduin to Dol Guldur.','1 Ring symbol = 1 wild icon. At end of turn: 0–1 Ring in hand = 1 Shadow card, 2–3 = 2, 4+ = 3, +1 if the Nazgûl is on your location.',"Recruitment: only the face-up card of the location's deck (Beorn, Thranduil, Lothlórien) can be bought.",'Basic missions: 4 icons, with Loss at Woodmen-town; they upgrade your board but earn no star, once for the whole table. Threats: pay all their tokens at once; 1 star only at 3+ tokens, otherwise 1 card. Gollum, the Captain and the Secrets cost 1 more icon.','Loss: remove a card played this turn from the game, or take 1 Corruption.',"Shadow Move: a neighbouring forest is corrupted, +1 token per threat (at 6 tokens the location is corrupted and the Scheme advances), the Captain and the Nazgûl advance, then the Shadow Scheme progresses. The Shadow deck holds 5 Moves at 2 players, 3 at 3, 2 at 4. On the 3rd Move a Nazgûl comes out; on the 4th, the White Council opens.","Introductory scenario: a single defeat condition, the Necromancer's Ritual. If the Ritual is completed, Sauron reveals himself and everyone loses. The other Schemes (Hunt for Gollum, Forest Snare, Waking of the Nine) and difficulty levels are kept for later scenarios.","Life and icon roles: at end of turn, each threat and each Nazgûl on your location deals 1 wound (the Captain 2); each Vigilance icon left visible in hand parries 1. At 0 Life the hero falls back to the nearest Sanctuary, discards their hand and takes 1 Corruption. Combat: defeat threats and chiefs. Vigilance: parry and track. Influence: recruit (half of the cost). Wisdom: heal (+2 Life, all of it in a Sanctuary), purify, counter sorcery. Orc Patrols march towards the nearest hero at each “Shadow Move” card.","Plots of Sauron: placed beside the board, they have a lasting effect (Mist, Winged Spies, Poisoned Blades, Promises) until a hero foils them in a location of the stated type (1 star). Cards with an immediate effect go straight to the discard.","Resistance: number of actions against the Shadow since the last “Shadow Move” card. If it is below half the number of players (rounded up), Treacheries (Reinforcements, Impatience, Spies, Treason, Despair) are stronger. Orcs come out of the woods as 1-token Patrols that grow.","The Shadow deck is reshuffled when empty, but a card placed on or beside the board (threat, Rumour, Captain, Gollum) only goes back once defeated or resolved: it then goes to the discard pile and may come back.","Victory: first to 7 stars, or the White Council's final assault. Stars come mostly from fighting the Shadow: threats, Gollum and actions against the Scheme (1 each), the Captain and the Secrets of Dol Guldur (2). Each hero also has a 2-stage personal mission (1 star each). Ending your turn on a corrupted location gives 1 Corruption.","The AI plays simply: it aims for the most rewarding action within reach. Gandalf, Legolas and Gimli decks are provisional."]},
+it:{title:"Before the Shadow · L'Ombra di Dol Guldur",sub:"Scenario introduttivo · L'Ombra di Dol Guldur",you:'Il tuo eroe',ally:'Eroe IA',newGame:'Nuova partita',intro:"Nell'anno 2951 della Terza Era, l'Ombra torna a Dol Guldur. Il Bianco Consiglio manda i suoi eroi a contenere il Negromante, ma ognuno cerca la gloria. Tu interpreti uno di loro, contro da uno a tre eroi guidati dall'IA; il gioco online arriverà più avanti. Ottieni 7 stelle prima che l'Ombra compia il suo Disegno.",np:'Numero di eroi (tu + IA)',player:'Giocatore',name:'Nome (facoltativo)',human:'Umano',ai:'IA',start:'Inizia la partita',resume:'Riprendi la partita salvata',rulesT:'Regole applicate da questo prototipo',log:'Diario',map:'Mappa',mapNote:'In oro: raggiungibile col movimento. Punto nero = tappa (1 passo).',here:'Qui',nothing:'Niente di particolare qui.',back:'Torna al mio luogo',noAct:'Nessuna azione disponibile qui per ora.',pay:'Paga',cost:'Costo',corrupt:'corrotto',closed:'corrotto: servizi chiusi',deck:'Mazzo',cards:'carte',visible:'carta scoperta',empty:'Mazzo esaurito.',threat:'Minaccia',rumour:'Voce',move:'Movimento',locked:"(bloccato dopo un'azione)",disc:'Sconto: 1',noLoss:'Perdita ignorata',board:'Plancia di progressione',secrets:'Segreti',council:'Bianco Consiglio',excep:'Missioni eccezionali',endTurn:'Fine turno',hand:'Mano visibile',ring:'Anello',rings:'Anelli',oneUse:"Ogni carta serve a una sola cosa: il movimento, le icone o l'effetto.",handEmpty:'Mano vuota.',played:'Giocate in questo turno',mvt:'Mov',icons:'Icone',effect:'Effetto',star:'stella',stars:'stelle',deckN:'mazzo',discard:'scarti',gone:'rimosse',cors:'Corruzioni',round:'Giro',shDeck:'mazzo Ombra',shadow:'Ombra',over:'Fine partita',wins:'vince',scores:'Punteggi (stelle − Corruzioni)',trig:'(ha causato la fine, non può vincere)',none:'nessuna',rare:'rara',cont:'Continua',shCard:'Carta Ombra',cancel:'Annulla',take:'Prendi 1 Corruzione',discardX:'Scarta',lose:'Perdi',noneOpt:'Nessuna',keep:'Tengo la mano',stay:'Resto qui',nochange:'Non cambiare nulla',ok:'Capito',dupT:'Eroe doppio',dupM:'Ogni giocatore deve scegliere un eroe diverso.',think:"L'IA sta pensando…",
+ tm:{tempt:'Tentazione',ambush:'Imboscata',sac:'Sacrificio',loss:'Perdita',star:'Piazza una stella',pick:'Scegli una minaccia',thin:'Rimuovi una carta',wine:'Vino di Dorwinion',paths:'Sentieri segreti',mirror:'Le prossime carte Ombra'},
+ tx:{sac:'Scegli una carta della tua mano da rimuovere dal gioco.',loss:'Qualcuno cade in battaglia: rimuovi dal gioco una carta giocata in questo turno, oppure tienila e prendi 1 Corruzione.',star:'Scegli il tracciato della tua plancia da potenziare.',thin:'Rimuovi dal gioco 1 carta della tua mano.',wine:'Puoi scartare 1 carta della tua mano.',tempt:'Scarta una carta Saggezza o prendi 1 Corruzione.',ambush:'Scarta 1 carta della tua mano.',mirror:"Nell'ordine: {l}. Scegline una da far scivolare sotto il mazzo.",noS:'Nessuna carta Saggezza in mano: prendi 1 Corruzione.',forest:'Sei in una foresta: prendi 1 Corruzione.',noForest:'Non sei in una foresta: nessun effetto.',emptyHand:'Mano vuota: nessun effetto.',warded:'Annullato: {p} è protetto.',appears:'{n} appare a <b>{l}</b>: {i}',withLoss:' con Perdita ',rumourAt:'{n} a <b>{l}</b>. Costo {i}: {r}.',capAlready:'Il Capitano è già in gioco; avanza verso la sua preda.',track:'Tracciato Ombra: <b>{t}</b>.'},
+ act:{mis:'Missione',misS:'Potenzia la tua plancia (niente stella) · solo al primo che arriva',per:'Missione personale',perS:'1 stella',rec:'Recluta',rest:'Riposo',restS:'Rimuovi dal gioco 1 carta della tua mano',pur:'Purificazione',purS:'Rimuovi dal gioco 1 Corruzione dalla mano o dagli scarti',clean:'Purifica questo luogo',cleanS:'Il luogo ritrova i suoi servizi; pesca 1 carta',card1:'+ 1 carta',thrS:'1 stella da 3 segnalini (4 a 4 giocatori), altrimenti 1 carta',gol:'Cattura Gollum',chief:'Sconfiggi il Capitano di Dol Guldur',chiefS:'2 stelle · Perdita',sec1:'Segreti di Dol Guldur, tappa 1',sec1S:'Attraversare le Strettoie',sec2:'Segreti di Dol Guldur, tappa 2',sec2S:'2 stelle',c1:'Bianco Consiglio, tappa 1',c1S:'Raccogliere le prove',c2:'Bianco Consiglio, tappa 2',c2S:'Convincere il Consiglio',c3:'Bianco Consiglio, assalto finale',c3S:'Vittoria immediata'},
+ prog:{voy:'Viaggio',end:'Resistenza',her:'Eroe',voy0:'+1 movimento per turno',voy1:'Nessun sovraccosto di passaggio',voy2:'+1 movimento per turno',end0:'5ª carta in mano',end1:'6ª carta in mano',end2:'Ignora 1 Anello nel conteggio',her0:'Carta eroe: +1 icona principale',her1:'Effetto eroico: +1 icona principale',her2:'Effetto eroico: pesca 2 carte'},
+ planL:"Disegno dell'Ombra",kwSyn:'Sinergia',kwSynTx:'con {n} {ic} in questo turno (questa carta inclusa)',kwSynTip:'Giocata per le icone, se hai almeno questo numero di queste icone nel turno, questa carta inclusa, dà il bonus. Riquadro verde: condizione soddisfatta.',home:'Home',kwTer:'Terreno',kwTerTip:'Giocata per le icone (o il movimento) in questo tipo di luogo, la carta dà questo bonus in più. Riquadro verde: attivo dove ti trovi.',kwGarde:'Guardia',kwGardeTx:'in mano, para 1 ferita',kwGardeTip:'Tenuta in mano a fine turno, la carta para 1 ferita, come un\'icona Vigilanza.',tutoB:'Tutorial (Aragorn contro un\'IA)',next:'Avanti',prev:'Indietro',quit:'Esci dal tutorial',
+ tip:{types:{etape:'Tappa: una sosta tra due luoghi. Ci si può fermare, combattere una minaccia o curarsi; niente missioni né servizi.',colonie:'Missioni base, Riposo (rimuovi 1 carta dalla mano), missioni personali di Insediamento.',sanctuaire:'Purificazione della Corruzione, cura completa (Saggezza), Riposo.',forteresse:'Mazzo di reclutamento.',passage:'Collegamenti e strettoie: qui pattugliano gli orchi.',sauvage:'Esplorazione, voci, pericolo.',foyer:"Cuore dell'Ombra: tappe finali delle missioni eccezionali."},corrupt:'Corrotto: servizi chiusi; finire il turno qui dà 1 Corruzione.',mission:'Missione base',doneBy:'già compiuta da {p}',recruit:'Reclutamento',top:'carta scoperta',heroes:'Eroi presenti',enter:'Per andarci: {c} movimento',far:'A {n} passi dalla tua posizione',here:'Sei qui.',per:'Qui puoi compiere la tua missione personale.',foil:'Macchinazione sventabile qui',wound:'Se finisci il turno qui: {d} ferita/e, meno la Vigilanza in mano.',starAt:'1 stella da {n} segnalini',life:"Vita: a fine turno ogni minaccia o Nazgûl sul tuo luogo infligge 1 ferita (il capo 2). Ogni icona Vigilanza rimasta in mano ne para 1. A 0, ripiego sul Santuario più vicino, mano scartata, +1 Corruzione.",move:'Movimento rimasto in questo turno. Si blocca alla tua prima azione.',deck:"Carte rimaste nel mazzo Ombra. Mosse dell'Ombra ancora dentro: {m}. Scarti: {d}. Una carta posata sul tabellone torna solo una volta gestita.",box:"{n} {i} su {m}: all'ultimo, tutti perdono.",player:'{h} · {s} stella/e · Vita {hp}/{max} · {l} · {c} Corruzione/i · missione personale {pm}/2',round:'Un giro = un turno per ogni giocatore.',
+ roles:{C:'sconfiggere minacce, orchi e capi',V:'parare le ferite se resta in mano, e seguire tracce',I:'reclutare (metà del costo) e missioni degli insediamenti',S:'curarsi, purificare, contrastare la stregoneria',R:"jolly; conta per l'Ombra finché è in mano",'?':'qualsiasi icona',X:'rimuovere dal gioco una carta della mano',P:'rimuovere dal gioco una carta giocata in questo turno, o prendere 1 Corruzione'}},
+ tuto:[[null,'Benvenuto',"Giochi Aragorn contro Gandalf, guidato dall'IA. Ottieni 7 stelle prima che l'Ombra compia il suo Disegno, altrimenti tutti perdono. Le stelle vengono soprattutto dalla lotta contro l'Ombra."],
+  ['#track',"Il Disegno dell'Ombra","In alto: il Rituale del Negromante (a 8, Sauron si rivela), la Resistenza e le Macchinazioni in corso. Passa il mouse su ogni casella per i dettagli."],
+  ['#map','La mappa',"13 luoghi di 6 tipi, collegati da tappe (punti neri): ogni passo costa 1 movimento, un luogo vicino ne costa 2; tutto il movimento viene dalle tue carte. Ciò che è bordato d'oro è raggiungibile: clicca per andarci. Passa il mouse su un luogo per vedere cosa offre."],
+  ['#me','Il tuo eroe',"Stelle, Vita, movimento rimasto e icone disponibili in questo turno. Il movimento si blocca alla prima azione: prima muoviti."],
+  ['#handbox','La tua mano',"Visibile a tutti. Ogni carta serve a una sola cosa: il movimento, le icone o l'effetto. Le icone Vigilanza tenute in mano parano le ferite di fine turno."],
+  ['#here','Qui','Le azioni del luogo in cui ti trovi: missioni, minacce, reclutamento, cure, Macchinazioni. Gioca carte per le loro icone, poi clicca «Paga».'],
+  ['#scores',"L'Ombra e gli Anelli","Fine turno: 0 o 1 Anello in mano = 1 carta Ombra all'inizio del tuo prossimo turno, 2-3 = 2, 4 o più = 3. Minacce e Nazgûl sul tuo luogo ti feriscono. Passa il mouse su un giocatore per vederne lo stato."],
+  ['#log','Il diario',"Tutto ciò che accade è annotato qui, compreso il turno dell'IA."],
+  [null,'Tocca a te!','Inizia giocando una Strada per muoverti, o carte per le loro icone. Il pulsante «?» in alto a destra riavvia questo tutorial.']],hpL:'Vita',heal:'Curarsi',healS:'+2 Vita (Vita piena in un Santuario)',manH:'Sventare',manS:'1 stella · la Macchinazione torna negli scarti',resL:'Resistenza',resTip:"Azioni contro l'Ombra dall'ultima carta «Mossa dell'Ombra». Sotto la metà del numero di giocatori, i Tradimenti sono più forti.",lowRes:'Resistenza debole!',lowNo:'Con resistenza debole:',rnd:'A caso',lostM:'Tutti perdono.',winBy:'{p} vince.',
+ plans:{gollum:{n:'La Caccia a Gollum',tx:"Gollum vaga nella regione e i Segugi di Dol Guldur gli danno la caccia, 1 passo per carta «Mossa dell'Ombra». Se lo prendono lo riportano a Dol Guldur; se ci arrivano, rivela «Baggins, la Contea» e tutti perdono. Catturare Gollum lo rimanda alle Sale (1 stella); sconfiggere i Segugi li rimanda a Dol Guldur e libera Gollum (1 stella).",why:'I Segugi hanno portato Gollum a Dol Guldur: «Baggins, la Contea».'},
+  web:{n:'La Morsa della foresta',tx:"Ogni carta «Mossa dell'Ombra» corrompe una foresta vicina a una corrotta. Le Sale di Thranduil cadono appena il Sentiero degli Elfi e i Monti di Bosco Atro sono corrotti e la corruzione le raggiunge: tutti perdono. Purificare una foresta corrotta frutta 1 stella.",why:'Le Sale di Thranduil sono cadute nella corruzione.'},
+  nine:{n:'Il Risveglio dei Nove',tx:"Ogni carta «Mossa dell'Ombra» fa uscire un Nazgûl da Dol Guldur; danno la caccia all'eroe con più Anelli. Con 7 Nazgûl sul tabellone (9 a 3 giocatori, 11 a 4) tutti perdono. Respingere un Nazgûl sul tuo luogo frutta 1 stella. Ogni Nazgûl sul tuo luogo a fine turno aggiunge 1 carta Ombra.",why:'Sette Nazgûl cavalcano su Bosco Atro.'},
+  ritual:{n:'Il Rituale del Negromante',tx:"Ogni carta «Mossa dell'Ombra» aggiunge 1 Rituale a Dol Guldur. A 8 Rituali (10 a 3 giocatori, 12 a 4) Sauron si rivela e tutti perdono. Turbare il Rituale a Dol Guldur toglie 1 Rituale e frutta 1 stella; il controincantesimo di Radagast, a Rhosgobel, toglie 1 Rituale.",why:'Il Rituale è compiuto: Sauron si rivela.'}},
+ ps:{chase:'Segugi a {d} passi da Gollum',carry:'Gollum catturato! Dol Guldur a {d} passi',web:'Foreste corrotte {n}/8 · Sentiero {a} · Monti {b}',nine:'Nazgûl {n}/{m}',ritual:'Rituale {n}/{m}'},
+ hunt:'Sconfiggi i Segugi',huntS:'1 stella · Perdita · tornano a Dol Guldur',naz:'Respingi un Nazgûl',nazS:'1 stella · Perdita',rit:'Turba il Rituale',ritS:'1 stella · Perdita · −1 Rituale',rad:'Controincantesimo di Radagast',radS:'−1 Rituale',cleanW:'1 stella',golS:'1 stella · Gollum torna alle Sale',
+ L:{start:'Partita iniziata con {n} giocatori. {m} Mosse dell\'Ombra nel mazzo Ombra.',turn:'— Turno di {p} —',reshuffle:'Il mazzo Ombra viene rimescolato.',threat:'Minaccia: {n} appare a {l}.',gollum:'Gollum è fuggito dalle Sale di Thranduil.',rumour:'Voce: {n} a {l}.',capMove:'Il Capitano avanza.',capIn:'Il Capitano di Dol Guldur entra in gioco.',cancelled:'{n} è annullato per {p}.',takeCor:'{p} prende 1 Corruzione.',resist:'{p} resiste alla Tentazione.',dark:'Tenebre sulla Vecchia Strada.',tired:'{p} ha 1 movimento in meno.',discards:'{p} scarta {c}.',corSpread:'La corruzione raggiunge {l}.',noForest:"Nessuna foresta da corrompere: il tracciato avanza di un altro passo.",falls:"{n} travolge {l}, che è corrotto. Il Disegno avanza.",corEnd:'{p} finisce il turno in terra corrotta e prende 1 Corruzione.',gollumGone:'Gollum è sparito verso Lothlórien.',nazgul:'Un Nazgûl esce da Dol Guldur.',council:'La missione del Bianco Consiglio è disponibile.',move:"Mossa dell'Ombra n. {m}. {s}.",caught:'I Segugi catturano Gollum!',man:'{p} sventa «{n}».',wound:'{p} subisce {d} ferita/e, {v} parata/e dalla Vigilanza.',ko:'{p} è fuori combattimento: ripiega su {l}, scarta la mano e prende 1 Corruzione.',heal:'{p} si cura.',shc:'Carta Ombra: {n}{x}.',per:'{p} compie la missione personale «{n}».',hunt:'{p} mette in rotta i Segugi.',nazOut:'{p} respinge un Nazgûl.',ritDown:'{p} turba il Rituale.',radC:'{p} lancia il controincantesimo di Radagast.',gollumBack:'{p} cattura Gollum, che viene riportato alle Sale.',golFast:'Gollum corre più veloce.',lost:"L'Ombra prevale: tutti perdono.",endShadow:"La partita finisce per l'Ombra. {p} vince.",whyShadow:"Il tracciato Ombra ha raggiunto 10.",sac:'{p} sacrifica {c}.',noLossL:'La Perdita è ignorata.',falls2:'{c} cade in battaglia.',loses:'{p} perde {c}.',refuse:'{p} rifiuta la Perdita e prende 1 Corruzione.',star:'{p} guadagna 1 stella ({s}).',win7:'{p} raggiunge 7 stelle.',upg:'{p} potenzia {t}.',playM:'{p} gioca {c} per {m} movimento.',playI:'{p} gioca {c} per le icone.',playE:"{p} gioca l'effetto di {c}.",noTarget:'Nessuna minaccia bersagliabile.',notForest:'Non in foresta: nessun effetto.',removes:'{p} rimuove {c}.',bear:"La Guardia dell'orso schiaccia {n}.",token1:'Un segnalino tolto da {n}.',token2:'Due segnalini tolti da {n}.',jail:'{n} finisce nelle prigioni del re.',paths:'{p} raggiunge {l} per sentieri segreti.',corHand:'{p} rimuove una Corruzione dalla mano.',corDisc:'{p} rimuove una Corruzione dagli scarti.',noCor:'Nessuna Corruzione da rimuovere.',bury:'Una carta Ombra scivola sotto il mazzo.',goes:'{p} va a {l} ({c} mov).',mission:'{p} completa «{n}».',recruit:'{p} recluta {c}.',clean:'{p} purifica {l}.',repel:'{p} respinge {n}.',seize:'{p} coglie «{n}».',gains:'{p} ottiene {c}.',gollumC:'{p} cattura Gollum.',capDown:'{p} abbatte il Capitano.',sec1:'{p} attraversa di nascosto le Strettoie.',sec2:'{p} svela i segreti di Dol Guldur.',c1:'{p} raccoglie le prove.',c2:'{p} convince il Consiglio.',c3:"{p} guida l'assalto del Bianco Consiglio su Dol Guldur.",show:'{p} mostra {r} Anello/i: {n} carta/e Ombra al prossimo turno.'},
+ rules:["Mano visibile di 4 carte; le carte non giocate restano in mano. Ogni carta si gioca per il movimento, le icone o l'effetto.","Prima il movimento: dopo la prima azione il movimento è bloccato. Si può agire senza muoversi. Tra due luoghi c'è una tappa (punto nero): ogni passo costa 1 movimento, quindi un luogo vicino ne costa 2. Su una tappa si può combattere una minaccia o curarsi, ma non ci sono missioni né servizi.","Entrare in un luogo con una minaccia o il Capitano costa 1 movimento in più; anche entrare a Lothlórien o attraversare l'Anduin verso Dol Guldur.","1 simbolo Anello = 1 jolly. A fine turno: 0–1 Anello in mano = 1 carta Ombra, 2–3 = 2, 4+ = 3, +1 se il Nazgûl è sul tuo luogo.","Reclutamento: si compra solo la carta scoperta del mazzo del luogo (Beorn, Thranduil, Lothlórien).","Missioni base: 4 icone, con Perdita al Villaggio dei Boschi; potenziano la plancia ma non danno stelle, una sola volta per tutto il tavolo. Minacce: pagare tutti i segnalini in una volta; 1 stella solo con 3+ segnalini, altrimenti 1 carta. Gollum, il Capitano e i Segreti costano 1 icona in più.","Perdita: rimuovi dal gioco una carta giocata in questo turno, oppure prendi 1 Corruzione.","Mossa dell'Ombra: una foresta vicina si corrompe, +1 segnalino per minaccia (a 6 il luogo è corrotto e il Disegno avanza), il Capitano e i Nazgûl avanzano, poi il Disegno dell'Ombra progredisce. Il mazzo Ombra contiene 5 Mosse a 2 giocatori, 3 a 3, 2 a 4. Alla 3ª Mossa esce un Nazgûl; alla 4ª si apre il Bianco Consiglio.","Scenario introduttivo: una sola condizione di sconfitta, il Rituale del Negromante. Se il Rituale si compie, Sauron si rivela e tutti perdono. Gli altri Disegni (Caccia a Gollum, Morsa della foresta, Risveglio dei Nove) e i livelli di difficoltà sono riservati agli scenari successivi.","Vita e ruolo delle icone: a fine turno ogni minaccia e ogni Nazgûl sul tuo luogo infligge 1 ferita (il Capitano 2); ogni icona Vigilanza rimasta visibile in mano ne para 1. A 0 Vita l'eroe ripiega sul Santuario più vicino, scarta la mano e prende 1 Corruzione. Combattimento: sconfiggere minacce e capi. Vigilanza: parare e seguire tracce. Influenza: reclutare (metà del costo). Saggezza: curarsi (+2 Vita, tutta in un Santuario), purificare, contrastare la stregoneria. Le Pattuglie di orchi marciano verso l'eroe più vicino a ogni carta «Mossa dell'Ombra».","Macchinazioni di Sauron: posate accanto al tabellone, hanno un effetto permanente (Nebbia, Spie alate, Lame avvelenate, Promesse) finché un eroe non le sventa in un luogo del tipo indicato (1 stella). Le carte a effetto immediato vanno subito negli scarti.","Resistenza: numero di azioni contro l'Ombra dall'ultima carta «Mossa dell'Ombra». Se è inferiore alla metà del numero di giocatori (per eccesso), i Tradimenti (Rinforzi, Impazienza, Spie, Tradimento, Disperazione) sono più forti. Gli orchi escono dai boschi in Pattuglie da 1 segnalino che crescono.","Il mazzo Ombra si rimescola quando è vuoto, ma una carta posata sul tabellone o accanto (minaccia, Voce, Capitano, Gollum) ci torna solo una volta sconfitta o risolta: passa allora negli scarti e potrà tornare.","Vittoria: il primo a 7 stelle, o l'assalto finale del Bianco Consiglio. Le stelle vengono soprattutto dalla lotta contro l'Ombra: minacce, Gollum e azioni contro il Disegno (1 ciascuna), Capitano e Segreti di Dol Guldur (2). Ogni eroe ha anche una missione personale in 2 tappe (1 stella ciascuna). Finire il turno su un luogo corrotto dà 1 Corruzione.","L'IA gioca in modo semplice: punta all'azione più redditizia alla sua portata. I mazzi di Gandalf, Legolas e Gimli sono provvisori."]}};
+const T=()=>U[LANG];
+const fmt=(s,o={})=>s.replace(/\{(\w+)\}/g,(_,k)=>k in o?o[k]:'');
+
+/* lieux : [fr, en, it] */
+const LOCS={
+ carrock:{t:'passage',z:'vallee',x:244,y:119,n:['Le Carrock','The Carrock','Il Carroccio']},
+ beorn:{t:'forteresse',z:'vallee',x:374,y:196,n:['Maison de Beorn',"Beorn's House",'Casa di Beorn']},
+ gue:{t:'colonie',z:'vallee',x:222,y:275,n:['Vieux Gué','Old Ford','Vecchio Guado']},
+ iris:{t:'sauvage',z:'vallee',x:272,y:438,n:['Champs aux Iris','Gladden Fields','Campi Iridati']},
+ lorien:{t:'sanctuaire',z:'vallee',x:112,y:578,n:['Lothlórien','Lothlórien','Lothlórien']},
+ sentier:{t:'passage',z:'foret',x:500,y:122,n:['Sentier des Elfes','Elf-path','Sentiero degli Elfi']},
+ thranduil:{t:'forteresse',z:'foret',x:850,y:119,n:['Palais de Thranduil',"Thranduil's Halls",'Sale di Thranduil']},
+ route:{t:'passage',z:'foret',x:505,y:268,n:['Vieille Route','Old Road','Vecchia Strada']},
+ monts:{t:'sauvage',z:'foret',x:712,y:222,n:['Monts de Mirkwood','Mountains of Mirkwood','Monti di Bosco Atro']},
+ rhosgobel:{t:'sanctuaire',z:'foret',x:430,y:388,n:['Rhosgobel','Rhosgobel','Rhosgobel']},
+ bourg:{t:'colonie',z:'foret',x:640,y:378,n:['Bourg des Hommes','Woodmen-town','Villaggio dei Boschi']},
+ etroits:{t:'passage',z:'foret',x:640,y:538,n:['Étroits de la Forêt','Narrows of the Forest','Strettoie della Foresta']},
+ dolguldur:{t:'foyer',z:'foret',x:410,y:566,n:['Dol Guldur','Dol Guldur','Dol Guldur']}};
+const LI=()=>({fr:0,en:1,it:2}[LANG]);
+const LN=l=>LOCS[l].n[LI()];
+const EDGES=[['carrock','beorn'],['carrock','gue'],['beorn','sentier'],['sentier','thranduil'],['sentier','monts'],['gue','route'],['gue','iris'],['route','monts'],['monts','thranduil'],['route','bourg'],['rhosgobel','bourg'],['iris','rhosgobel'],['iris','lorien'],['rhosgobel','etroits'],['bourg','etroits'],['etroits','dolguldur'],['lorien','dolguldur']];
+const ADJ={};for(const k in LOCS)ADJ[k]=[];
+// une étape (point noir) au milieu de la partie visible de chaque liaison
+EDGES.forEach(([a,b],i)=>{const id='e'+i,A=LOCS[a],B=LOCS[b],dx=B.x-A.x,dy=B.y-A.y;
+ const t=.5;
+ LOCS[id]={t:'etape',dot:1,a,b,river:a==='lorien'&&b==='dolguldur',z:A.z===B.z?A.z:'vallee',x:A.x+dx*t,y:A.y+dy*t,
+  n:[`Étape (${A.n[0]} – ${B.n[0]})`,`Waypoint (${A.n[1]} – ${B.n[1]})`,`Tappa (${A.n[2]} – ${B.n[2]})`]};
+ ADJ[id]=[a,b];ADJ[a].push(id);ADJ[b].push(id)});
+const isDot=l=>!!LOCS[l].dot;
+const SHAPE={colonie:'M-16 -16H16A4 4 0 0 1 20 -12V12A4 4 0 0 1 16 16H-16A4 4 0 0 1 -20 12V-12A4 4 0 0 1 -16 -16Z',
+ sanctuaire:'M0 -20A20 20 0 1 1 0 20A20 20 0 1 1 0 -20Z',
+ forteresse:'M-17 -17H17V1C17 11 7 17 0 21C-7 17 -17 11 -17 1Z',
+ passage:'M0 -22L22 0L0 22L-22 0Z',
+ sauvage:'M-10 -18H10L20 0L10 18H-10L-20 0Z',
+ foyer:'M0 -24L5 -11L18 -17L12 -4L24 2L11 6L15 19L3 12L-4 24L-6 11L-19 15L-12 4L-23 -4L-10 -6L-14 -19L-3 -12Z'};
+const PICTO={colonie:'M-8 7V-2L0 -9L8 -2V7Z M-3 7V1H3V7',
+ sanctuaire:'M0 -10L2.6 -2.6L10 0L2.6 2.6L0 10L-2.6 2.6L-10 0L-2.6 -2.6Z',
+ forteresse:'M-7 9V-3H-4V-8H-1V-3H1V-8H4V-3H7V9Z M-2 9V4H2V9',
+ passage:'M-9 6C-4 6 -4 -3 2 -3H8 M5 -6L8 -3L5 0',
+ sauvage:'M-10 8L-3 -5L1 1L4 -3L10 8Z',
+ foyer:'M-9 0C-5 -6 5 -6 9 0C5 6 -5 6 -9 0Z M0 -3A3 3 0 1 1 0 3A3 3 0 1 1 0 -3Z'};
+const TCOL={colonie:'#8A5F14',sanctuaire:'#2F6474',forteresse:'#565249',passage:'#6B4B27',sauvage:'#3F5A2C',foyer:'#8E2A2A'};
+const TNAME={etape:['Étape','Waypoint','Tappa'],colonie:['Colonie','Settlement','Insediamento'],sanctuaire:['Sanctuaire','Sanctuary','Santuario'],forteresse:['Forteresse','Stronghold','Roccaforte'],passage:['Passage','Passage','Passaggio'],sauvage:['Région sauvage','Wilderness','Terra selvaggia'],foyer:["Foyer d'Ombre",'Shadow hotspot',"Focolaio d'Ombra"]};
+const TN=t=>TNAME[t][LI()];
+const MISSIONS={bourg:{c:['C','C','V','?'],loss:1,n:['Défendre les lisières','Defend the forest edge','Difendere i margini']},gue:{c:['C','I','I','?'],n:['Escorter un convoi','Escort a convoy','Scortare un convoglio']},beorn:{c:['I','I','C','?'],n:['Gagner la confiance de Beorn',"Win Beorn's trust",'Conquistare la fiducia di Beorn']},rhosgobel:{c:['S','S','V','?'],n:['Étudier avec Radagast','Study with Radagast','Studiare con Radagast']},thranduil:{c:['V','V','C','?'],n:['Chasser pour le roi elfe','Hunt for the Elvenking',"Cacciare per il re degli Elfi"]},iris:{c:['V','S','S','?'],n:['Fouiller les marais','Search the marshes','Frugare le paludi']}};
+const DECKLOC={beorn:'beo',thranduil:'elf',lorien:'gal'};
+const DECKNAME={beo:['Béornides et Hommes des Bois','Beornings and Woodmen','Beorniani e Uomini dei Boschi'],elf:['Elfes sylvains','Silvan Elves','Elfi Silvani'],gal:['Galadhrim','Galadhrim','Galadhrim']};
+const TYN={dep:['Départ','Starting','Iniziale'],hero:['Héros','Hero','Eroe'],ally:['Allié','Ally','Alleato'],obj:['Objet','Object','Oggetto'],fav:['Faveur','Favour','Favore'],lore:['Savoir','Lore','Sapere'],cor:['Corruption','Corruption','Corruzione'],ring:["Marquée de l'Anneau",'Marked with the Ring',"Segnata dall'Anello"]};
+
+/* cartes : n/tx = [fr,en,it] */
+const CARDS={
+ route:{ty:'dep',m:3,i:[],n:['Route','Road','Strada']},
+ cor:{ty:'cor',m:0,i:['R'],n:['Corruption','Corruption','Corruzione'],tx:["Pèse sur le héros. −1 étoile si la partie finit par l'Ombre.",'Weighs the hero down. −1 star if the game ends through the Shadow.',"Appesantisce l'eroe. −1 stella se la partita finisce per l'Ombra."]},
+ beo1:{ty:'ally',m:1,i:['C'],f:'shield',c:['?','?'],d:'beo',n:['Garde des Hommes des Bois','Woodmen Guard','Guardia degli Uomini dei Boschi'],tx:['Lors de la prochaine Perte de ce tour, cette carte est perdue à la place.','At the next Loss this turn, this card is lost instead.','Alla prossima Perdita di questo turno, si perde questa carta al suo posto.']},
+ beo2:{ty:'ally',m:2,i:['C'],f:'discountForest',c:['C','?'],d:'beo',n:['Bûcheron des lisières','Forest-edge Woodcutter','Taglialegna dei margini'],tx:['En forêt : ta prochaine mission ou menace coûte 1 icône de moins.','In a forest: your next mission or threat costs 1 icon less.','In foresta: la prossima missione o minaccia costa 1 icona in meno.']},
+ beo3:{ty:'ally',m:3,i:['V'],f:'ferry',c:['I','?'],d:'beo',n:['Passeur du fleuve','River Ferryman','Traghettatore'],tx:["+2 mouvement ; traversées de l'Anduin sans surcoût ce tour.",'+2 movement; Anduin crossings at no extra cost this turn.',"+2 movimento; attraversamenti dell'Anduin senza sovraccosto in questo turno."]},
+ beo4:{ty:'obj',m:0,i:['I'],f:'draw2',c:['I','?'],d:'beo',n:['Hydromel de Beorn',"Beorn's Mead",'Idromele di Beorn'],tx:['Pioche 2 cartes.','Draw 2 cards.','Pesca 2 carte.']},
+ beo5:{ty:'fav',m:0,i:['I','I'],f:'thin',c:['I','I'],d:'beo',n:['Hospitalité de Beorn',"Beorn's Hospitality",'Ospitalità di Beorn'],tx:['Retire du jeu 1 carte de ta main.','Remove 1 card in your hand from the game.','Rimuovi dal gioco 1 carta della tua mano.']},
+ beo6:{ty:'ally',m:1,i:['C','C'],f:'bear',c:['C','C','I'],d:'beo',n:['Garde-ours','Bear Guard',"Guardia dell'orso"],tx:["Résous seul une menace d'au plus 3 jetons sur ton lieu, puis cette carte retourne sous son paquet.",'Resolve alone a threat of up to 3 tokens on your location, then this card goes back under its deck.','Risolvi da sola una minaccia fino a 3 segnalini sul tuo luogo, poi questa carta torna sotto il suo mazzo.']},
+ beo7:{ty:'fav',m:0,i:['C','C'],f:'noLoss',c:['C','C','?'],d:'beo',n:["Fureur de l'ours",'Fury of the Bear',"Furia dell'orso"],tx:['Ignore la prochaine Perte de ce tour.','Ignore the next Loss this turn.','Ignora la prossima Perdita di questo turno.']},
+ beo8:{ty:'ally',m:1,i:['C','I'],f:'chief',c:['C','I','X'],d:'beo',r:1,n:['Chef des Hommes des Bois','Woodmen Chieftain','Capo degli Uomini dei Boschi'],tx:['+1 joker par autre Allié joué ce tour, +1 Combat.','+1 wild icon per other Ally played this turn, +1 Combat.','+1 jolly per ogni altro Alleato giocato in questo turno, +1 Combattimento.']},
+ elf1:{ty:'ally',m:3,i:['V'],f:'patrol',c:['V','?'],d:'elf',n:['Patrouille de la forêt','Forest Patrol','Pattuglia della foresta'],tx:['+2 mouvement ; aucun surcoût de passage ce tour.','+2 movement; no passage surcharge this turn.','+2 movimento; nessun sovraccosto di passaggio in questo turno.']},
+ elf2:{ty:'ally',m:1,i:['V','V'],f:'arrow1',c:['V','V'],d:'elf',n:['Archer sylvain','Silvan Archer','Arciere silvano'],tx:["Retire 1 jeton d'une menace sur ton lieu ou un lieu adjacent.",'Remove 1 token from a threat on your location or an adjacent one.','Togli 1 segnalino da una minaccia sul tuo luogo o su uno adiacente.']},
+ elf3:{ty:'ally',m:1,i:['C','V'],f:'hunter',c:['C','V'],d:'elf',n:["Chasseur d'araignées",'Spider Hunter','Cacciatore di ragni'],tx:['+3 Combat si tu es en forêt (sinon +1).','+3 Combat if you are in a forest (otherwise +1).','+3 Combattimento se sei in foresta (altrimenti +1).']},
+ elf4:{ty:'obj',m:0,i:['I'],f:'wine',c:['?','?'],d:'elf',n:['Vin de Dorwinion','Dorwinion Wine','Vino di Dorwinion'],tx:['Pioche 1 carte, puis tu peux en défausser 1.','Draw 1 card, then you may discard 1.','Pesca 1 carta, poi puoi scartarne 1.']},
+ elf5:{ty:'fav',m:0,i:['C'],f:'jail',c:['C','?'],d:'elf',n:['Cachots du roi',"The King's Dungeons",'Le prigioni del re'],tx:["Retire une menace d'au plus 2 jetons de ton lieu, sans étoile.",'Remove a threat of up to 2 tokens from your location, without a star.','Rimuovi una minaccia fino a 2 segnalini dal tuo luogo, senza stelle.']},
+ elf6:{ty:'ally',m:1,i:['C','V'],f:'guard',c:['C','V','?'],d:'elf',n:['Garde du roi',"King's Guard",'Guardia del re'],tx:["Les menaces de ton lieu ne s'aggravent pas à la prochaine carte « Mouvement de l'Ombre ».",'Threats on your location do not worsen at the next “Shadow Move” card.',"Le minacce del tuo luogo non peggiorano alla prossima carta «Mossa dell'Ombra»."]},
+ elf7:{ty:'lore',m:2,i:['V'],f:'paths',c:['V','V','?'],d:'elf',n:['Chemins secrets','Secret Paths','Sentieri segreti'],tx:["Va sur n'importe quel lieu de forêt non corrompu.",'Go to any uncorrupted forest location.','Vai in qualsiasi luogo di foresta non corrotto.']},
+ elf8:{ty:'ally',m:2,i:['C','V','V'],f:'captain',c:['C','V','V','X'],d:'elf',r:1,n:['Capitaine de la garde','Captain of the Guard','Capitano della guardia'],tx:['+2 mouvement, aucun surcoût, et ta prochaine action coûte 1 icône de moins.','+2 movement, no surcharge, and your next action costs 1 icon less.',"+2 movimento, nessun sovraccosto, e la prossima azione costa 1 icona in meno."]},
+ gal1:{ty:'obj',m:2,i:[],f:'lembas',c:['S','?'],d:'gal',n:['Lembas','Lembas','Lembas'],tx:['+3 mouvement, puis pioche 1 carte.','+3 movement, then draw 1 card.','+3 movimento, poi pesca 1 carta.']},
+ gal2:{ty:'ally',m:1,i:['V','V'],f:'ward',c:['V','V','?'],d:'gal',n:['Gardien de la frontière','Border Warden','Guardiano del confine'],tx:["Annule le prochain Événement d'Ombre qui te vise.",'Cancel the next Shadow Event that targets you.',"Annulla il prossimo Evento d'Ombra che ti prende di mira."]},
+ gal3:{ty:'obj',m:1,i:['V'],f:'cloak',c:['V','S','?'],d:'gal',n:['Cape elfique','Elven Cloak','Mantello elfico'],tx:["Jusqu'à la fin de ton prochain tour d'Ombre, Nazgûl et Événements t'ignorent.",'Until the end of your next Shadow phase, the Nazgûl and Events ignore you.','Fino alla fine della tua prossima fase Ombra, il Nazgûl e gli Eventi ti ignorano.']},
+ gal4:{ty:'ally',m:1,i:['V','C'],f:'arrow2',c:['V','V','C'],d:'gal',n:['Archer galadhrim','Galadhrim Archer','Arciere galadhrim'],tx:["Retire 2 jetons d'une menace sur ton lieu ou un lieu adjacent.",'Remove 2 tokens from a threat on your location or an adjacent one.','Togli 2 segnalini da una minaccia sul tuo luogo o su uno adiacente.']},
+ gal5:{ty:'lore',m:0,i:['S'],f:'cleanse',c:['S','S'],d:'gal',n:['Chant des Galadhrim','Song of the Galadhrim','Canto dei Galadhrim'],tx:['Retire du jeu 1 Corruption de ta main ou de ta défausse.','Remove 1 Corruption in your hand or discard from the game.','Rimuovi dal gioco 1 Corruzione dalla mano o dagli scarti.']},
+ gal6:{ty:'lore',m:0,i:['S'],f:'mirror',c:['S','S','X'],d:'gal',n:['Miroir de Galadriel','Mirror of Galadriel','Specchio di Galadriel'],tx:["Regarde les 3 prochaines cartes d'Ombre et glisse-en 1 sous la pioche.",'Look at the next 3 Shadow cards and slide 1 under the deck.','Guarda le prossime 3 carte Ombra e fanne scivolare 1 sotto il mazzo.']},
+ gal7:{ty:'fav',m:0,i:['S','S'],f:'bless',c:['S','S','X'],d:'gal',r:1,n:['Bénédiction de la Dame','Blessing of the Lady','Benedizione della Dama'],tx:["Au décompte d'Ombre de ce tour, ignore 2 Anneaux.",'In this turn\'s Shadow count, ignore 2 Rings.',"Nel conteggio d'Ombra di questo turno, ignora 2 Anelli."]},
+ gal8:{ty:'obj',m:1,i:['C','C','V'],f:'blade',c:['V','C','S','X'],d:'gal',r:1,n:['Lame des Galadhrim','Galadhrim Blade','Lama dei Galadhrim'],tx:['+1 Combat et ignore la prochaine Perte de ce tour.','+1 Combat and ignore the next Loss this turn.','+1 Combattimento e ignora la prossima Perdita di questo turno.']}};
+const HEROES={
+ aragorn:{hp:5,col:'#c0392b',start:'gue',p:'C',s:'V',t:'I',m:3,i:['C','C','V'],n:'Aragorn',ti:["Héritier d'Isildur",'Heir of Isildur','Erede di Isildur'],fx:['Chef des Dúnedain : +2 mouvement et +1 Combat ; ta prochaine menace vaincue ce tour rapporte 1 étoile même sous 3 jetons.','Chieftain of the Dúnedain: +2 movement and +1 Combat; your next threat defeated this turn earns 1 star even under 3 tokens.','Capo dei Dúnedain: +2 movimento e +1 Combattimento; la prossima minaccia sconfitta in questo turno frutta 1 stella anche sotto i 3 segnalini.'],names:{C:['Épée du Rôdeur',"Ranger's Sword",'Spada del Ramingo'],V:['Piste','Trail','Pista'],I:['Ami de Bree','Friend in Bree','Amico di Brea'],R:["Héritage d'Isildur",'Heritage of Isildur','Retaggio di Isildur']}},
+ gandalf:{hp:4,col:'#7f8c8d',start:'rhosgobel',p:'S',s:'C',t:'I',m:2,i:['S','S','I'],n:'Gandalf',ti:['le Gris','the Grey','il Grigio'],fx:["Lumière d'Istar : retire 1 Corruption de ta main ou défausse, +2 Sagesse et +1 Combat.",'Light of the Istar: remove 1 Corruption from your hand or discard, +2 Wisdom and +1 Combat.',"Luce dell'Istar: rimuovi 1 Corruzione dalla mano o dagli scarti, +2 Saggezza e +1 Combattimento."],names:{S:['Savoir des Istari','Lore of the Istari','Sapere degli Istari'],I:['Parole sage','Wise Counsel','Parola saggia'],C:['Glamdring','Glamdring','Glamdring'],R:['Feu de Narya','Fire of Narya','Fuoco di Narya']}},
+ legolas:{hp:4,col:'#27ae60',start:'thranduil',p:'V',s:'C',t:'S',m:3,i:['V','V','C'],n:'Legolas',ti:['Prince de Mirkwood','Prince of Mirkwood','Principe di Bosco Atro'],fx:["Œil de l'Elfe : +2 mouvement et +2 Vigilance.","Elf's Eye: +2 movement and +2 Vigilance.","Occhio dell'Elfo: +2 movimento e +2 Vigilanza."],names:{V:['Arc de Mirkwood','Bow of Mirkwood','Arco di Bosco Atro'],C:['Poignard elfique','Elven Knife','Pugnale elfico'],S:['Chant sylvain','Silvan Song','Canto silvano'],R:['Appel de la mer','Call of the Sea','Richiamo del mare']}},
+ gimli:{hp:6,col:'#d35400',start:'carrock',p:'C',s:'I',t:'V',m:2,i:['C','C','I'],n:'Gimli',ti:['fils de Glóin','son of Glóin','figlio di Glóin'],fx:['Hache de Durin : +2 Combat et ignore la prochaine Perte de ce tour.',"Durin's Axe: +2 Combat and ignore the next Loss this turn.",'Ascia di Durin: +2 Combattimento e ignora la prossima Perdita di questo turno.'],names:{C:['Hache naine','Dwarven Axe','Ascia nanica'],I:['Parole de Durin',"Durin's Word",'Parola di Durin'],V:['Œil du mineur',"Miner's Eye",'Occhio del minatore'],R:['Soif de mithril','Thirst for Mithril','Sete di mithril']}}};
+const PERSO={ // par type de lieu : valable dans tous les scénarios
+ aragorn:[{t:'sauvage',c:['V','V','?'],n:['Traquer en terre sauvage','Track through the Wild','Seguire tracce nelle terre selvagge']},{t:'sanctuaire',c:['I','I','C','?'],n:['Serment des Dúnedain','Oath of the Dúnedain','Giuramento dei Dúnedain']}],
+ gandalf:[{t:'colonie',c:['I','S','?'],n:['Écouter les rumeurs','Hear the rumours','Ascoltare le voci']},{t:'foyer',adj:1,c:['S','S','V','?'],n:["Défier l'Ennemi",'Defy the Enemy',"Sfidare il Nemico"]}],
+ legolas:[{t:'passage',c:['V','C','?'],n:['Éclaireur des chemins','Scout the paths','Esploratore dei sentieri']},{t:'forteresse',c:['V','V','I','?'],n:['Rapport au roi','Report to the King','Rapporto al re']}],
+ gimli:[{t:'colonie',c:['C','I','?'],n:['Commerce des Nains','Dwarven trade','Commercio dei Nani']},{t:'forteresse',c:['I','I','C','?'],n:['Amitié forgée','Forged friendship','Amicizia forgiata']}]};
+for(const h in PERSO)for(const m of PERSO[h])m.c.push('?');
+const perOK=(m,l)=>!isDot(l)&&(LOCS[l].t===m.t||(m.adj&&ADJ[l].some(d=>ADJ[d].some(a=>LOCS[a].t===m.t))));
+const SIG={
+ aragorn:[{k:'e1',m:1,i:['S'],f:'heal2',n:['Athelas','Athelas','Athelas'],tx:['+2 Vie pour toi et chaque héros sur ton lieu.','+2 Life for you and each hero on your location.','+2 Vita a te e a ogni eroe sul tuo luogo.']},
+  {k:'e2',m:2,i:['V'],f:'patrol',n:['Rôdeur du Nord','Ranger of the North','Ramingo del Nord'],tx:['+2 mouvement ; aucun surcoût de passage ce tour.','+2 movement; no passage surcharge this turn.','+2 movimento; nessun sovraccosto di passaggio in questo turno.']}],
+ gandalf:[{k:'e1',m:0,i:['C'],f:'noWound',n:['Vous ne passerez pas !','You shall not pass!','Non puoi passare!'],tx:['Ce tour, tu ne subis aucune blessure.','This turn, you take no wounds.','In questo turno non subisci ferite.']},
+  {k:'e2',m:1,i:['S'],f:'mirror',n:["Bâton de l'Istar","Staff of the Istar","Bastone dell'Istar"],tx:["Regarde les 3 prochaines cartes d'Ombre et glisse-en 1 sous la pioche.",'Look at the next 3 Shadow cards and slide 1 under the deck.','Guarda le prossime 3 carte Ombra e fanne scivolare 1 sotto il mazzo.']}],
+ legolas:[{k:'e1',m:1,i:['V'],f:'arrow1',n:['Tir lointain','Long Shot','Tiro lontano'],tx:["Retire 1 jeton d'une menace sur ton lieu ou un lieu adjacent.",'Remove 1 token from a threat on your location or an adjacent one.','Togli 1 segnalino da una minaccia sul tuo luogo o su uno adiacente.']},
+  {k:'e2',m:2,i:['V'],f:'patrol',n:['Pas léger','Light Step','Passo leggero'],tx:['+2 mouvement ; aucun surcoût de passage ce tour.','+2 movement; no passage surcharge this turn.','+2 movimento; nessun sovraccosto di passaggio in questo turno.']}],
+ gimli:[{k:'e1',m:1,i:['C'],f:'fury',n:['Baroud','Last Stand','Ultima difesa'],tx:['+1 Combat, et +1 Combat par menace sur ton lieu.','+1 Combat, and +1 Combat per threat on your location.','+1 Combattimento, e +1 per ogni minaccia sul tuo luogo.']},
+  {k:'e2',m:1,i:['C'],f:'heal2',n:['Peau dure','Tough Hide','Pelle dura'],tx:['+2 Vie pour toi et chaque héros sur ton lieu.','+2 Life for you and each hero on your location.','+2 Vita a te e a ogni eroe sul tuo luogo.']}]};
+for(const h in SIG)for(const c of SIG[h])CARDS[h+'_'+c.k]={ty:'dep',m:c.m,i:c.i,f:c.f,n:c.n,tx:c.tx};
+for(const k in CARDS){const c=CARDS[k].c;if(!c)continue;const ic=c.filter(x=>x!=='X'),ni=Math.ceil(ic.length/2);CARDS[k].c=[...Array(ni).fill('I'),...Array(ic.length-ni).fill('?'),...c.filter(x=>x==='X')]}
+for(const h in HEROES){const H=HEROES[h];CARDS['h_'+h]={ty:'hero',m:H.m,i:H.i,f:'hero',hero:h,n:[H.n,H.n,H.n],tx:H.fx};for(const k in H.names)CARDS[h+'_'+k]={ty:k==='R'?'ring':'dep',m:k==='V'?2:1,i:[k],n:H.names[k]}}
+// Mots-clés des cartes de recrutement
+// ter : Terrain (jouée pour ses icônes dans ce type de lieu → icônes en plus) ; garde : en main, pare 1 blessure ; fxv : effet renforcé selon le lieu
+const KW={beo1:{garde:1},beo2:{ter:{t:'passage',i:['R']}},beo3:{ter:{t:'colonie',i:['I']}},beo4:{fxv:{t:['forteresse','colonie'],f:'mead'}},beo5:{fxv:{t:['forteresse'],f:'hosp'}},beo6:{ter:{t:'sauvage',i:['C']}},beo7:{fxv:{t:['sauvage','foret'],f:'fury2'}},beo8:{ter:{t:'colonie',i:['R']}},
+ elf1:{ter:{t:'foret',i:['V']}},elf2:{fxv:{t:['passage'],f:'arrow2'}},elf4:{fxv:{t:['forteresse'],f:'wine2'}},elf5:{ter:{t:'forteresse',i:['I']}},elf6:{garde:1},elf7:{ter:{t:'foret',i:['V']}},elf8:{ter:{t:'foret',i:['R']}},
+ gal1:{fxv:{t:['sauvage'],f:'lembasH'}},gal2:{garde:1,ter:{t:'sanctuaire',i:['V']}},gal3:{ter:{t:'foret',i:['V']}},gal4:{ter:{t:'sanctuaire',i:['C']}},gal5:{fxv:{t:['sanctuaire'],f:'cleanse2'}},gal6:{fxv:{t:['sanctuaire'],f:'mirrorRes'}},gal7:{ter:{t:'sanctuaire',i:['S','S']}},gal8:{ter:{t:'foyer',i:['C','C']}}};
+// Decks de départ : effets légers qui donnent son style à chaque héros
+Object.assign(KW,{route:{mter:{t:'passage',m:1}},
+ aragorn_C:{ter:{t:'sauvage',i:['C']}},aragorn_V:{mter:{t:'sauvage',m:1}},aragorn_I:{ter:{t:'colonie',i:['R']}},aragorn_R:{ter:{t:'foyer',i:['R']}},
+ gandalf_S:{ter:{t:'sanctuaire',i:['S']}},gandalf_C:{ter:{t:'menace',i:['C']}},gandalf_I:{syn:{need:'S',n:2,i:['I']}},gandalf_R:{garde:1},
+ legolas_V:{ter:{t:'foret',i:['V']}},legolas_C:{ter:{t:'passage',i:['C']}},legolas_S:{garde:1},legolas_R:{mter:{t:'passage',m:1}},
+ gimli_C:{ter:{t:'menace',i:['C']}},gimli_I:{syn:{need:'C',n:2,i:['I']}},gimli_V:{ter:{t:'sauvage',i:['V']}},gimli_R:{ter:{t:'sauvage',i:['R']}}});
+Object.assign(KW.elf2,{syn:{need:'V',n:3,i:['C']}});KW.beo5={...(KW.beo5||{}),syn:{need:'I',n:3,i:['R']}};
+for(const k in KW)Object.assign(CARDS[k],KW[k]);
+const VX={beo4:['Forteresse ou Colonie : pioche 2 cartes et +2 Vie.','Stronghold or Settlement: draw 2 cards and +2 Life.','Roccaforte o Insediamento: pesca 2 carte e +2 Vita.'],
+ beo5:['Forteresse : retire 1 carte et retrouve toute ta Vie.','Stronghold: remove 1 card and recover all your Life.','Roccaforte: rimuovi 1 carta e recupera tutta la Vita.'],
+ beo7:['Région sauvage ou forêt : ignore la Perte et +2 Combat.','Wilderness or forest: ignore the Loss and +2 Combat.','Terra selvaggia o foresta: ignora la Perdita e +2 Combattimento.'],
+ elf2:['Passage : retire 2 jetons au lieu d\'1.','Passage: remove 2 tokens instead of 1.','Passaggio: togli 2 segnalini invece di 1.'],
+ elf4:['Forteresse : pioche 2 cartes, puis défausse 1.','Stronghold: draw 2 cards, then discard 1.','Roccaforte: pesca 2 carte, poi scartane 1.'],
+ gal1:['Région sauvage : +3 mouvement, pioche 1 et +2 Vie.','Wilderness: +3 movement, draw 1 and +2 Life.','Terra selvaggia: +3 movimento, pesca 1 e +2 Vita.'],
+ gal5:['Sanctuaire : retire 2 Corruptions.','Sanctuary: remove 2 Corruptions.','Santuario: rimuovi 2 Corruzioni.'],
+ gal6:['Sanctuaire : et la Résistance gagne 1.','Sanctuary: and Resistance gains 1.','Santuario: e la Resistenza guadagna 1.']};
+const DECKSTYLE={beo:['Le peuple de la vallée : solide, protège et soigne ; à son meilleur en Colonie et en Forteresse.','The valley folk: sturdy, protective, healing; at their best in Settlements and Strongholds.','Il popolo della valle: solido, protegge e cura; al meglio in Insediamenti e Roccaforti.'],
+ elf:['Chasseurs de la forêt : mobiles, frappent à distance ; à leur meilleur en forêt et dans les Passages.','Hunters of the forest: mobile, strike from afar; at their best in forests and Passages.','Cacciatori della foresta: mobili, colpiscono a distanza; al meglio in foresta e nei Passaggi.'],
+ gal:["Les gardiens de la Dame : protègent de l'Ombre et de l'Anneau, soignent ; à leur meilleur dans les Sanctuaires.","The Lady's wardens: guard against the Shadow and the Ring, heal; at their best in Sanctuaries.","I guardiani della Dama: proteggono dall'Ombra e dall'Anello, curano; al meglio nei Santuari."]};
+const FORET=['Forêt','Forest','Foresta'];
+const MENACE=['menace sur ton lieu','threat on your location','minaccia sul tuo luogo'];
+const terName=t=>t==='foret'?FORET[LI()]:t==='menace'?MENACE[LI()]:TN(t);
+const matchTer=(t,l)=>t==='menace'?G.threats.some(x=>x.loc===l):!LOCS[l].dot&&(t==='foret'?isForest(l):LOCS[l].t===t);
+const fxvOn=(D,l)=>D.fxv&&D.fxv.t.some(t=>matchTer(t,l));
+const CN=k=>CARDS[k].n[LI()];const CT=k=>CARDS[k].tx?CARDS[k].tx[LI()]:'';
+
+/* deck d'Ombre */
+const SHADOW={
+ orcs:{ty:'men',near:'passage',tok:['C','C'],w:'C',rw:1,n:["Bande d'orques",'Orc Band','Banda di orchi']},
+ raid:{ty:'men',near:'colonie',tok:['C','C'],w:'C',rw:1,draw:1,loss:1,n:['Pillards orques','Orc Raiders','Predoni orchi']},
+ wolves:{ty:'men',nearZ:'vallee',tok:['V','C'],w:'V',rw:1,n:['Loups de la vallée','Valley Wolves','Lupi della valle']},
+ spiders:{ty:'men',at:'monts',tok:['C','V','V'],w:'V',rw:1,draw:1,loss:1,n:['Araignées de Mirkwood','Spiders of Mirkwood','Ragni di Bosco Atro']},
+ misty:{ty:'men',at:'gue',tok:['C','C'],w:'C',rw:1,n:['Orques des Monts Brumeux','Orcs of the Misty Mountains','Orchi delle Montagne Nebbiose']},
+ sentries:{ty:'men',at:'etroits',tok:['C','V','S'],w:'S',rw:1,loss:1,n:['Sentinelles de Dol Guldur','Sentries of Dol Guldur','Sentinelle di Dol Guldur']},
+ tempt:{ty:'evt',n:['Tentation','Temptation','Tentazione']},
+ whisper:{ty:'evt',n:['Murmures de Dol Guldur','Whispers of Dol Guldur','Sussurri di Dol Guldur']},
+ dark:{ty:'evt',n:['Ténèbres sur la Route','Darkness on the Road','Tenebre sulla Strada'],tx:["Jusqu'à la prochaine carte « Mouvement de l'Ombre », entrer sur la Vieille Route coûte 1 mouvement de plus.",'Until the next “Shadow Move” card, entering the Old Road costs 1 extra movement.',"Fino alla prossima carta «Mossa dell'Ombra», entrare nella Vecchia Strada costa 1 movimento in più."]},
+ ambush:{ty:'evt',n:['Embuscade','Ambush','Imboscata']},
+ tired:{ty:'evt',n:['Fatigue du voyage','Travel Weariness','Fatica del viaggio'],tx:['Le joueur actif a 1 mouvement de moins ce tour.','The active player has 1 less movement this turn.','Il giocatore attivo ha 1 movimento in meno in questo turno.']},
+ elf:{ty:'rum',near:'sauvage',cost:['V','V'],n:['Un elfe égaré','A Lost Elf','Un elfo smarrito'],rw:['la première carte du paquet Elfes sylvains, gratuitement','the top card of the Silvan Elves deck, for free','la prima carta del mazzo Elfi Silvani, gratis']},
+ radagast:{ty:'rum',at:'rhosgobel',cost:['S'],n:['Messager de Radagast',"Radagast's Messenger",'Messaggero di Radagast'],rw:["regarder les 3 prochaines cartes d'Ombre et en glisser 1 sous la pioche",'look at the next 3 Shadow cards and slide 1 under the deck','guardare le prossime 3 carte Ombra e farne scivolare 1 sotto il mazzo']},
+ hoard:{ty:'rum',near:'sauvage',cost:['V','?'],n:['Trésor oublié','Forgotten Hoard','Tesoro dimenticato'],rw:['piocher 2 cartes','draw 2 cards','pescare 2 carte']},
+ gollum:{ty:'rum',n:['Évasion de Gollum',"Gollum's Escape",'Fuga di Gollum'],tx:["Gollum fuit du Palais de Thranduil vers l'ouest. Le rattraper (Vigilance ×2 sur son lieu) rapporte 1 étoile.","Gollum flees Thranduil's Halls westward. Catching him (2 Vigilance on his location) earns 1 star.","Gollum fugge dalle Sale di Thranduil verso ovest. Catturarlo (2 Vigilanza sul suo luogo) frutta 1 stella."]},
+ captain:{ty:'chf',n:['Capitaine de Dol Guldur','Captain of Dol Guldur','Capitano di Dol Guldur'],tx:['Apparaît à Dol Guldur. Les menaces de son lieu et des lieux adjacents coûtent 1 Combat de plus. Le vaincre : Combat ×3 + Vigilance, avec Perte, 2 étoiles.','Appears at Dol Guldur. Threats on his location and adjacent ones cost 1 extra Combat. Defeat him: 3 Combat + Vigilance, with Loss, 2 stars.','Appare a Dol Guldur. Le minacce del suo luogo e di quelli adiacenti costano 1 Combattimento in più. Sconfiggerlo: 3 Combattimento + Vigilanza, con Perdita, 2 stelle.']},
+ move:{ty:'mov',n:["Mouvement de l'Ombre",'Shadow Move',"Mossa dell'Ombra"],fl:["Le Nécromancien s'étend.",'The Necromancer spreads.','Il Negromante si estende.'],tx:["Corruption sur une forêt voisine d'une forêt corrompue, toutes les menaces s'aggravent, le Dessein de l'Ombre avance.",'Corruption on a forest next to a corrupted one, every threat worsens, the Shadow Scheme advances.',"Corruzione su una foresta vicina a una corrotta, tutte le minacce peggiorano, il Disegno dell'Ombra avanza."]}};
+Object.assign(SHADOW,{
+ orcp:{ty:'men',tok:['C'],w:'C',rw:1,n:['Patrouille orque','Orc Patrol','Pattuglia di orchi']},
+ patrol:{ty:'pop',n:['Les orques sortent des bois','Orcs out of the woods','Gli orchi escono dai boschi'],tx:["Une Patrouille orque (1 jeton Combat, qui grossit à chaque carte « Mouvement de l'Ombre ») apparaît sur les 2 lieux sans menace les plus proches du joueur actif.","An Orc Patrol (1 Combat token, growing at each “Shadow Move” card) appears on the 2 threat-free locations closest to the active player.","Una Pattuglia di orchi (1 segnalino Combattimento, che cresce a ogni carta «Mossa dell'Ombra») appare sui 2 luoghi senza minacce più vicini al giocatore attivo."],lo:['3 patrouilles au lieu de 2.','3 patrols instead of 2.','3 pattuglie invece di 2.']},
+ grow:{ty:'tre',n:['Renforts de Dol Guldur','Reinforcements from Dol Guldur','Rinforzi da Dol Guldur'],tx:['Toutes les menaces gagnent 1 jeton.','Every threat gains 1 token.','Ogni minaccia guadagna 1 segnalino.'],lo:['Une Patrouille orque de 2 jetons sort aussi aux Étroits.','A 2-token Orc Patrol also comes out at the Narrows.','Una Pattuglia di orchi da 2 segnalini esce anche alle Strettoie.']},
+ impatient:{ty:'tre',n:["Le Nécromancien s'impatiente",'The Necromancer grows impatient','Il Negromante si spazientisce'],tx:['La menace la plus proche du joueur actif gagne 1 jeton.','The threat closest to the active player gains 1 token.','La minaccia più vicina al giocatore attivo guadagna 1 segnalino.'],lo:["En plus, le Dessein de l'Ombre avance d'un cran.",'Also, the Shadow Scheme advances one step.',"Inoltre, il Disegno dell'Ombra avanza di un passo."]},
+ spies:{ty:'tre',n:['Espions du Nécromancien',"The Necromancer's Spies",'Spie del Negromante'],tx:["Le joueur actif révélera 1 carte d'Ombre de plus à la fin de son tour.",'The active player will reveal 1 more Shadow card at the end of this turn.','Il giocatore attivo rivelerà 1 carta Ombra in più alla fine del turno.'],lo:['Tous les joueurs sont concernés.','Every player is affected.','Vale per tutti i giocatori.']},
+ treason:{ty:'tre',n:['Trahison','Treason','Tradimento'],tx:['Le joueur actif défausse un Allié de sa main ; sans Allié, il prend 1 Corruption.','The active player discards an Ally from hand; with no Ally, they take 1 Corruption.','Il giocatore attivo scarta un Alleato dalla mano; senza Alleati prende 1 Corruzione.'],lo:["L'Allié est retiré du jeu, et le joueur prend aussi 1 Corruption.",'The Ally is removed from the game, and the player also takes 1 Corruption.',"L'Alleato è rimosso dal gioco e il giocatore prende anche 1 Corruzione."]},
+ mist:{ty:'man',ht:'passage',hc:['V','S','?','?'],n:['Brume du Nécromancien',"The Necromancer's Mist",'Nebbia del Negromante'],tx:["Tant qu'elle est en jeu, entrer dans une forêt coûte 1 mouvement de plus.",'While in play, entering a forest costs 1 extra movement.','Finché è in gioco, entrare in una foresta costa 1 movimento in più.']},
+ crows:{ty:'man',ht:'forteresse',hc:['V','V','?','?'],n:['Espions ailés','Winged Spies','Spie alate'],tx:["Tant qu'elle est en jeu, il faut 1 action contre l'Ombre de plus pour éviter une Résistance faible.",'While in play, 1 more action against the Shadow is needed to avoid low Resistance.',"Finché è in gioco, serve 1 azione contro l'Ombra in più per evitare una Resistenza debole."]},
+ poison:{ty:'man',ht:'colonie',hc:['I','S','?','?'],n:['Lames empoisonnées','Poisoned Blades','Lame avvelenate'],tx:["Tant qu'elle est en jeu, un héros qui subit au moins 1 blessure en fin de tour en subit 1 de plus.",'While in play, a hero who takes at least 1 wound at end of turn takes 1 more.','Finché è in gioco, un eroe che subisce almeno 1 ferita a fine turno ne subisce 1 in più.']},
+ promise:{ty:'man',ht:'sanctuaire',hc:['S','S','?','?'],n:['Promesses de Sauron','Promises of Sauron','Promesse di Sauron'],tx:["Tant qu'elle est en jeu, finir ton tour avec 2 Anneaux ou plus en main donne 1 Corruption.",'While in play, ending your turn with 2 or more Rings in hand gives 1 Corruption.','Finché è in gioco, finire il turno con 2 o più Anelli in mano dà 1 Corruzione.']},
+ despair:{ty:'tre',n:['Désespoir','Despair','Disperazione'],tx:['Le joueur actif défausse 1 carte de sa main.','The active player discards 1 card from hand.','Il giocatore attivo scarta 1 carta dalla mano.'],lo:['Il en défausse 2 et prend 1 Corruption.','They discard 2 and take 1 Corruption.','Ne scarta 2 e prende 1 Corruzione.']}});
+const SHTY={man:['Manigance','Plot','Macchinazione'],pop:['Orques','Orcs','Orchi'],tre:['Traîtrise','Treachery','Tradimento'],men:['Menace','Threat','Minaccia'],evt:['Événement','Event','Evento'],rum:['Rumeur','Rumour','Voce'],chf:['Chef','Chief','Capo'],mov:["Mouvement de l'Ombre",'Shadow Move',"Mossa dell'Ombra"]};
+const SN=k=>SHADOW[k].n[LI()];
+const SH_COUNT={mist:1,crows:1,poison:1,promise:1,patrol:4,grow:2,impatient:3,spies:2,treason:2,despair:2,orcs:3,raid:2,wolves:2,spiders:2,misty:1,sentries:1,tempt:3,whisper:2,dark:1,ambush:1,tired:1,elf:1,radagast:1,hoard:1,gollum:1,captain:1};
+const SCEN={start:'gue',plan:'ritual',intro:true}; // scénario d'introduction : une seule condition de défaite // le scénario fixe le lieu de départ, pas le héros
+const LOOP=['thranduil','sentier','beorn','carrock','gue','iris','rhosgobel','bourg','monts'];
+const PLANS=['gollum','web','nine','ritual'];
+const PLANART={gollum:'sh_gollum',web:'sh_move',nine:'sh_whisper',ritual:'sh_dark'};
+const plMax=()=>({nine:2*G.players.length+3,ritual:2*G.players.length+4});
+
+/* icônes */
+const ICON={C:['#8E2A2A','M5 19 L17 7 M15 5 L19 9 M7 13 L11 17'],S:['#2F5E8E','M6 4 H15 L18 7 V20 H6 Z M9 10 H15 M9 13.5 H15'],I:['#8A5F14','M4 18 H20 L21 8 L16 12 L12 6 L8 12 L3 8 Z'],V:['#3F6B2C','M5 19 C5 10 10 5 19 5 C19 14 14 19 5 19 Z M5 19 L13 11'],R:['#9A7420','M12 5 A7 7 0 1 0 12.01 5 Z M12 8.5 A3.5 3.5 0 1 0 12.01 8.5 Z'],'?':['#5A4E3C','M9.5 9.5 C9.5 6.5 14.5 6.5 14.5 9.5 C14.5 11.5 12 11.5 12 14 M12 17 L12 17.3'],X:['#3A1E24','M7 4 H17 V20 H7 Z M9 8 L15 16 M15 8 L9 16'],P:['#3A1E24','M5 19 L11 13 M13 11 L19 5 M17 3 L21 7']};
+const ICN={C:['Combat','Combat','Combattimento'],S:['Sagesse','Wisdom','Saggezza'],I:['Influence','Influence','Influenza'],V:['Vigilance','Vigilance','Vigilanza'],R:['Anneau (joker)','Ring (wild)','Anello (jolly)'],'?':['Icône au choix','Any icon','Icona a scelta'],X:['Sacrifice','Sacrifice','Sacrificio'],P:['Perte','Loss','Perdita']};
+const ic=(k,s=18)=>{const[c,d]=ICON[k],n=ICN[k][LI()];return `<span class="ic" data-tip="<b>${esc(n)}</b>${T().tip?' : '+esc(T().tip.roles[k]):''}"><svg role="img" aria-label="${n}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></span>`};
+const icons=a=>a.length?a.map(k=>ic(k)).join(''):`<span class="k">${T().none}</span>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- illustrations ---------- */
+const PAL={dep:['#d9c7a0','#9c8257','#3b2f20','#f3d27a'],hero:['#7a2b2b','#3b1f1f','#1d1210','#f0c060'],beo:['#d7a65a','#6b4a2a','#2e2014','#ffe3a0'],elf:['#8fb39a','#2f4a30','#16261a','#eef3c8'],gal:['#2c3d66','#6d5d2a','#f2e3a6','#fff2b0'],cor:['#3a2040','#1e1022','#b57bc9','#e9c46a'],men:['#5a2420','#1f1210','#0d0908','#e2583e'],evt:['#3c2a4a','#1d1424','#0e0a12','#c9a0dc'],rum:['#c99a3a','#4f3b1c','#231a0d','#fff0b8'],chf:['#2a1218','#120809','#000','#d43b2a'],mov:['#1c1020','#0c070e','#000','#9b59b6']};
+const M={
+ road:(I,G)=>`<path d="M60 80 C70 66 88 62 78 52 C70 45 82 40 76 36 L80 36 C88 41 76 46 86 52 C98 62 84 68 92 80 Z" fill="${G}" opacity=".85"/>`,
+ sword:(I,G)=>`<circle cx="75" cy="38" r="20" fill="${G}" opacity=".35"/><path d="M75 8 L79 14 L79 52 L71 52 L71 14 Z" fill="#dfe6ea" stroke="${I}" stroke-width="1.5"/><path d="M62 52 H88 V57 H62 Z M72 57 H78 V70 H72 Z" fill="${I}"/>`,
+ tracks:(I,G)=>[0,1,2,3,4].map(i=>`<ellipse cx="${50+i*12+(i%2)*4}" cy="${70-i*6}" rx="3.5" ry="5" fill="${I}" opacity=".8"/>`).join(''),
+ inn:(I,G)=>`<path d="M50 62 V40 L75 22 L100 40 V62 Z" fill="${I}"/><rect x="69" y="44" width="12" height="10" fill="${G}"/><rect x="56" y="48" width="7" height="14" fill="${G}" opacity=".7"/>`,
+ ring:(I,G)=>`<circle cx="75" cy="40" r="22" fill="${G}" opacity=".25"/><circle cx="75" cy="40" r="13" fill="none" stroke="${G}" stroke-width="5"/><circle cx="75" cy="40" r="13" fill="none" stroke="#fff6cf" stroke-width="1" opacity=".7"/>`,
+ ranger:(I,G)=>`<path d="M75 14 C66 16 62 26 64 34 L56 70 H94 L86 34 C88 26 84 16 75 14 Z" fill="${I}"/><path d="M70 30 Q75 36 80 30" stroke="${G}" stroke-width="1.5" fill="none"/><path d="M95 20 L99 24 L80 66 L77 64 Z" fill="#cfd6da"/>`,
+ wizard:(I,G)=>`<path d="M72 8 L84 34 H64 Z" fill="${I}"/><path d="M60 34 H90 L94 70 H56 Z" fill="${I}"/><path d="M70 36 L75 54 L80 36 Z" fill="#e8e4dc"/><path d="M100 14 V70" stroke="#6b4a2a" stroke-width="3"/><circle cx="100" cy="14" r="6" fill="${G}"/>`,
+ archer:(I,G)=>`<circle cx="70" cy="22" r="6" fill="${I}"/><path d="M64 30 H76 L80 70 H62 Z" fill="${I}"/><path d="M92 12 Q108 40 92 68" stroke="${I}" stroke-width="3" fill="none"/><path d="M92 12 V68" stroke="${G}" stroke-width="1"/><path d="M76 40 H108" stroke="${G}" stroke-width="1.5"/>`,
+ dwarf:(I,G)=>`<path d="M60 70 V40 C60 26 90 26 90 40 V70 Z" fill="${I}"/><path d="M66 34 H84 V30 C80 22 70 22 66 30 Z" fill="#8c8c8c"/><path d="M66 40 L75 62 L84 40 Z" fill="#c0772f"/><path d="M98 20 V68" stroke="#6b4a2a" stroke-width="3"/><path d="M98 22 C110 22 112 34 98 38 Z" fill="#cfd6da"/>`,
+ scroll:(I,G)=>`<rect x="52" y="24" width="46" height="34" fill="#efe2bf" stroke="${I}" stroke-width="1.5"/><rect x="48" y="20" width="6" height="42" rx="3" fill="${I}"/><rect x="96" y="20" width="6" height="42" rx="3" fill="${I}"/><path d="M58 32 H92 M58 39 H90 M58 46 H86" stroke="${I}" stroke-width="1.5" opacity=".6"/>`,
+ pipe:(I,G)=>`<path d="M52 56 C60 62 76 60 82 52 L86 52 L86 60 C76 70 56 68 50 60 Z" fill="${I}"/><path d="M82 52 V42 H92 V52" fill="${I}"/>${[0,1,2].map(i=>`<circle cx="${92+i*9}" cy="${32-i*9}" r="${4+i*2}" fill="none" stroke="${G}" stroke-width="2"/>`).join('')}`,
+ fire:(I,G)=>`<path d="M75 12 C88 28 96 38 90 54 C86 64 64 64 60 54 C55 40 66 34 70 24 C72 34 78 36 75 12 Z" fill="#e2583e"/><path d="M75 30 C82 40 84 48 80 56 C76 62 70 60 68 54 C66 46 74 42 75 30 Z" fill="${G}"/>`,
+ bow:(I,G)=>`<path d="M62 10 Q100 40 62 70" stroke="${I}" stroke-width="4" fill="none"/><path d="M62 10 V70" stroke="${G}" stroke-width="1.2"/><path d="M50 40 H106 M100 35 L106 40 L100 45" stroke="${I}" stroke-width="2" fill="none"/>`,
+ dagger:(I,G)=>`<path d="M75 14 L80 22 L78 48 H72 L70 22 Z" fill="#dfe6ea" stroke="${I}" stroke-width="1.2"/><path d="M64 48 H86 V52 H64 Z M72 52 H78 V64 H72 Z" fill="${I}"/><path d="M75 18 L75 46" stroke="${G}" stroke-width="1"/>`,
+ harp:(I,G)=>`<path d="M58 66 L64 16 C80 12 96 22 96 34 L58 66 Z" fill="none" stroke="${I}" stroke-width="4"/>${[0,1,2,3,4].map(i=>`<path d="M${66+i*6} ${20+i*2} L${64+i*4} ${62-i*5}" stroke="${G}" stroke-width="1"/>`).join('')}`,
+ sea:(I,G)=>`<path d="M0 58 Q20 50 40 58 T80 58 T120 58 T160 58 V80 H0 Z" fill="#3f6f8f"/><path d="M0 66 Q20 60 40 66 T80 66 T120 66 T160 66" stroke="#cfe6f0" stroke-width="2" fill="none"/>${[[60,26],[80,20],[96,30]].map(([x,y])=>`<path d="M${x-6} ${y} Q${x-3} ${y-4} ${x} ${y} Q${x+3} ${y-4} ${x+6} ${y}" stroke="${I}" stroke-width="2" fill="none"/>`).join('')}`,
+ axe:(I,G)=>`<path d="M72 12 V70" stroke="#6b4a2a" stroke-width="4"/><path d="M74 16 C96 12 100 36 74 38 Z" fill="#cfd6da" stroke="${I}" stroke-width="1.2"/><path d="M70 18 C56 20 56 34 70 36 Z" fill="#aab3b8"/>`,
+ banner:(I,G)=>`<path d="M58 10 V72" stroke="${I}" stroke-width="3"/><path d="M60 14 H98 L90 28 L98 42 H60 Z" fill="#8e2a2a"/><circle cx="76" cy="28" r="6" fill="${G}"/>`,
+ lantern:(I,G)=>`<circle cx="75" cy="44" r="22" fill="${G}" opacity=".3"/><path d="M75 14 V22" stroke="${I}" stroke-width="2"/><rect x="66" y="22" width="18" height="30" rx="3" fill="${G}" stroke="${I}" stroke-width="3"/><path d="M64 52 H86" stroke="${I}" stroke-width="3"/>`,
+ gem:(I,G)=>`<circle cx="75" cy="40" r="22" fill="#dfe8f0" opacity=".25"/><path d="M60 32 L68 22 H82 L90 32 L75 60 Z" fill="#dfe8f0" stroke="${I}" stroke-width="1.5"/><path d="M60 32 H90 M68 22 L75 32 L82 22 M75 32 V60" stroke="${I}" stroke-width="1" opacity=".6"/>`,
+ eye:(I,G)=>`<path d="M40 40 Q75 10 110 40 Q75 70 40 40 Z" fill="${G}" opacity=".9"/><path d="M40 40 Q75 10 110 40 Q75 70 40 40 Z" fill="none" stroke="#e2583e" stroke-width="2"/><ellipse cx="75" cy="40" rx="4" ry="14" fill="${I==='#b57bc9'?'#1e1022':I}"/>`,
+ shield:(I,G)=>`<circle cx="75" cy="40" r="22" fill="#8a5f14" stroke="${I}" stroke-width="3"/><circle cx="75" cy="40" r="6" fill="${G}"/><path d="M75 18 V62 M53 40 H97" stroke="${I}" stroke-width="2" opacity=".5"/>`,
+ woodcut:(I,G)=>`<path d="M58 70 V30" stroke="${I}" stroke-width="10"/><path d="M40 34 L58 8 L76 34 Z" fill="#2f4a30"/><path d="M90 24 L84 68" stroke="#6b4a2a" stroke-width="3"/><path d="M90 24 C104 22 104 36 92 38 Z" fill="#cfd6da"/>`,
+ boat:(I,G)=>`<path d="M0 58 H160 V80 H0 Z" fill="#3f6f8f"/><path d="M48 52 H102 L94 62 H56 Z" fill="${I}"/><path d="M75 52 V22 M75 24 L92 48 H75" stroke="${I}" stroke-width="2" fill="${G}"/>`,
+ mead:(I,G)=>`<rect x="62" y="28" width="26" height="34" rx="3" fill="#8a5f14" stroke="${I}" stroke-width="2"/><path d="M88 34 C100 34 100 52 88 52" stroke="${I}" stroke-width="3" fill="none"/><path d="M60 28 C62 18 72 22 75 20 C78 16 88 20 90 28 Z" fill="#fff6e0"/>`,
+ hall:(I,G)=>`<path d="M40 62 V42 L75 26 L110 42 V62 Z" fill="${I}"/><rect x="70" y="48" width="10" height="14" fill="${G}"/><path d="M96 30 C100 20 92 16 98 8" stroke="#cfc6b6" stroke-width="2" fill="none"/>`,
+ bear:(I,G)=>`<path d="M40 64 C40 44 58 34 80 36 C90 30 104 32 106 42 C112 46 110 56 104 56 L104 64 H92 V56 H62 V64 Z" fill="${I}"/><circle cx="100" cy="34" r="3" fill="${I}"/><circle cx="102" cy="44" r="1.5" fill="${G}"/>`,
+ claws:(I,G)=>[0,1,2].map(i=>`<path d="M${56+i*14} 14 Q${70+i*14} 40 ${60+i*14} 66" stroke="${G}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join(''),
+ forest:(I,G)=>[[40,58,14],[60,62,18],[82,56,15],[104,62,19],[124,58,13]].map(([x,y,s])=>`<path d="M${x-s} ${y} L${x} ${y-s*2.4} L${x+s} ${y} Z" fill="${I}"/>`).join(''),
+ web:(I,G)=>`${[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3;return `<path d="M75 40 L${(75+34*Math.cos(a)).toFixed(1)} ${(40+30*Math.sin(a)).toFixed(1)}" stroke="#d8d0c0" stroke-width="1"/>`}).join('')}${[10,20,30].map(r=>`<ellipse cx="75" cy="40" rx="${r}" ry="${r*0.9}" fill="none" stroke="#d8d0c0" stroke-width=".8"/>`).join('')}<circle cx="75" cy="40" r="6" fill="${I}"/><path d="M69 36 L60 28 M69 44 L60 52 M81 36 L90 28 M81 44 L90 52" stroke="${I}" stroke-width="2"/>`,
+ wine:(I,G)=>`<path d="M62 20 H70 V30 C76 34 76 40 76 46 V64 H56 V46 C56 40 56 34 62 30 Z" fill="#5a1e3a" stroke="${I}" stroke-width="1.5"/><path d="M86 40 H100 C100 52 93 54 93 54 V64 H88 M86 64 H98" stroke="${I}" stroke-width="2" fill="#8e2a4a"/>`,
+ door:(I,G)=>`<path d="M52 70 V32 C52 14 98 14 98 32 V70 Z" fill="${I}"/>${[60,68,76,84,92].map(x=>`<path d="M${x} 24 V70" stroke="#8c8c8c" stroke-width="2"/>`).join('')}<path d="M52 44 H98" stroke="#8c8c8c" stroke-width="2"/>`,
+ spear:(I,G)=>`<path d="M60 70 L92 14" stroke="#6b4a2a" stroke-width="3"/><path d="M92 14 C100 10 102 2 98 0 C94 4 88 6 88 12 Z" fill="#dfe6ea"/><path d="M48 70 L56 40 H66 L72 70 Z" fill="${I}"/>`,
+ path:(I,G)=>`<path d="M70 80 C74 64 66 54 74 40 L78 40 C72 54 82 64 82 80 Z" fill="${G}" opacity=".8"/>`+M.forest(I,G),
+ lembas:(I,G)=>`<path d="M56 30 L94 26 L98 56 L60 60 Z" fill="#efe2bf" stroke="${I}" stroke-width="1"/><path d="M50 26 C66 22 70 44 58 62 C48 50 46 36 50 26 Z" fill="#6f9a52"/><path d="M76 26 V60" stroke="#c9a94a" stroke-width="2"/>`,
+ watchtree:(I,G)=>`<path d="M75 76 V22" stroke="#d8d3c0" stroke-width="8"/><ellipse cx="75" cy="20" rx="34" ry="14" fill="#c9a94a"/><path d="M56 40 H94 V44 H56 Z" fill="#d8d3c0"/><circle cx="88" cy="34" r="3" fill="${I}"/>`,
+ cloak:(I,G)=>`<path d="M75 14 C62 16 56 26 58 34 L48 70 H102 L92 34 C94 26 88 16 75 14 Z" fill="#6f8f6a" opacity=".9"/><path d="M68 34 C70 30 72 30 74 34 C72 38 70 38 68 34 Z" fill="#7fa95a"/>`,
+ song:(I,G)=>`${[[58,34],[76,24],[94,32]].map(([x,y])=>`<circle cx="${x}" cy="${y+16}" r="5" fill="${I}"/><path d="M${x+5} ${y+16} V${y}" stroke="${I}" stroke-width="2"/>`).join('')}${[[50,16],[110,20],[100,56]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="${G}"/>`).join('')}`,
+ mirror:(I,G)=>`<ellipse cx="75" cy="36" rx="30" ry="9" fill="#cfe0f0" stroke="${I}" stroke-width="2"/><path d="M60 40 Q75 58 90 40" fill="${I}" opacity=".6"/><path d="M70 50 H80 L84 68 H66 Z" fill="${I}"/><circle cx="75" cy="34" r="3" fill="${G}"/>`,
+ star:(I,G)=>`<circle cx="75" cy="38" r="24" fill="${G}" opacity=".25"/><path d="M75 12 L80 33 L101 38 L80 43 L75 64 L70 43 L49 38 L70 33 Z" fill="${G}"/>`,
+ blade:(I,G)=>`<path d="M70 66 C68 40 74 22 90 8 C84 26 80 44 78 66 Z" fill="#e8eef0" stroke="${I}" stroke-width="1"/><path d="M62 64 H86" stroke="${G}" stroke-width="4"/><path d="M72 66 V76" stroke="${I}" stroke-width="4"/>`,
+ orcs:(I,G)=>[[52,62],[75,58],[98,62]].map(([x,y])=>`<path d="M${x-10} ${y+12} V${y-6} C${x-10} ${y-18} ${x+10} ${y-18} ${x+10} ${y-6} V${y+12} Z" fill="${I}"/><path d="M${x-4} ${y-8} H${x-1} M${x+1} ${y-8} H${x+4}" stroke="${G}" stroke-width="2"/><path d="M${x+12} ${y+12} L${x+12} ${y-30}" stroke="#555" stroke-width="2"/>`).join(''),
+ torch:(I,G)=>`<path d="M44 62 V46 L62 34 L80 46 V62 Z" fill="${I}"/><path d="M58 34 C64 20 72 26 70 12 C80 22 84 30 78 42 Z" fill="${G}"/><path d="M100 70 L96 30" stroke="#6b4a2a" stroke-width="3"/><path d="M96 30 C90 22 96 14 98 10 C104 18 104 26 96 30 Z" fill="${G}"/>`,
+ wolf:(I,G)=>`<circle cx="104" cy="18" r="10" fill="#e8e4d0"/><path d="M48 66 L56 48 L58 30 L66 40 L76 34 L72 24 L84 30 L94 44 L90 52 L78 52 L76 66 Z" fill="${I}"/><circle cx="80" cy="38" r="1.5" fill="${G}"/>`,
+ spider:(I,G)=>`<ellipse cx="75" cy="46" rx="16" ry="12" fill="${I}"/><circle cx="75" cy="30" r="8" fill="${I}"/>${[-1,1].map(s=>[0,1,2,3].map(i=>`<path d="M${75+s*12} ${40+i*4} Q${75+s*(30+i*2)} ${26+i*8} ${75+s*(40+i*2)} ${48+i*6}" stroke="${I}" stroke-width="3" fill="none"/>`).join('')).join('')}<circle cx="72" cy="29" r="1.5" fill="${G}"/><circle cx="78" cy="29" r="1.5" fill="${G}"/>`,
+ peaks:(I,G)=>`<path d="M20 66 L56 20 L78 46 L98 14 L134 66 Z" fill="#5a5a66"/><path d="M50 28 L56 20 L62 28 Z M92 22 L98 14 L104 22 Z" fill="#f0f0f0"/>`+M.orcs(I,G).replace(/fill="[^"]+"/,'fill="'+I+'"'),
+ tower:(I,G)=>`<path d="M30 70 Q75 44 120 70 Z" fill="${I}"/><path d="M66 56 V20 L70 10 L74 18 L78 8 L82 20 V56 Z" fill="${I}"/><rect x="72" y="28" width="4" height="6" fill="${G}"/>`,
+ darkroad:(I,G)=>M.road(I,'#6b5a44')+`<path d="M10 24 C30 6 60 14 70 20 C86 6 120 8 140 26 C120 34 30 36 10 24 Z" fill="#000" opacity=".75"/>`,
+ arrows:(I,G)=>[0,1,2,3].map(i=>`<path d="M${30+i*8} ${22+i*10} L${110+i*4} ${30+i*8}" stroke="${I}" stroke-width="2"/><path d="M${110+i*4} ${30+i*8} l-7 -4 m7 4 l-7 4" stroke="${I}" stroke-width="2"/>`).join(''),
+ campfire:(I,G)=>`<path d="M56 64 L94 56 M56 56 L94 64" stroke="#6b4a2a" stroke-width="5"/>`+M.fire(I,G).replace(/75 12/g,'75 24'),
+ wanderer:(I,G)=>M.forest(I,G)+`<circle cx="92" cy="50" r="10" fill="${G}" opacity=".5"/><circle cx="92" cy="50" r="3" fill="${G}"/><path d="M80 48 C76 48 74 54 75 58 L72 70 H86 L84 58 C85 54 84 48 80 48 Z" fill="#cbd6b0"/>`,
+ bird:(I,G)=>`<path d="M40 40 C56 28 66 30 75 40 C84 30 94 28 110 40 C96 36 86 40 78 46 L72 46 C64 40 54 36 40 40 Z" fill="${I}"/><path d="M72 46 L75 56 L78 46" fill="${I}"/>`,
+ chest:(I,G)=>`<path d="M52 44 H98 V66 H52 Z" fill="#8a5f14" stroke="${I}" stroke-width="2"/><path d="M52 44 C52 30 98 30 98 44 Z" fill="#6b4a12" stroke="${I}" stroke-width="2"/><rect x="72" y="44" width="6" height="8" fill="${G}"/><circle cx="75" cy="36" r="16" fill="${G}" opacity=".2"/>`,
+ gollum:(I,G)=>`<path d="M30 70 C34 50 60 40 80 44 C100 40 124 52 126 70 Z" fill="#2a2620"/><ellipse cx="68" cy="52" rx="6" ry="4" fill="#e8f080"/><ellipse cx="86" cy="52" rx="6" ry="4" fill="#e8f080"/><circle cx="68" cy="52" r="2" fill="#000"/><circle cx="86" cy="52" r="2" fill="#000"/>`,
+ helmorc:(I,G)=>`<path d="M52 60 V38 C52 18 98 18 98 38 V60 L88 52 H62 Z" fill="#3a3a3a" stroke="${G}" stroke-width="1.5"/><path d="M52 32 C40 26 38 14 42 8 C48 18 52 22 56 26 Z M98 32 C110 26 112 14 108 8 C102 18 98 22 94 26 Z" fill="#c9c0a8"/><path d="M64 40 H72 M78 40 H86" stroke="${G}" stroke-width="3"/>`,
+ necro:(I,G)=>M.tower(I,G)+`<path d="M20 22 C40 6 70 14 75 24 C80 14 110 6 130 22 C110 30 100 18 75 30 C50 18 40 30 20 22 Z" fill="${G}" opacity=".6"/>`,
+};
+const ARTMAP={route:['road','dep'],cor:['eye','cor'],
+ beo1:['shield','beo'],beo2:['woodcut','beo'],beo3:['boat','beo'],beo4:['mead','beo'],beo5:['hall','beo'],beo6:['bear','beo'],beo7:['claws','beo'],beo8:['banner','beo'],
+ elf1:['forest','elf'],elf2:['bow','elf'],elf3:['web','elf'],elf4:['wine','elf'],elf5:['door','elf'],elf6:['shield','elf'],elf7:['path','elf'],elf8:['spear','elf'],
+ gal1:['lembas','gal'],gal2:['watchtree','gal'],gal3:['cloak','gal'],gal4:['bow','gal'],gal5:['song','gal'],gal6:['mirror','gal'],gal7:['star','gal'],gal8:['blade','gal'],
+ h_aragorn:['ranger','hero'],aragorn_C:['sword','dep'],aragorn_V:['tracks','dep'],aragorn_I:['inn','dep'],aragorn_R:['ring','dep'],
+ h_gandalf:['wizard','hero'],gandalf_S:['scroll','dep'],gandalf_I:['pipe','dep'],gandalf_C:['sword','dep'],gandalf_R:['fire','dep'],
+ h_legolas:['archer','hero'],legolas_V:['bow','dep'],legolas_C:['dagger','dep'],legolas_S:['harp','dep'],legolas_R:['sea','dep'],
+ h_gimli:['dwarf','hero'],gimli_C:['axe','dep'],gimli_I:['banner','dep'],gimli_V:['lantern','dep'],gimli_R:['gem','dep'],
+ sh_orcs:['orcs','men'],sh_raid:['torch','men'],sh_wolves:['wolf','men'],sh_spiders:['spider','men'],sh_misty:['peaks','men'],sh_sentries:['tower','men'],
+ sh_tempt:['ring','evt'],sh_whisper:['eye','evt'],sh_dark:['darkroad','evt'],sh_ambush:['arrows','evt'],sh_tired:['campfire','evt'],
+ sh_elf:['wanderer','rum'],sh_radagast:['bird','rum'],sh_hoard:['chest','rum'],sh_gollum:['gollum','rum'],sh_captain:['helmorc','chf'],sh_move:['necro','mov']};
+const AAL={sh_mist:'sh_dark',sh_crows:'sh_radagast',sh_poison:'sh_ambush',sh_promise:'sh_tempt',aragorn_e1:'gal5',aragorn_e2:'elf7',gandalf_e1:'beo7',gandalf_e2:'gal6',legolas_e1:'elf2',legolas_e2:'elf1',gimli_e1:'beo6',gimli_e2:'beo1',sh_patrol:'sh_orcs',sh_orcp:'sh_orcs',sh_grow:'sh_raid',sh_impatient:'sh_move',sh_spies:'sh_whisper',sh_treason:'sh_ambush',sh_despair:'sh_tired'};
+function art(key,label){key=AAL[key]||key;const a=ARTMAP[key]||['road','dep'];const[sky,gr,I,G]=PAL[a[1]];
+ return `<svg viewBox="0 0 150 80" role="img" aria-label="${esc(label||'Illustration')}" preserveAspectRatio="xMidYMid slice"><rect width="150" height="80" fill="${sky}"/><circle cx="124" cy="16" r="9" fill="${G}" opacity=".45"/><path d="M0 62 Q40 52 80 60 T150 58 V80 H0 Z" fill="${gr}"/>${M[a[0]](I,G)}</svg>`}
+
+
+/* ================= moteur ================= */
+const $=id=>document.getElementById(id);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let UID=1;const mk=key=>({u:UID++,k:key});
+let G=null,aiTimer=null;const AIDELAY=location.hash==='#fast'?5:550;
+const P=()=>G.players[G.cur];
+const log=(k,o)=>{G.log.unshift(fmt(T().L[k],o));if(G.log.length>150)G.log.pop()};
+const bfs=(from,pred)=>{const seen={[from]:null},q=[from];while(q.length){const a=q.shift();if(pred(a))return{loc:a,prev:seen};for(const b of ADJ[a])if(!(b in seen)){seen[b]=a;q.push(b)}}return null};
+const stepToward=(from,to)=>{if(from===to)return from;const r=bfs(to,x=>x===from);return r?r.prev[from]:from};
+const pathTo=(a,b)=>{const r=bfs(a,x=>x===b);if(!r)return[a];const out=[b];let c=b;while(r.prev[c]!==null){c=r.prev[c];out.unshift(c)}return out};
+const ringsInHand=p=>p.hand.reduce((s,c)=>s+CARDS[c.k].i.filter(x=>x==='R').length,0);
+const corruptCount=p=>[...p.hand,...p.deck,...p.discard,...p.played].filter(c=>c.k==='cor').length;
+const handSize=p=>4+(p.tr.end>=1)+(p.tr.end>=2);
+const isForest=l=>LOCS[l].z==='foret';
+const PN=p=>p.name;
+
+function starter(h){const H=HEROES[h];const d=[mk('h_'+h)];for(let i=0;i<3;i++)d.push(mk('route'));for(let i=0;i<2;i++)d.push(mk(h+'_'+H.p));d.push(mk(h+'_e1'),mk(h+'_e2'));for(let i=0;i<2;i++)d.push(mk(h+'_'+H.s));d.push(mk(h+'_'+H.t));for(let i=0;i<2;i++)d.push(mk(h+'_R'));return shuffle(d)}
+function newGame(seats,plan){
+ const np=seats.length,moves={2:5,3:3,4:2}[np];
+ const sh=[];for(const k in SH_COUNT)for(let i=0;i<SH_COUNT[k];i++)sh.push(k);for(let i=0;i<moves;i++)sh.push('move');
+ const deckOf=d=>shuffle(Object.keys(CARDS).filter(k=>CARDS[k].d===d).map(mk));
+ G={lang:LANG,plan,moves:0,res:Math.ceil(seats.length/2),schemes:[],naz:[],gol:plan==='gollum'?'thranduil':null,golStep:0,golLeft:0,hunt:plan==='gollum'?'dolguldur':null,carry:false,rit:0,players:seats.map(s=>({name:s.name||HEROES[s.hero].n,hero:s.hero,ai:s.ai,loc:SCEN.start,hp:HEROES[s.hero].hp,deck:starter(s.hero),hand:[],discard:[],played:[],gone:[],stars:0,tr:{voy:0,end:0,her:0},pending:1,sec:0,cou:0,cloak:0,ward:0})),
+  cur:0,round:1,shadow:shuffle(sh),shDiscard:[],threats:[],rumours:[],chief:null,corrupt:['dolguldur','etroits'],done:{},rec:{beo:deckOf('beo'),elf:deckOf('elf'),gal:deckOf('gal')},dark:false,council:false,over:null,log:[],turn:null,uid:0,sel:null,phase:'shadow'};
+ for(const p of G.players)draw(p,4);
+ log('start',{n:np,m:moves});
+ const PT=T().plans[plan];
+ modal(T().planL,`<div class="shcard ty-mov"><div class="tt">${esc(PT.n)}</div><div class="ty">${esc(T().planL)}</div><div class="art">${art(PLANART[plan],PT.n)}</div></div><p>${esc(PT.tx)}</p>`,[{l:T().cont,f:beginTurn}]);
+}
+function draw(p,n){for(let i=0;i<n;i++){if(!p.deck.length){if(!p.discard.length)return;p.deck=shuffle(p.discard);p.discard=[]}p.hand.push(p.deck.pop())}}
+
+function beginTurn(){
+ const p=P();
+ G.turn={mp:(p.tr.voy>=1)+(p.tr.voy>=3),pool:{C:0,S:0,I:0,V:0,R:0},acted:false,noSur:p.tr.voy>=2,ferry:false,disc:0,noLoss:0,shield:null,ringIgnore:0,used:{},tired:0,aiN:0,plan:null};
+ log('turn',{p:PN(p)});
+ const n=p.pending;p.pending=0;G.phase='shadow';G.sel=null;
+ render();revealNext(n);
+}
+function revealNext(left){
+ if(G.over)return render();
+ if(left<=0){P().cloak=0;G.phase='main';return render()}
+ if(!G.shadow.length){G.shadow=shuffle(G.shDiscard);G.shDiscard=[];log('reshuffle')}
+ const k=G.shadow.pop();resolveShadow(k,()=>revealNext(left-1));
+}
+function nearLoc(pred){const r=bfs(P().loc,l=>!isDot(l)&&pred(l));return r?r.loc:P().loc}
+function resolveShadow(k,done){
+ const S=SHADOW[k],p=P(),X=T().tx;
+ const card=t=>`<div class="shcard ty-${S.ty}"><div class="tt">${esc(SN(k))}</div><div class="ty">${esc(SHTY[S.ty][LI()])}</div><div class="art">${art('sh_'+k,SN(k))}</div>${t?`<div class="stx">${t}</div>`:''}${S.fl?`<div class="fl">${esc(S.fl[LI()])}</div>`:''}</div>`;
+ const show=(txt,after)=>modal(T().shCard,card(txt),[{l:T().cont,f:after}]);
+ if(!['men','rum','chf','man'].includes(S.ty)&&!(k==='gollum'&&G.plan!=='gollum'))G.shDiscard.push(k); // une carte posée sur le plateau ou à côté n'est défaussée qu'en quittant le jeu
+ if(S.ty==='man'){G.schemes.push(k);log('shc',{n:SN(k),x:''});return show(`${esc(S.tx[LI()])}<br><b>${T().manH}</b> : ${esc(TN(S.ht))} · ${icons(S.hc)} → 1 ★`,done)}
+ if(S.ty==='pop'||S.ty==='tre'){
+  const low=lowRes(),X2=T();
+  const txt=`${esc(S.tx[LI()])}${low?`<br><b>${X2.lowRes}</b> ${esc(S.lo[LI()])}`:`<br><span class="note">${X2.lowNo} ${esc(S.lo[LI()])}</span>`}`;
+  log('shc',{n:SN(k),x:low?' ('+X2.lowRes+')':''});
+  const fin=()=>{checkPlan();if(G.over)return render();done()};
+  if(k==='patrol'){for(const l of nearestLocs(p.loc,low?3:2,l=>!isDot(l)&&l!=='dolguldur'&&!G.threats.some(t=>t.loc===l)))G.threats.push({id:++G.uid,k:'orcp',loc:l,tok:['C'],prot:false});return show(txt,fin)}
+  if(k==='grow'){for(const t of [...G.threats])addTok(t);if(low)G.threats.push({id:++G.uid,k:'orcp',loc:'etroits',tok:['C','C'],prot:false});return show(txt,fin)}
+  if(k==='impatient'){const near=nearestLocs(p.loc,1,l=>G.threats.some(t=>t.loc===l))[0];if(near)addTok(G.threats.find(t=>t.loc===near));if(low)planAdvance(false);return show(txt+'<br><b>'+esc(planStatus())+'</b>',fin)}
+  if(k==='spies'){for(const q of low?G.players:[p])q.spy=(q.spy||0)+1;return show(txt,fin)}
+  if(k==='treason'){const al=p.hand.filter(c=>CARDS[c.k].ty==='ally');
+   if(!al.length){addCor(p);log('takeCor',{p:PN(p)});return show(txt,fin)}
+   return modal(T().shCard,card(txt),al.map(c=>({c,l:`${T().discardX} ${CN(c.k)}`,s:-cardVal(c),f:()=>{p.hand=p.hand.filter(x=>x!==c);if(low){p.gone.push(c);addCor(p)}else p.discard.push(c);log(low?'loses':'discards',{p:PN(p),c:CN(c.k)});fin()}})))}
+  if(k==='despair'){let left=low?2:1;if(low)addCor(p);
+   const one=()=>{if(left<=0||!p.hand.length)return fin();left--;modal(T().shCard,card(txt),p.hand.map(c=>({c,l:`${T().discardX} ${CN(c.k)}`,s:-cardVal(c),f:()=>{p.hand=p.hand.filter(x=>x!==c);p.discard.push(c);log('discards',{p:PN(p),c:CN(c.k)});one()}})))};return one()}
+ }
+ if(S.ty==='men'){
+  const at=S.at||(S.near?nearLoc(l=>LOCS[l].t===S.near):nearLoc(l=>LOCS[l].z===S.nearZ));
+  G.threats.push({id:++G.uid,k,loc:at,tok:[...S.tok],prot:false});
+  log('threat',{n:SN(k),l:LN(at)});
+  return show(fmt(X.appears,{n:esc(SN(k)),l:esc(LN(at)),i:icons(S.tok)})+(S.loss?X.withLoss+ic('P'):''),done);
+ }
+ if(S.ty==='rum'){
+  if(k==='gollum'){if(G.plan==='gollum'){if(!G.carry){stepGollum();stepGollum();huntCheck()}log('golFast');checkPlan();return show(esc(T().L.golFast)+'<br>'+esc(planStatus()),()=>{if(G.over)return render();done()})}G.gol='thranduil';G.golStep=0;G.golLeft=7;log('gollum');return show(esc(S.tx[LI()]),done)}
+  const at=S.at||nearLoc(l=>LOCS[l].t===S.near);
+  G.rumours.push({id:++G.uid,k,loc:at});log('rumour',{n:SN(k),l:LN(at)});
+  return show(fmt(X.rumourAt,{n:esc(SN(k)),l:esc(LN(at)),i:icons(S.cost),r:esc(S.rw[LI()])}),done);
+ }
+ if(S.ty==='chf'){
+  if(G.chief){G.chief=stepToward(G.chief,targetRing());log('capMove');return show(X.capAlready,done)}
+  G.chief='dolguldur';log('capIn');return show(esc(S.tx[LI()]),done);
+ }
+ if(S.ty==='evt'){
+  if(p.ward||p.cloak){if(p.ward)p.ward=0;log('cancelled',{n:SN(k),p:PN(p)});return show(fmt(X.warded,{p:esc(PN(p))}),done)}
+  if(k==='tempt'){const sc=p.hand.filter(c=>CARDS[c.k].i.includes('S'));
+   if(!sc.length){addCor(p);log('takeCor',{p:PN(p)});return show(X.noS,done)}
+   return modal(T().shCard,card(X.tempt),[...sc.map(c=>({c,l:`${T().discardX} ${CN(c.k)}`,s:2,f:()=>{p.hand=p.hand.filter(x=>x!==c);p.discard.push(c);log('resist',{p:PN(p)});done()}})),{l:T().take,s:1,f:()=>{addCor(p);log('takeCor',{p:PN(p)});done()}}]);}
+  if(k==='whisper'){if(isForest(p.loc)){addCor(p);log('takeCor',{p:PN(p)});return show(X.forest,done)}return show(X.noForest,done)}
+  if(k==='dark'){G.dark=true;log('dark');return show(esc(S.tx[LI()]),done)}
+  if(k==='tired'){G.turn.tired=1;log('tired',{p:PN(p)});return show(esc(S.tx[LI()]),done)}
+  if(k==='ambush'){if(!p.hand.length)return show(X.emptyHand,done);
+   return modal(T().shCard,card(X.ambush),p.hand.map(c=>({c,l:CN(c.k),s:-cardVal(c),f:()=>{p.hand=p.hand.filter(x=>x!==c);p.discard.push(c);log('discards',{p:PN(p),c:CN(c.k)});done()}})));}
+ }
+ if(k==='move'){shadowMove();return show(esc(S.tx[LI()])+'<br><b>'+esc(planStatus())+'</b>',()=>{if(G.over)return render();done()})}
+ done();
+}
+function addCor(p){p.discard.push(mk('cor'))}
+function targetRing(){let best=null,bv=-1;G.players.forEach(p=>{if(p.cloak)return;const v=ringsInHand(p);if(v>bv){bv=v;best=p.loc}});return best||'dolguldur'}
+function rmThreat(t){G.threats=G.threats.filter(x=>x!==t);if(t.k!=='orcp')G.shDiscard.push(t.k)}
+function addTok(t){if(!G.threats.includes(t))return;t.tok.push(SHADOW[t.k].w);if(t.tok.length>=6){rmThreat(t);if(t.loc!=='dolguldur'&&!G.corrupt.includes(t.loc))G.corrupt.push(t.loc);planAdvance(false);log('falls',{n:SN(t.k),l:LN(t.loc)})}}
+function nearestLocs(from,n,pred){const seen=new Set([from]),q=[from],out=[];while(q.length&&out.length<n){const a=q.shift();if(pred(a))out.push(a);for(const b of ADJ[a])if(!seen.has(b)){seen.add(b);q.push(b)}}return out}
+const resNeed=()=>Math.ceil(G.players.length/2)+(G.schemes.includes('crows')?1:0);
+const thrNeed=()=>G.players.length>=4?4:3;
+const lowRes=()=>G.res<resNeed();
+function stepGollum(){G.golStep=(G.golStep+1)%LOOP.length;G.gol=LOOP[G.golStep]}
+function huntCheck(){if(G.plan==='gollum'&&!G.carry&&G.hunt===G.gol){G.carry=true;G.gol=null;log('caught')}}
+const dist=(a,b)=>pathTo(a,b).length-1;
+function planStatus(){const X=T().ps;
+ if(G.plan==='gollum')return G.carry?fmt(X.carry,{d:dist(G.hunt,'dolguldur')}):fmt(X.chase,{d:dist(G.hunt,G.gol)});
+ if(G.plan==='web')return fmt(X.web,{n:G.corrupt.filter(isForest).length,a:G.corrupt.includes('sentier')?'☠':'✓',b:G.corrupt.includes('monts')?'☠':'✓'});
+ if(G.plan==='nine')return fmt(X.nine,{n:G.naz.length,m:plMax().nine});
+ return fmt(X.ritual,{n:G.rit,m:plMax().ritual})}
+function planAdvance(fromMove){
+ if(G.plan==='gollum'){if(G.carry)G.hunt=stepToward(G.hunt,'dolguldur');else{if(fromMove)stepGollum();huntCheck();if(!G.carry){G.hunt=stepToward(G.hunt,G.gol);huntCheck()}}}
+ if(G.plan==='nine')G.naz.push('dolguldur');
+ if(G.plan==='ritual')G.rit++;
+}
+function checkPlan(){if(G.over)return;let lost=false;
+ if(G.plan==='gollum')lost=G.carry&&G.hunt==='dolguldur';
+ if(G.plan==='web')lost=G.corrupt.includes('thranduil');
+ if(G.plan==='nine')lost=G.naz.length>=plMax().nine;
+ if(G.plan==='ritual')lost=G.rit>=plMax().ritual;
+ if(lost){G.over={why:'shadow',scores:G.players.map((p,i)=>({i,v:p.stars-corruptCount(p)}))};log('lost')}}
+const canCorrupt=l=>!isDot(l)&&isForest(l)&&!G.corrupt.includes(l)&&ADJ[l].some(a=>G.corrupt.includes(a))&&(l!=='thranduil'||(G.corrupt.includes('sentier')&&G.corrupt.includes('monts')));
+function shadowMove(){
+ G.moves++;
+ const cand=Object.keys(LOCS).filter(canCorrupt);
+ if(cand.length){const l=cand[Math.floor(Math.random()*cand.length)];G.corrupt.push(l);log('corSpread',{l:LN(l)})}
+ G.res=0;
+ for(const t of G.threats)if(t.k==='orcp'){const tg=nearestLocs(t.loc,1,l=>G.players.some(q=>q.loc===l))[0];if(tg)t.loc=stepToward(t.loc,tg)}
+ for(const t of [...G.threats]){if(t.prot){t.prot=false;continue}addTok(t)}
+ if(G.chief)G.chief=stepToward(G.chief,targetRing());
+ G.naz=G.naz.map(n=>stepToward(n,targetRing()));
+ if(G.gol&&G.plan!=='gollum'){G.golLeft--;if(G.golLeft<=0){G.gol=null;G.shDiscard.push('gollum');log('gollumGone')}else stepGollum()}
+ G.dark=false;
+ planAdvance(true);
+ if(G.moves===3&&G.plan!=='nine'){G.naz.push('dolguldur');log('nazgul')}
+ if(G.moves>=4&&!G.council){G.council=true;log('council')}
+ log('move',{m:G.moves,s:planStatus()});
+ checkPlan();
+}
+
+/* paiement */
+function canPay(cost,pool,disc){
+ let c=[...cost];if(disc>0){const j=c.indexOf('?');if(j>=0)c.splice(j,1);else c.pop()}
+ const p={...pool};
+ for(const k of c.filter(x=>x!=='?')){if(p[k]>0)p[k]--;else if(p.R>0)p.R--;else return null}
+ for(const k of c.filter(x=>x==='?')){const best=['C','S','I','V'].sort((a,b)=>p[b]-p[a])[0];if(p[best]>0)p[best]--;else if(p.R>0)p.R--;else return null}
+ return p;
+}
+const cardVal=c=>c.k==='cor'?-5:CARDS[c.k].hero?20:CARDS[c.k].i.filter(x=>x!=='R').length*2+CARDS[c.k].m*0.5+(CARDS[c.k].f?2:0)+(CARDS[c.k].i.includes('R')?0.5:0);
+function pay(cost,cb){
+ const t=G.turn,ic2=cost.filter(x=>x!=='X'),sac=cost.includes('X');
+ const np=canPay(ic2,t.pool,t.disc);if(!np)return;
+ const go=()=>{t.pool=np;if(t.disc>0)t.disc=0;t.acted=true;cb()};
+ if(!sac)return go();
+ const p=P(),opts=p.hand.filter(c=>!CARDS[c.k].hero);
+ modal(T().tm.sac,`<p>${T().tx.sac}</p>`,[...opts.map(c=>({c,l:CN(c.k),s:10-cardVal(c),f:()=>{p.hand=p.hand.filter(x=>x!==c);p.gone.push(c);log('sac',{p:PN(p),c:CN(c.k)});go()}})),{l:T().cancel,s:-99,f:()=>render()}]);
+}
+const canSacrifice=()=>P().hand.some(c=>!CARDS[c.k].hero);
+function loss(cb){
+ const p=P(),t=G.turn;
+ if(t.noLoss>0){t.noLoss--;log('noLossL');return cb()}
+ if(t.shield){const c=t.shield;t.shield=null;p.played=p.played.filter(x=>x!==c);p.gone.push(c);log('falls2',{c:CN(c.k)});return cb()}
+ const opts=p.played.filter(c=>!CARDS[c.k].hero);
+ modal(T().tm.loss,`<p>${T().tx.loss}</p>`,[...opts.map(c=>({c,l:`${T().lose} ${CN(c.k)}`,s:6-cardVal(c),f:()=>{p.played=p.played.filter(x=>x!==c);p.gone.push(c);log('loses',{p:PN(p),c:CN(c.k)});cb()}})),{l:T().take,s:0,f:()=>{addCor(p);log('refuse',{p:PN(p)});cb()}}]);
+}
+const PROGK={voy:['voy0','voy1','voy2'],end:['end0','end1','end2'],her:['her0','her1','her2']};
+function gainStar(n,cb){
+ const p=P();let left=n;
+ const one=()=>{if(left<=0)return cb();left--;p.stars++;log('star',{p:PN(p),s:p.stars});
+  if(p.stars>=7){G.over={why:'seven',winner:G.cur};log('win7',{p:PN(p)});return render()}
+  upgrade(one);
+ };one();
+}
+function upgrade(cb){const p=P();
+ const tr=['voy','end','her'].filter(k=>p.tr[k]<3);if(!tr.length)return cb();
+ const pref={end:p.tr.end<2?3:1,voy:2,her:1.5};
+ modal(T().tm.star,`<p>${T().tx.star}</p>`,tr.map(k=>({l:`${T().prog[k]} : ${T().prog[PROGK[k][p.tr[k]]]}`,s:pref[k],f:()=>{p.tr[k]++;log('upg',{p:PN(p),t:T().prog[k]});if(k==='voy'&&p.tr[k]!==2)G.turn.mp++;if(k==='voy'&&p.tr[k]===2)G.turn.noSur=true;cb()}})));
+}
+
+/* jouer une carte */
+function play(uid,mode){
+ const p=P(),t=G.turn,c=p.hand.find(x=>x.u===uid);if(!c)return;const D=CARDS[c.k];
+ p.hand=p.hand.filter(x=>x!==c);p.played.push(c);c.mode=mode;
+ if(mode==='m'){t.mp+=D.m+(D.mter&&matchTer(D.mter.t,p.loc)?D.mter.m:0);log('playM',{p:PN(p),c:CN(c.k),m:D.m});return render()}
+ if(mode==='i'){for(const k of D.i)t.pool[k]++;if(D.hero&&p.tr.her>=1)t.pool[HEROES[D.hero].p]++;if(D.ter&&matchTer(D.ter.t,p.loc))for(const k of D.ter.i)t.pool[k]++;if(D.syn&&t.pool[D.syn.need]>=D.syn.n)for(const k of D.syn.i)t.pool[k]++;log('playI',{p:PN(p),c:CN(c.k)});return render()}
+ log('playE',{p:PN(p),c:CN(c.k)});EFF[fxvOn(D,p.loc)?D.fxv.f:D.f](c,()=>render());
+}
+function pickThreat(locs,maxTok,cb){
+ const th=G.threats.filter(t=>locs.includes(t.loc)&&(maxTok==null||t.tok.length<=maxTok));
+ if(!th.length){log('noTarget');return cb(null)}
+ modal(T().tm.pick,'',th.map(t=>({l:`${SN(t.k)} (${LN(t.loc)}, ${t.tok.length})`,s:t.loc===P().loc?2:1,f:()=>cb(t)})));
+}
+function thinModal(done){const p=P(),o=p.hand.filter(x=>!CARDS[x.k].hero);if(!o.length)return done();
+ modal(T().tm.thin,`<p>${T().tx.thin}</p>`,[...o.map(x=>({c:x,l:CN(x.k),s:10-cardVal(x),f:()=>{p.hand=p.hand.filter(y=>y!==x);p.gone.push(x);log('removes',{p:PN(p),c:CN(x.k)});done()}})),{l:T().noneOpt,s:0,f:done}])}
+const EFF={
+ hero(c,done){const p=P(),t=G.turn,h=CARDS[c.k].hero,H=HEROES[h];
+  if(h==='aragorn'){t.mp+=2;t.pool.C++;t.anduril=1}if(h==='legolas'){t.mp+=2;t.pool.V+=2}if(h==='gimli'){t.pool.C+=2;t.noLoss++}
+  if(p.tr.her>=2)t.pool[H.p]++;if(p.tr.her>=3)draw(p,2);
+  if(h==='gandalf'){t.pool.S+=2;t.pool.C++;return cleanse(done)}done()},
+ shield(c,done){G.turn.shield=c;done()},
+ discountForest(c,done){if(isForest(P().loc))G.turn.disc=1;else log('notForest');done()},
+ ferry(c,done){G.turn.mp+=2;G.turn.ferry=true;done()},
+ draw2(c,done){draw(P(),2);done()},
+ thin(c,done){thinModal(done)},
+ bear(c,done){const p=P();pickThreat([p.loc],3,t=>{if(!t)return done();rmThreat(t);G.res++;p.played=p.played.filter(x=>x!==c);G.rec.beo.push(c);log('bear',{n:SN(t.k)});reward(SHADOW[t.k],done)})},
+ noLoss(c,done){G.turn.noLoss++;done()},
+ chief(c,done){const p=P(),n=p.played.filter(x=>x!==c&&CARDS[x.k].ty==='ally').length;G.turn.pool.R+=n;G.turn.pool.C++;done()},
+ patrol(c,done){G.turn.mp+=2;G.turn.noSur=true;done()},
+ arrow1(c,done){const p=P();pickThreat([p.loc,...ADJ[p.loc]],null,t=>{if(t){t.tok.pop();log('token1',{n:SN(t.k)});if(!t.tok.length)rmThreat(t)}done()})},
+ arrow2(c,done){const p=P();pickThreat([p.loc,...ADJ[p.loc]],null,t=>{if(t){t.tok.pop();t.tok.pop();log('token2',{n:SN(t.k)});if(!t.tok.length)rmThreat(t)}done()})},
+ hunter(c,done){G.turn.pool.C+=isForest(P().loc)?3:1;done()},
+ wine(c,done){const p=P();draw(p,1);modal(T().tm.wine,`<p>${T().tx.wine}</p>`,[...p.hand.map(x=>({c:x,l:CN(x.k),s:3-cardVal(x),f:()=>{p.hand=p.hand.filter(y=>y!==x);p.discard.push(x);done()}})),{l:T().keep,s:0,f:done}])},
+ jail(c,done){pickThreat([P().loc],2,t=>{if(t){rmThreat(t);G.res++;log('jail',{n:SN(t.k)})}done()})},
+ guard(c,done){for(const t of G.threats)if(t.loc===P().loc)t.prot=true;done()},
+ paths(c,done){const o=Object.keys(LOCS).filter(l=>!isDot(l)&&isForest(l)&&!G.corrupt.includes(l)&&l!==P().loc);modal(T().tm.paths,'',[...o.map(l=>({l:LN(l),s:locValue(l),f:()=>{P().loc=l;log('paths',{p:PN(P()),l:LN(l)});done()}})),{l:T().stay,s:locValue(P().loc),f:done}])},
+ captain(c,done){G.turn.mp+=2;G.turn.noSur=true;G.turn.disc=1;done()},
+ lembas(c,done){G.turn.mp+=3;draw(P(),1);done()},
+ ward(c,done){P().ward=1;done()},
+ cloak(c,done){P().cloak=1;done()},
+ cleanse(c,done){cleanse(done)},
+ mirror(c,done){mirror(done)},
+ bless(c,done){G.turn.ringIgnore+=2;done()},
+ mead(c,done){const p=P();draw(p,2);p.hp=Math.min(HEROES[p.hero].hp,p.hp+2);done()},
+ hosp(c,done){const p=P();p.hp=HEROES[p.hero].hp;thinModal(done)},
+ fury2(c,done){G.turn.noLoss++;G.turn.pool.C+=2;done()},
+ wine2(c,done){const p=P();draw(p,2);modal(T().tm.wine,`<p>${T().tx.wine}</p>`,p.hand.map(x=>({c:x,l:CN(x.k),s:3-cardVal(x),f:()=>{p.hand=p.hand.filter(y=>y!==x);p.discard.push(x);done()}})))},
+ lembasH(c,done){const p=P();G.turn.mp+=3;draw(p,1);p.hp=Math.min(HEROES[p.hero].hp,p.hp+2);done()},
+ cleanse2(c,done){cleanse(()=>cleanse(done))},
+ mirrorRes(c,done){G.res++;mirror(done)},
+ heal2(c,done){for(const q of G.players)if(q.loc===P().loc)q.hp=Math.min(HEROES[q.hero].hp,q.hp+2);done()},
+ noWound(c,done){G.turn.noWound=1;done()},
+ fury(c,done){G.turn.pool.C+=1+G.threats.filter(t=>t.loc===P().loc).length;done()},
+ blade(c,done){G.turn.pool.C++;G.turn.noLoss++;done()}};
+function cleanse(done){const p=P();const h=p.hand.find(c=>c.k==='cor'),d=p.discard.find(c=>c.k==='cor');
+ if(h){p.hand=p.hand.filter(x=>x!==h);p.gone.push(h);log('corHand',{p:PN(p)})}else if(d){p.discard=p.discard.filter(x=>x!==d);p.gone.push(d);log('corDisc',{p:PN(p)})}else log('noCor');done()}
+function mirror(done){if(!G.shadow.length)return done();const top=G.shadow.slice(-3).reverse();
+ modal(T().tm.mirror,`<p>${fmt(T().tx.mirror,{l:top.map(k=>esc(SN(k))).join(', ')})}</p>`,[...top.map((k,i)=>({l:SN(k),s:k==='move'?5:SHADOW[k].ty==='men'?3:1,f:()=>{const idx=G.shadow.length-1-i;G.shadow.splice(idx,1);G.shadow.unshift(k);log('bury');done()}})),{l:T().nochange,s:0,f:done}])}
+function reward(S,done){const p=P();if(S.draw)draw(p,S.draw);gainStar(S.rw||1,done)}
+
+/* déplacement */
+function moveCost(from,to){const t=G.turn;let c=1;if(G.schemes.includes('mist')&&isForest(to))c++;
+ if(!t.noSur&&(G.threats.some(x=>x.loc===to)||G.chief===to||(G.plan==='gollum'&&G.hunt===to)))c++;
+ if(!t.ferry&&(to==='lorien'||LOCS[to].river))c++;
+ if(G.dark&&to==='route')c++;return c}
+const mpLeft=()=>Math.max(0,G.turn.mp-G.turn.tired);
+function reachable(){const p=P(),best={[p.loc]:0},prev={},q=[p.loc],mp=mpLeft();
+ while(q.length){q.sort((a,b)=>best[a]-best[b]);const a=q.shift();for(const b of ADJ[a]){const c=best[a]+moveCost(a,b);if(c<=mp&&(best[b]===undefined||c<best[b])){best[b]=c;prev[b]=a;q.push(b)}}}
+ delete best[p.loc];return{best,prev}}
+function travel(l){const{best,prev}=reachable();if(best[l]===undefined)return;const path=[l];while(prev[path[0]]&&prev[path[0]]!==P().loc)path.unshift(prev[path[0]]);
+ const p=P(),t=G.turn;let c=0;for(const n of path){const k=moveCost(p.loc,n);t.mp-=k;c+=k;p.loc=n}log('goes',{p:PN(p),l:LN(l),c});render()}
+function moveTo(l){const p=P(),t=G.turn,c=moveCost(p.loc,l);if(t.acted||mpLeft()<c)return;t.mp-=c;p.loc=l;log('goes',{p:PN(p),l:LN(l),c});render()}
+
+/* actions */
+const chiefNear=l=>G.chief&&(G.chief===l||ADJ[l].includes(G.chief));
+function optionsAt(l,p){ // pour le lieu l : [{key,lab,sub,cost,v,fn}]
+ const L=LOCS[l],cor=G.corrupt.includes(l),A=T().act,X=T(),O=[];
+ const o=(key,lab,sub,cost,v,fn)=>O.push({key,lab,sub,cost,v,fn});
+ if(MISSIONS[l]&&!cor&&!(l in G.done))o('mis',`${A.mis} : ${MISSIONS[l].n[LI()]}`,A.misS,MISSIONS[l].c,p.tr.voy+p.tr.end+p.tr.her<9?6:0,()=>{G.done[l]=G.cur;log('mission',{p:PN(p),n:MISSIONS[l].n[LI()]});const fin=()=>upgrade(render);MISSIONS[l].loss?loss(fin):fin()});
+ if(DECKLOC[l]&&!cor){const d=G.rec[DECKLOC[l]];if(d.length){const top=d[0],D=CARDS[top.k];o('rec',`${A.rec} : ${CN(top.k)}${D.r?' ('+T().rare+')':''}`,`${TYN[D.ty][LI()]} · ${CT(top.k)}`,D.c,4,()=>{d.shift();p.discard.push(top);log('recruit',{p:PN(p),c:CN(top.k)});render()})}}
+ const hasCor=[...p.hand,...p.discard].some(c=>c.k==='cor');
+ if((L.t==='colonie'||L.t==='sanctuaire')&&!cor)o('rest',A.rest,A.restS,['?'],p.hand.some(c=>c.k==='cor'||c.k==='route')?2:0,()=>thinModal(render));
+ if(p.hp<HEROES[p.hero].hp)o('heal',X.heal,X.healS,['S'],p.hp<=2?12:3,()=>{p.hp=Math.min(HEROES[p.hero].hp,p.hp+(L.t==='sanctuaire'&&!cor?99:2));log('heal',{p:PN(p)});render()});
+ if(L.t==='sanctuaire'&&!cor)o('pur',A.pur,A.purS,['S'],hasCor?4:0,()=>cleanse(render));
+ if(cor&&l!=='dolguldur'){const W=G.plan==='web'&&isForest(l);o('clean',A.clean,W?A.cleanW:A.cleanS,W?['S','S','V','?']:['S','S'],W?13:4,()=>{G.corrupt=G.corrupt.filter(x=>x!==l);log('clean',{p:PN(p),l:LN(l)});if(W)return gainStar(1,render);draw(p,1);render()})}
+ for(const th of G.threats.filter(x=>x.loc===l)){const S=SHADOW[th.k];o('t'+th.id,`${T().threat} : ${SN(th.k)}`,`${A.thrS}${S.draw?' '+A.card1:''}${S.loss?' · '+ICN.P[LI()]:''}`,[...th.tok,...(chiefNear(l)?['C']:[])],th.tok.length>=thrNeed()?9:2,()=>{const big=th.tok.length>=thrNeed()||G.turn.anduril;G.turn.anduril=0;rmThreat(th);log('repel',{p:PN(p),n:SN(th.k)});const fin=()=>{if(big)return reward(S,render);draw(p,1);render()};S.loss?loss(fin):fin()})}
+ for(const r of G.rumours.filter(x=>x.loc===l)){const S=SHADOW[r.k];o('r'+r.id,`${T().rumour} : ${SN(r.k)}`,S.rw[LI()],S.cost,6,()=>{G.rumours=G.rumours.filter(x=>x!==r);G.shDiscard.push(r.k);log('seize',{p:PN(p),n:SN(r.k)});
+  if(r.k==='elf'){const d=G.rec.elf;if(d.length){const c=d.shift();p.discard.push(c);log('gains',{p:PN(p),c:CN(c.k)})}render()}else if(r.k==='radagast')mirror(render);else{draw(p,2);render()}})}
+ if(G.gol===l){const GP=G.plan==='gollum';o('gol',A.gol,GP?X.golS:`1 ${T().star}`,['V','V','?'],GP?10:9,()=>{if(GP){G.gol='thranduil';G.golStep=0;log('gollumBack',{p:PN(p)})}else{G.gol=null;G.shDiscard.push('gollum');log('gollumC',{p:PN(p)})}gainStar(1,render)})}
+ if(G.plan==='gollum'&&G.hunt===l&&l!=='dolguldur')o('hunt',X.hunt,X.huntS,['C','C','V','?','?'],G.carry?22:13,()=>{if(G.carry){G.carry=false;G.gol='thranduil';G.golStep=0}G.hunt='dolguldur';log('hunt',{p:PN(p)});loss(()=>gainStar(1,render))});
+ if(G.naz.includes(l))o('naz',X.naz,X.nazS,['C','S','V','?','?'],G.plan==='nine'?14:11,()=>{G.naz.splice(G.naz.indexOf(l),1);log('nazOut',{p:PN(p)});loss(()=>gainStar(1,render))});
+ if(G.plan==='ritual'&&G.rit>0&&l==='dolguldur')o('rit',X.rit,X.ritS,['S','S','C','?','?'],14,()=>{G.rit--;log('ritDown',{p:PN(p)});loss(()=>gainStar(1,render))});
+ if(G.plan==='ritual'&&G.rit>0&&l==='rhosgobel'&&!cor)o('rad',X.rad,X.radS,['S','S','S'],G.rit>=4?9:5,()=>{G.rit--;log('radC',{p:PN(p)});render()});
+ if(G.chief===l)o('chief',A.chief,A.chiefS,['C','C','C','V','?'],14,()=>{G.chief=null;G.shDiscard.push('captain');log('capDown',{p:PN(p)});loss(()=>gainStar(2,render))});
+ {const ps=PERSO[p.hero][p.per||0];if(ps&&perOK(ps,l)&&!cor)o('per',`${A.per} : ${ps.n[LI()]}`,`${A.perS} · ${(p.per||0)+1}/2`,ps.c,9,()=>{p.per=(p.per||0)+1;log('per',{p:PN(p),n:ps.n[LI()]});gainStar(1,render)})}
+ for(const k of G.schemes)if(LOCS[l].t===SHADOW[k].ht&&!cor)o('m'+k,`${X.manH} : ${SN(k)}`,X.manS,SHADOW[k].hc,9,()=>{G.schemes=G.schemes.filter(x=>x!==k);G.shDiscard.push(k);log('man',{p:PN(p),n:SN(k)});gainStar(1,render)});
+ if(p.sec===0&&l==='etroits')o('sec1',A.sec1,A.sec1S,['V','V','S'],7,()=>{p.sec=1;log('sec1',{p:PN(p)});render()});
+ if(p.sec===1&&l==='dolguldur')o('sec2',A.sec2,A.sec2S,['V','V','S','S','?'],16,()=>{p.sec=2;log('sec2',{p:PN(p)});gainStar(2,render)});
+ if(G.council){
+  if(p.cou===0&&l==='rhosgobel')o('c1',A.c1,A.c1S,['S','S','S'],8,()=>{p.cou=1;log('c1',{p:PN(p)});render()});
+  if(p.cou===1&&l==='lorien')o('c2',A.c2,A.c2S,['I','I','S'],10,()=>{p.cou=2;log('c2',{p:PN(p)});render()});
+  if(p.cou===2&&l==='dolguldur')o('c3',A.c3,A.c3S,['C','C','C','V','V'],40,()=>{G.over={why:'council',winner:G.cur,who:PN(p)};log('c3',{p:PN(p)});render()});
+ }
+ return O;
+}
+function actions(){const p=P(),t=G.turn;return optionsAt(p.loc,p).filter(a=>!t.used[a.key]).map(a=>({...a,ok:!!canPay(a.cost.filter(x=>x!=='X'),t.pool,t.disc)&&(!a.cost.includes('X')||canSacrifice())}))}
+function doAction(key){const a=actions().find(x=>x.key===key);if(!a||!a.ok)return;if(/^t\d|^(gol|hunt|naz|rit|rad|clean|chief|sec1|sec2|c1|c2|mmist|mcrows|mpoison|mpromise)$/.test(key))G.res++;pay(a.cost,()=>{G.turn.used[key]=1;a.fn()})}
+
+/* fin de tour */
+function endTurn(){
+ clearTimeout(aiTimer);
+ const p=P();if(G.corrupt.includes(p.loc)&&!p.cloak){addCor(p);log('corEnd',{p:PN(p)})}
+ if(!G.turn.noWound){const dmg=G.threats.filter(t=>t.loc===p.loc).length+(p.cloak?0:G.naz.filter(x=>x===p.loc).length)+(G.chief===p.loc?2:0);
+  if(dmg){const v=p.hand.reduce((s,c)=>s+CARDS[c.k].i.filter(x=>x==='V').length+(CARDS[c.k].garde?1:0),0),w=Math.max(0,dmg-v)+(G.schemes.includes('poison')&&dmg>v?1:0);p.hp-=w;log('wound',{p:PN(p),d:w,v:Math.min(v,dmg)});
+   if(p.hp<=0){const l=nearestLocs(p.loc,1,l=>LOCS[l].t==='sanctuaire'&&!G.corrupt.includes(l))[0]||SCEN.start;p.loc=l;p.discard.push(...p.hand);p.hand=[];addCor(p);p.hp=HEROES[p.hero].hp;log('ko',{p:PN(p),l:LN(l)})}}}
+ p.discard.push(...p.played);p.played=[];
+ draw(p,Math.max(0,handSize(p)-p.hand.length));
+ if(G.schemes.includes('promise')&&ringsInHand(p)>=2&&!p.cloak){addCor(p);log('takeCor',{p:PN(p)})}
+ let r=Math.max(0,ringsInHand(p)-(p.tr.end>=3)-G.turn.ringIgnore);
+ let n=r<=1?1:r<=3?2:3;if(!p.cloak)n+=G.naz.filter(x=>x===p.loc).length;
+ n+=p.spy||0;p.spy=0;
+ p.pending=n;log('show',{p:PN(p),r,n});
+ G.cur=(G.cur+1)%G.players.length;if(G.cur===0)G.round++;
+ beginTurn();
+}
+
+/* ================= IA ================= */
+function locValue(l){const p=P();return Math.max(0,...optionsAt(l,p).map(o=>o.v))}
+function handPool(){const t=G.turn,pool={...t.pool};for(const c of P().hand)for(const k of CARDS[c.k].i)pool[k]++;return pool}
+function pathCost(a,b){const path=pathTo(a,b);let c=0;for(let i=1;i<path.length;i++)c+=moveCost(path[i-1],path[i]);return c}
+function aiPlan(){
+ const p=P(),pool=handPool();
+ const budget=mpLeft()+p.hand.filter(c=>!CARDS[c.k].i.filter(x=>x!=='R').length).reduce((s,c)=>s+CARDS[c.k].m,0)+1;
+ let best=p.loc,bs=-1e9;
+ for(const l in LOCS){const d=l===p.loc?0:pathCost(p.loc,l);
+  for(const o of optionsAt(l,p)){if(o.v<=0)continue;const ok=!!canPay(o.cost.filter(x=>x!=='X'),pool,0);
+   const s=ok&&d<=budget?o.v-d*0.6:o.v*0.25-d*0.9;if(s>bs){bs=s;best=l}}}
+ return best;
+}
+function pickMoveCard(){const h=P().hand.filter(c=>CARDS[c.k].m>0);if(!h.length)return null;h.sort((a,b)=>(cardVal(a)-CARDS[a.k].m*1.5)-(cardVal(b)-CARDS[b.k].m*1.5));return h[0]}
+function pickPlayCard(){
+ const p=P(),hand=p.hand;if(!hand.length)return null;
+ const want=actions().filter(a=>a.v>0).sort((a,b)=>b.v-a.v)[0];
+ const eff=hand.find(c=>{const f=CARDS[c.k].f;return ['draw2','lembas','wine','hunter','mirror'].includes(f)||(f==='heal2'&&p.hp<HEROES[p.hero].hp-1)||(f==='fury'&&G.threats.some(t=>t.loc===p.loc))||(f==='cleanse'&&corruptCount(p))||(f==='hero'&&CARDS[c.k].hero!=='aragorn')});
+ if(eff)return{u:eff.u,mode:'e'};
+ if(want){const need=want.cost.filter(k=>!['?','X'].includes(k));const pool=G.turn.pool;
+  const miss=need.filter((k,i)=>need.slice(0,i+1).filter(x=>x===k).length>pool[k]);
+  const c=hand.find(c=>CARDS[c.k].i.some(k=>miss.includes(k)))||hand.find(c=>CARDS[c.k].i.length);
+  if(c)return{u:c.u,mode:'i'}}
+ const r=hand.find(c=>CARDS[c.k].i.includes('R'));if(r)return{u:r.u,mode:'i'};
+ return null;
+}
+function aiStep(){
+ if(!G||G.over)return;const p=P();if(!p.ai||G.phase!=='main'||$('modal').classList.contains('open')||!$('tuto').hidden)return;
+ const t=G.turn;t.aiN++;if(t.aiN>70)return endTurn();
+ if(!t.plan)t.plan=aiPlan();
+ if(!t.acted&&p.loc!==t.plan){const nxt=pathTo(p.loc,t.plan)[1];const c=moveCost(p.loc,nxt);
+  if(mpLeft()>=c)return moveTo(nxt);const mc=pickMoveCard();if(mc)return play(mc.u,'m');t.plan=p.loc}
+ const A=actions().filter(a=>a.ok&&a.v>0).sort((a,b)=>b.v-a.v);if(A.length)return doAction(A[0].key);
+ const c=pickPlayCard();if(c)return play(c.u,c.mode);
+ endTurn();
+}
+function scheduleAI(){clearTimeout(aiTimer);if(G&&!G.over&&P().ai&&G.phase==='main')aiTimer=setTimeout(aiStep,AIDELAY)}
+
+/* ================= affichage ================= */
+function modal(title,html,opts){
+ if(G&&P().ai){let b=opts[0];for(const o of opts)if((o.s??-1e9)>(b.s??-1e9))b=o;setTimeout(()=>{if(G)b.f()},AIDELAY);return}
+ const co=opts.map((o,i)=>[o,i]).filter(([o])=>o.c),bo=opts.map((o,i)=>[o,i]).filter(([o])=>!o.c);
+ $('mbody').innerHTML=`<h2>${esc(title)}</h2>${html}${co.length?`<div class="cards optcards">${co.map(([o,i])=>`<div class="optcard" data-o="${i}" tabindex="0" role="button" aria-label="${esc(o.l)}">${cardHTML(o.c,'')}<button class="pri" tabindex="-1">${esc(o.l)}</button></div>`).join('')}</div>`:''}<div class="opts">${bo.map(([o,i],j)=>`<button data-o="${i}" ${j===0&&!co.length?'class="pri"':''}>${esc(o.l)}</button>`).join('')}</div>`;$('mbody').classList.toggle('wide',co.length>0);$('modal').classList.add('open');
+ $('mbody').querySelectorAll('[data-o]').forEach(b=>{const go=()=>{$('modal').classList.remove('open');opts[+b.dataset.o].f()};b.onclick=go;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});($('mbody').querySelector('.optcard')||$('mbody').querySelector('button'))?.focus()}
+function cardHTML(c,btns){const D=CARDS[c.k];const cls=D.hero?'hero':c.k==='cor'?'cor':'';
+ return `<div class="card ${cls}"><div class="art">${art(c.k,CN(c.k))}</div><div class="t"><span class="mv" title="${T().move}">${D.m}</span><div><div class="n">${esc(CN(c.k))}</div><div class="k">${esc(TYN[D.ty][LI()])}${D.d?' · '+esc(DECKNAME[D.d][LI()]):''}${D.r?' · '+T().rare:''}</div></div></div><div>${icons(D.i)}</div><div class="fx">${esc(CT(c.k))}${kwHTML(c.k)}</div>${btns||''}</div>`}
+function kwHTML(k){const D=CARDS[k],X=T(),out=[],here=G&&G.players?P().loc:null;
+ if(VX[k]){const on=here&&fxvOn(D,here);out.push(`<div class="kw${on?' on':''}">${esc(VX[k][LI()])}</div>`)}
+ if(D.ter){const on=here&&matchTer(D.ter.t,here);out.push(`<div class="kw${on?' on':''}" data-tip="${esc(esc(X.kwTerTip))}"><b>${X.kwTer} ${esc(terName(D.ter.t))}</b>&nbsp;:&nbsp;<span style="white-space:nowrap">+${icons(D.ter.i)}</span></div>`)}
+ if(D.mter){const on=here&&matchTer(D.mter.t,here);out.push(`<div class="kw${on?' on':''}" data-tip="${esc(esc(X.kwTerTip))}"><b>${X.kwTer} ${esc(terName(D.mter.t))}</b> : +${D.mter.m} ${esc(X.move.toLowerCase())}</div>`)}
+ if(D.syn){const own=D.i.filter(x=>x===D.syn.need).length,on=G&&G.turn&&G.turn.pool&&(G.turn.pool[D.syn.need]+own>=D.syn.n);out.push(`<div class="kw${on?' on':''}" data-tip="${esc(esc(X.kwSynTip))}"><b>${X.kwSyn}</b> : ${fmt(X.kwSynTx,{n:D.syn.n,ic:ic(D.syn.need,14)})} <span style="white-space:nowrap">+${icons(D.syn.i)}</span></div>`)}
+ if(D.garde)out.push(`<div class="kw" data-tip="${esc(esc(X.kwGardeTip))}"><b>${X.kwGarde}</b> : ${esc(X.kwGardeTx)}</div>`);
+ return out.join('')}
+const MAPLBL={fr:['Vallée de l\'Anduin','Monts Brumeux','Forêt Noire','Anduin','Amon Lanc'],en:['Vale of Anduin','Misty Mountains','Mirkwood','Anduin','Amon Lanc'],it:["Valle dell'Anduin",'Montagne Nebbiose','Bosco Atro','Anduin','Amon Lanc']};
+const BGC={};
+function mapBG(){if(BGC[LANG])return BGC[LANG];
+ let r=7;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647};
+ const FP=[[338,44],[500,30],[800,34],[985,42],[990,640],[800,648],[560,646],[332,630],[348,560],[335,400],[352,250],[336,170],[344,100]];
+ const inPoly=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+ const nearBox=(x,y,m)=>Object.values(LOCS).some(L=>!L.dot&&((Math.hypot(x-L.x,y-L.y)<34+m)||(Math.abs(x-L.x)<72+m&&y>L.y+12-m&&y<L.y+60+m)));
+ const segD=(x,y,a,b)=>{const A=LOCS[a],B=LOCS[b],dx=B.x-A.x,dy=B.y-A.y,t=Math.max(0,Math.min(1,((x-A.x)*dx+(y-A.y)*dy)/(dx*dx+dy*dy)));return Math.hypot(x-A.x-t*dx,y-A.y-t*dy)};
+ const nearEdge=(x,y)=>EDGES.some(([a,b])=>segD(x,y,a,b)<9);
+ const L=MAPLBL[LANG];
+ let g=`<defs>
+ <filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .42  0 0 0 0 .30  0 0 0 0 .16  0 0 0 .55 -.05"/></filter>
+ <filter id="blot"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .40  0 0 0 0 .2  0 0 0 .5 -.12"/></filter>
+ <radialGradient id="vig" cx="50%" cy="50%" r="72%"><stop offset="60%" stop-color="#7a5a2e" stop-opacity="0"/><stop offset="100%" stop-color="#6b4a20" stop-opacity=".45"/></radialGradient>
+ <radialGradient id="corr"><stop offset="0%" stop-color="#4a1e3a" stop-opacity=".42"/><stop offset="100%" stop-color="#4a1e3a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="dgs"><stop offset="0%" stop-color="#1e0f18" stop-opacity=".6"/><stop offset="100%" stop-color="#1e0f18" stop-opacity="0"/></radialGradient>
+ <symbol id="tr" viewBox="-7 -12 14 16" overflow="visible"><path d="M0 3V-2" stroke="#3b2a16" stroke-width="1.2"/><path d="M-5 -1C-7 -4-5 -8-2 -8C-2 -11 2 -11 3 -8C6 -8 7 -4 5 -1Z" fill="#7f8a52" stroke="#3b2a16" stroke-width="1"/></symbol>
+ <symbol id="tr2" viewBox="-7 -12 14 16" overflow="visible"><path d="M0 3V-1" stroke="#2f2212" stroke-width="1.2"/><path d="M0 -11L5 -1H-5Z" fill="#5f7042" stroke="#2f2212" stroke-width="1"/></symbol>
+ <symbol id="mal" viewBox="-7 -12 14 16" overflow="visible"><path d="M0 3V-3" stroke="#6e5222" stroke-width="1.4"/><path d="M-5 -2C-7 -6-4 -10 0 -10C4 -10 7 -6 5 -2Z" fill="#d9b44a" stroke="#6e5222" stroke-width="1"/></symbol>
+ <symbol id="mt" viewBox="-14 -16 28 18" overflow="visible"><path d="M-13 1L-3 -14L1 -8L4 -12L13 1" fill="#d8c79c" stroke="#3b2a16" stroke-width="1.3" stroke-linejoin="round"/><path d="M-3 -14L-1 -4M-5 -10L-6 -2M4 -12L5 -3" stroke="#3b2a16" stroke-width=".8"/></symbol>
+ <symbol id="hl" viewBox="-12 -6 24 8" overflow="visible"><path d="M-11 1C-7 -6 7 -6 11 1" fill="none" stroke="#5a3d1e" stroke-width="1.2"/><path d="M-4 -1C-2 -3 2 -3 4 -1" fill="none" stroke="#5a3d1e" stroke-width=".7"/></symbol>
+ <symbol id="tf" viewBox="-5 -6 10 7" overflow="visible"><path d="M-4 0L-3 -4M-1 0V-5M2 0L3 -4M-5 0H5" stroke="#4f6a5a" stroke-width=".9" fill="none"/></symbol>
+ </defs>
+ <rect width="1000" height="650" fill="#e6d4a6"/>
+ <rect width="1000" height="650" filter="url(#blot)"/>
+ <rect width="1000" height="650" filter="url(#paper)" opacity=".5"/>
+ <path d="M338 44C500 18 800 26 985 42L990 640C800 652 560 650 332 630C300 560 360 480 335 400C308 320 362 250 340 180C325 120 352 70 338 44Z" fill="#9aa06a" fill-opacity=".38" stroke="#4a3a1e" stroke-width="1.2" stroke-dasharray="4 3"/>
+ <circle cx="412" cy="572" r="110" fill="url(#dgs)"/>`;
+ // Anduin
+ g+=`<path d="M300 0C285 60 250 90 258 125C270 170 245 220 238 275C232 340 250 390 238 440C226 500 195 540 215 600C222 630 225 645 222 650" fill="none" stroke="#4f7f9c" stroke-width="11" stroke-linecap="round" opacity=".75"/><path d="M300 0C285 60 250 90 258 125C270 170 245 220 238 275C232 340 250 390 238 440C226 500 195 540 215 600C222 630 225 645 222 650" fill="none" stroke="#a9c9d6" stroke-width="5" stroke-linecap="round" opacity=".8"/>`;
+ // Monts Brumeux
+ for(let y=36;y<470;y+=26){const x=34+rnd()*44+(y%52?14:0);g+=`<use href="#mt" x="${x}" y="${y}" width="28" height="18" transform="translate(${-14} ${-9}) scale(${1+rnd()*.35})" transform-origin="${x} ${y}"/>`}
+ // Monts de Mirkwood
+ for(const[x,y]of[[636,196],[672,182],[752,182],[790,196],[640,238],[786,236],[650,292],[700,300],[750,294]])g+=`<use href="#mt" x="${x-20}" y="${y-13}" width="40" height="26"/>`;
+ // collines de la vallée
+ for(let i=0;i<26;i++){const x=110+rnd()*200,y=60+rnd()*360;if(nearBox(x,y,6)||nearEdge(x,y)||Math.abs(x-(260-((y-200)/10)))<20)continue;g+=`<use href="#hl" x="${x-12}" y="${y-4}" width="24" height="8"/>`}
+ // marais des Champs aux Iris
+ for(let i=0;i<34;i++){const x=200+rnd()*150,y=400+rnd()*90;if(nearBox(x,y,0)||nearEdge(x,y))continue;g+=`<use href="#tf" x="${x-5}" y="${y-5}" width="10" height="7"/>`}
+ // mallorns de la Lórien
+ for(let i=0;i<46;i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*95,x=112+Math.cos(a)*d*1.2,y=585+Math.sin(a)*d*.6;if(y>640||x<14||nearBox(x,y,-6)||nearEdge(x,y))continue;g+=`<use href="#mal" x="${x-7}" y="${y-12}" width="14" height="16"/>`}
+ // forêt
+ let n=0;for(let y=56;y<636;y+=17)for(let x=346;x<982;x+=15){const jx=x+(rnd()-.5)*10,jy=y+(rnd()-.5)*10;if(!inPoly(jx,jy,FP)||nearBox(jx,jy,-2)||nearEdge(jx,jy))continue;if(Math.hypot(jx-712,jy-222)<100||(jx>650&&jx<985&&jy>440&&jy<482))continue;if(rnd()<.18)continue;
+  const dark=Math.hypot(jx-412,jy-572)<150;g+=`<use href="#${(dark||rnd()<.35)?'tr2':'tr'}" x="${jx-7}" y="${jy-12}" width="14" height="16" opacity="${dark?.9:.85}"/>`;n++}
+ // libellés
+ g+=`<g font-family="Cinzel,Georgia,serif" fill="#4a3518" opacity=".8">
+ <text x="292" y="36" font-size="13" font-style="italic" transform="rotate(68 292 36)" letter-spacing="3">${esc(L[3])}</text>
+ <text x="60" y="520" font-size="12" letter-spacing="4" transform="rotate(-90 60 520)">${esc(L[1]).toUpperCase()}</text>
+ <text x="158" y="398" font-size="11" font-style="italic" letter-spacing="1.5" text-anchor="middle">${esc(L[0])}</text>
+ <text x="815" y="472" font-size="28" letter-spacing="9" text-anchor="middle" fill="#2f3a20" opacity=".8" stroke="#e6d4a6" stroke-width="4" paint-order="stroke">${esc(L[2]).toUpperCase()}</text>
+ <text x="378" y="560" font-size="10" font-style="italic" text-anchor="end" fill="#e8d6b0">${esc(L[4])}</text></g>`;
+ // rose des vents
+ g+=`<g transform="translate(948 596)" stroke="#3b2a16" stroke-width="1"><circle r="24" fill="#e6d4a6" fill-opacity=".85"/><circle r="17" fill="none" stroke-width=".6"/><path d="M0 -30L5 0L0 30L-5 0Z" fill="#8e2a2a"/><path d="M-30 0L0 -5L30 0L0 5Z" fill="#d8c79c"/><text y="-33" font-size="10" text-anchor="middle" fill="#3b2a16" stroke="none" font-family="Cinzel">N</text></g>`;
+ // cadre
+ g+=`<rect width="1000" height="650" fill="url(#vig)"/><rect x="5" y="5" width="990" height="640" fill="none" stroke="#4a3518" stroke-width="3"/><rect x="11" y="11" width="978" height="628" fill="none" stroke="#4a3518" stroke-width="1"/>`;
+ return BGC[LANG]=g}
+function renderMap(){
+ const p=P(),human=!p.ai;
+ const reach=human&&G.phase==='main'&&!G.turn.acted?Object.keys(reachable().best):[];
+ let s=`<svg viewBox="0 0 1000 650" role="img" aria-label="${esc(T().map)}">`+mapBG();
+ for(const l of G.corrupt)if(isForest(l))s+=`<circle cx="${LOCS[l].x}" cy="${LOCS[l].y}" r="78" fill="url(#corr)"/>`;
+ for(const[a,b]of EDGES){const A=LOCS[a],B=LOCS[b],riv=(a==='lorien'&&b==='dolguldur');s+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${riv?'#4f7f9c':'#5a3d1e'}" stroke-width="${riv?3.5:3}" stroke-dasharray="${riv?'10 7':'1.5 7'}" stroke-linecap="round" opacity=".85"/>`}
+ for(const l in LOCS){const L=LOCS[l];if(!L.dot)continue;const r=reach.includes(l);
+  s+=`<g class="loc" data-l="${l}" data-tipf="loc:${l}" tabindex="0" role="button" aria-label="${esc(LN(l))}">${r?`<circle cx="${L.x}" cy="${L.y}" r="11" fill="none" stroke="#e2b33a" stroke-width="3"/>`:''}<circle cx="${L.x}" cy="${L.y}" r="9" fill="transparent"/><circle cx="${L.x}" cy="${L.y}" r="5.5" fill="#1d1710" stroke="#e6d4a6" stroke-width="1.5"/></g>`;
+  let k=0;const mk=(fill,label,txt)=>{s+=`<g data-tip="${esc(esc(label))}"><circle cx="${L.x-12+k*16}" cy="${L.y-17}" r="8" fill="${fill}" stroke="#fff" stroke-width="1.3"/><text x="${L.x-12+k*16}" y="${L.y-13.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${txt}</text></g>`;k++};
+  for(const th of G.threats.filter(t=>t.loc===l))mk('#8e2a2a',`${SN(th.k)} : ${th.tok.length}`,th.tok.length);
+  const nz=G.naz.filter(x=>x===l).length;if(nz)mk('#111','Nazgûl ×'+nz,nz>1?'N'+nz:'N');
+  if(G.chief===l)mk('#4a1e3a',SN('captain'),'C');
+  if(G.plan==='gollum'&&G.hunt===l)mk('#6b3d1e',T().hunt,G.carry?'TG':'T');
+  G.players.forEach((pl,i)=>{if(pl.loc===l)s+=`<circle cx="${L.x+9+i*13}" cy="${L.y+12}" r="7" fill="${HEROES[pl.hero].col}" stroke="${i===G.cur?'#fff':'#2b2418'}" stroke-width="${i===G.cur?2.5:1.5}"/>`});
+ }
+ for(const l in LOCS){const L=LOCS[l];if(L.dot)continue;const cor=G.corrupt.includes(l),r=reach.includes(l),nm=LN(l);
+  const dark=L.t==='foyer',col=cor?'#9b59b6':TCOL[L.t],sub=[cor?T().corrupt:TN(L.t),MISSIONS[l]&&!(l in G.done)?'★':'',DECKLOC[l]?'⧉':''].filter(Boolean).join(' · ');
+  const lw=Math.max(nm.length*6.6,sub.length*5.4)+16,ly=L.y+23;
+  s+=`<g class="loc" data-l="${l}" data-tipf="loc:${l}" tabindex="0" role="button" aria-label="${esc(nm)}">`+
+   (r?`<circle cx="${L.x}" cy="${L.y}" r="27" fill="#e2b33a" opacity=".35"/><circle cx="${L.x}" cy="${L.y}" r="27" fill="none" stroke="#e2b33a" stroke-width="3"/>`:'')+
+   `<g transform="translate(${L.x} ${L.y})"><path d="${SHAPE[L.t]}" fill="${dark?'#3a1e24':'#f7f0de'}" stroke="${col}" stroke-width="3.2" ${cor?'stroke-dasharray="5 3"':''}/><path d="${PICTO[L.t]}" fill="${dark?'#e8a0a0':'none'}" stroke="${dark?'#e8a0a0':col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" transform="scale(.95)"/></g>`+
+   `<rect x="${L.x-lw/2}" y="${ly}" width="${lw}" height="29" rx="4" fill="#f7f0de" fill-opacity=".93" stroke="${col}" stroke-width="1.2"/>`+
+   `<text x="${L.x}" y="${ly+12}" text-anchor="middle" font-family="Cinzel" font-weight="700" font-size="10.5" fill="#2b2418">${esc(nm)}</text>`+
+   `<text x="${L.x}" y="${ly+24}" text-anchor="middle" font-size="9" fill="${col}">${esc(sub)}</text></g>`;
+  let tx=L.x-30;const mark=(fill,label,txt)=>{s+=`<g data-tip="${esc(esc(label))}"><circle cx="${tx}" cy="${L.y-26}" r="8.5" fill="${fill}" stroke="#fff" stroke-width="1.5"></circle><text x="${tx}" y="${L.y-22.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${txt}</text></g>`;tx+=18};
+  for(const th of G.threats.filter(t=>t.loc===l))mark('#8e2a2a',`${SN(th.k)} : ${th.tok.length}`,th.tok.length);
+  for(const ru of G.rumours.filter(t=>t.loc===l))mark('#b8892a',SN(ru.k),'?');
+  if(G.chief===l)mark('#4a1e3a',SN('captain'),'C');
+  const nz=G.naz.filter(x=>x===l).length;if(nz)mark('#111','Nazgûl ×'+nz,nz>1?'N'+nz:'N');
+  if(G.gol===l)mark('#7a8b6a','Gollum','G');
+  if(G.plan==='gollum'&&G.hunt===l)mark('#6b3d1e',T().hunt+(G.carry?' + Gollum':''),G.carry?'TG':'T');
+  if(G.plan==='ritual'&&l==='dolguldur'&&G.rit)mark('#7a1f6b','Rituel '+G.rit,'R'+G.rit);
+  G.players.forEach((pl,i)=>{if(pl.loc===l)s+=`<circle data-tip="${esc(esc(pl.name))}" cx="${L.x+30+i*15}" cy="${L.y-4}" r="8" fill="${HEROES[pl.hero].col}" stroke="${i===G.cur?'#fff':'#2b2418'}" stroke-width="${i===G.cur?3:1.5}"/>`});
+ }
+ s+='</svg>';
+ $('map').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${T().map}</h3><span class="note">${T().mapNote}</span></div>`+s;
+ $('map').querySelectorAll('.loc').forEach(g=>{const go=()=>{const l=g.dataset.l;if(reach.includes(l))travel(l);else if(!isDot(l)){G.sel=l;renderHere()}};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+}
+function renderHere(){
+ const p=P(),l=G.sel&&G.sel!==p.loc?G.sel:p.loc,L=LOCS[l],X=T();
+ const info=[];
+ for(const th of G.threats.filter(t=>t.loc===l))info.push(`<div class="art sart" style="max-width:220px">${art('sh_'+th.k,SN(th.k))}</div><p>${X.threat} <b>${esc(SN(th.k))}</b> : ${icons(th.tok)}${SHADOW[th.k].loss?' '+ic('P'):''}</p>`);
+ for(const r of G.rumours.filter(t=>t.loc===l))info.push(`<div class="art sart" style="max-width:220px">${art('sh_'+r.k,SN(r.k))}</div><p>${X.rumour} <b>${esc(SN(r.k))}</b> : ${icons(SHADOW[r.k].cost)}</p>`);
+ if(DECKLOC[l]){const d=G.rec[DECKLOC[l]];info.push(d.length?`<p>${X.deck} ${esc(DECKNAME[DECKLOC[l]][LI()])} (${d.length} ${X.cards}), ${X.visible} :</p><p class="note">${esc(DECKSTYLE[DECKLOC[l]][LI()])}</p>`+cardHTML(d[0],`<div class="k">${X.cost} ${icons(CARDS[d[0].k].c)}</div>`):`<p>${X.empty}</p>`)}
+ if(l!==p.loc){$('here').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${esc(LN(l))}</h3><button id="back">${X.back}</button></div><p class="note">${TN(L.t)}${G.corrupt.includes(l)?' · '+X.corrupt:''}</p>${info.join('')||`<p class="note">${X.nothing}</p>`}`;$('back').onclick=()=>{G.sel=null;renderHere()};return}
+ const A=G.phase==='main'?actions():[],human=!p.ai;
+ $('here').innerHTML=`<h3>${X.here} : ${esc(LN(l))}</h3><p class="note">${TN(L.t)}${G.corrupt.includes(l)?' · '+X.closed:''}</p>${info.join('')}
+ <div>${A.length?A.map(a=>`<div class="act"><div><b>${esc(a.lab)}</b><small>${esc(a.sub)}</small><small>${X.cost} ${icons(a.cost)}</small></div>${human?`<button data-a="${a.key}" ${a.ok?'class="pri"':'disabled'}>${X.pay}</button>`:''}</div>`).join(''):`<p class="note">${X.noAct}</p>`}</div>`;
+ $('here').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>doAction(b.dataset.a));
+}
+function render(){
+ if(!G)return;const X=T();
+ try{localStorage.setItem('dg-save',JSON.stringify({G,UID}))}catch(e){}
+ const PT=X.plans[G.plan],mx=plMax()[G.plan];
+ const lr=lowRes();
+ $('track').innerHTML=`<b style="margin-right:6px" data-tip="${esc('<b>'+esc(PT.n)+'</b><br>'+esc(PT.tx))}">${esc(PT.n)}</b>`+(mx?Array.from({length:mx},(_,i)=>`<span data-tip="${esc(fmt(X.tip.box,{n:G.plan==='nine'?'Nazgûl':{fr:'Rituel',en:'Ritual',it:'Rituale'}[LANG],i:i+1,m:mx}))}" class="${i<(G.plan==='nine'?G.naz.length:G.rit)?'on':''} ${i===mx-1?'m10':''}">${i+1}</span>`).join(''):`<span style="width:auto;padding:0 8px;border-color:#b57bc9">${esc(planStatus())}</span>`)+`<span data-tip="${esc(esc(X.resTip))}" style="width:auto;padding:0 8px;margin-left:8px;border-color:${lr?'#c0504d':'#6a9a5b'}">${X.resL} ${G.res}/${resNeed()}</span>`+G.schemes.map(k=>`<span data-tip="${esc('<b>'+esc(SN(k))+'</b><br>'+esc(SHADOW[k].tx[LI()])+'<br>'+esc(X.manH)+' : '+esc(TN(SHADOW[k].ht))+' · '+icons(SHADOW[k].hc)+' → 1 ★')}" style="width:auto;padding:0 8px;margin-left:6px;border-color:#c0504d">${esc(SN(k))}</span>`).join('');
+ $('scores').innerHTML=G.players.map((p,i)=>`<span data-tip="${esc(fmt(X.tip.player,{h:esc(HEROES[p.hero].n),s:p.stars,hp:Math.max(0,p.hp),max:HEROES[p.hero].hp,l:esc(LN(p.loc)),c:corruptCount(p),pm:p.per||0}))}"><span class="dot" style="background:${HEROES[p.hero].col}"></span> ${i===G.cur?'<b>':''}${esc(p.name)}${p.ai?`<span class="aibadge">${X.ai}</span>`:''} ${p.stars}★${i===G.cur?'</b>':''}</span>`).join('')+`<span><span data-tip="${esc(X.tip.round)}">${X.round} ${G.round}</span> · <span data-tip="${esc(fmt(X.tip.deck,{m:G.shadow.filter(k=>k==='move').length,d:G.shDiscard.length}))}">${X.shDeck} ${G.shadow.length}</span></span>`;
+ renderMap();
+ const p=P(),t=G.turn;
+ if(G.over){const lost=G.over.why==='shadow',w=lost?null:G.players[G.over.winner];
+  const why=lost?X.plans[G.plan].why:G.over.why==='seven'?fmt(X.L.win7,{p:esc(w.name)}):fmt(X.L.c3,{p:esc(w.name)});
+  const sc=G.players.map(p=>`${esc(p.name)} ${p.stars}★`).join(' · ');
+  $('me').innerHTML=`<h2>${X.over}</h2><p>${esc(why)}</p><p><b>${lost?X.lostM:fmt(X.winBy,{p:esc(w.name)})}</b></p><p class="note">${sc}</p><button class="pri" id="again">${X.newGame}</button>`;
+  $('again').onclick=()=>{try{localStorage.removeItem('dg-save')}catch(e){}location.reload()};$('here').hidden=true;$('handbox').hidden=true;renderLog();return}
+ const H=HEROES[p.hero],human=!p.ai;
+ $('me').innerHTML=`<div class="who"><span class="dot" style="background:${H.col}"></span><div><h2>${esc(p.name)}${p.ai?`<span class="aibadge">${X.ai}</span>`:''}</h2><div class="note">${esc(H.n)}, ${esc(H.ti[LI()])} · ${p.stars} ${p.stars>1?X.stars:X.star} · <span data-tip="${esc(X.tip.life)}">${X.hpL} ${'♥'.repeat(Math.max(0,p.hp))}${'♡'.repeat(Math.max(0,HEROES[p.hero].hp-p.hp))}</span> · ${X.deckN} ${p.deck.length}, ${X.discard} ${p.discard.length}, ${X.gone} ${p.gone.length} · ${X.cors} ${corruptCount(p)}</div></div></div>
+ ${p.ai&&G.phase==='main'?`<p id="think">${X.think}</p>`:''}
+ <div class="pool" style="margin-top:8px"><span data-tip="${esc(X.tip.move)}">${X.move} : ${mpLeft()}${t.acted?' '+X.locked:''}</span>${['C','S','I','V','R'].map(k=>`<span>${ic(k)} ${t.pool[k]}</span>`).join('')}${t.disc?`<span>${X.disc}</span>`:''}${t.noLoss?`<span>${X.noLoss}</span>`:''}</div>
+ <details style="margin-top:8px"><summary>${X.board}</summary><div class="prog">${['voy','end','her'].map(k=>`<b>${X.prog[k]}</b>`+PROGK[k].map((x,i)=>`<div class="${p.tr[k]>i?'on':''}">${esc(X.prog[x])}</div>`).join('')).join('')}</div>
+ <p class="note">${X.act.per} : ${PERSO[p.hero].map((m,i)=>`${i<(p.per||0)?'✓':'○'} ${esc(m.n[LI()])} (${esc(TN(m.t))}${m.adj?' ±1':''})`).join(' → ')}<br>${X.excep} : ${X.secrets} ${p.sec}/2${G.council?` · ${X.council} ${p.cou}/3`:''}</p></details>
+ ${human?`<div class="row" style="margin-top:10px"><button class="pri" id="end" ${G.phase!=='main'?'disabled':''}>${X.endTurn}</button></div>`:''}`;
+ if(human)$('end').onclick=endTurn;
+ renderHere();
+ const rr=ringsInHand(p);
+ $('handbox').innerHTML=`<h3>${X.hand} (${p.hand.length}/${handSize(p)}) · ${rr} ${rr>1?X.rings:X.ring}</h3><p class="note">${X.oneUse}</p>
+ <div class="cards">${p.hand.map(c=>{const D=CARDS[c.k];return cardHTML(c,human&&G.phase==='main'?`<div class="b"><button data-p="${c.u}" data-m="m" ${t.acted||!D.m?'disabled':''}>${X.mvt} ${D.m}</button><button data-p="${c.u}" data-m="i" ${D.i.length?'':'disabled'}>${X.icons}</button>${D.f?`<button data-p="${c.u}" data-m="e">${X.effect}</button>`:''}</div>`:'')}).join('')||`<p class="note">${X.handEmpty}</p>`}</div>
+ ${p.played.length?`<h3 style="margin-top:10px">${X.played}</h3><div class="cards">${p.played.map(c=>cardHTML(c,'')).join('')}</div>`:''}`;
+ $('handbox').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>play(+b.dataset.p,b.dataset.m));
+ renderLog();$('helpbtn').hidden=false;$('homebtn').hidden=false;$('homebtn').textContent='⌂ '+X.home;if(tutoPending&&G.phase==='main'&&!P().ai){tutoPending=false;tuto(0)}scheduleAI();
+}
+function renderLog(){$('log').innerHTML=G.log.slice(0,70).map(x=>`<p>${esc(x)}</p>`).join('')}
+
+/* ================= infobulles ================= */
+function locTip(l){const X=T(),Y=X.tip,L=LOCS[l],p=P(),cor=G.corrupt.includes(l),out=[];
+ out.push(`<b>${esc(LN(l))}</b> · ${esc(TN(L.t))}`);out.push(esc(Y.types[L.t]));
+ if(cor)out.push(`<span style="color:#f0a9a6">${esc(Y.corrupt)}</span>`);
+ if(MISSIONS[l])out.push(`${esc(Y.mission)} : ${esc(MISSIONS[l].n[LI()])} ${l in G.done?'('+esc(fmt(Y.doneBy,{p:G.players[G.done[l]].name}))+')':icons(MISSIONS[l].c)}`);
+ if(DECKLOC[l]){const d=G.rec[DECKLOC[l]];out.push(`${esc(Y.recruit)} : ${esc(DECKNAME[DECKLOC[l]][LI()])} <i>(${esc(DECKSTYLE[DECKLOC[l]][LI()])})</i>${d.length?` · ${esc(Y.top)} ${esc(CN(d[0].k))} ${icons(CARDS[d[0].k].c)}`:''}`)}
+ for(const t of G.threats.filter(t=>t.loc===l))out.push(`${esc(X.threat)} : ${esc(SN(t.k))} ${icons(t.tok)} <i>(${esc(fmt(Y.starAt,{n:thrNeed()}))})</i>`);
+ for(const r of G.rumours.filter(r=>r.loc===l))out.push(`${esc(X.rumour)} : ${esc(SN(r.k))} ${icons(SHADOW[r.k].cost)}`);
+ if(G.chief===l)out.push(`<b>${esc(SN('captain'))}</b> ${icons(['C','C','C','V','?'])}`);
+ const nz=G.naz.filter(x=>x===l).length;if(nz)out.push(`Nazgûl ×${nz}`);
+ if(G.gol===l)out.push('Gollum');if(G.plan==='gollum'&&G.hunt===l)out.push(esc(X.hunt));
+ if(G.plan==='ritual'&&l==='dolguldur')out.push(`${esc(X.plans.ritual.n)} : ${G.rit}/${plMax().ritual}`);
+ for(const k of G.schemes)if(SHADOW[k].ht===L.t&&!cor)out.push(`${esc(Y.foil)} : ${esc(SN(k))}`);
+ const ps=PERSO[p.hero][p.per||0];if(!p.ai&&ps&&perOK(ps,l)&&!cor)out.push(`<b>${esc(Y.per)}</b>`);
+ const hs=G.players.filter(q=>q.loc===l).map(q=>esc(q.name));if(hs.length)out.push(`${esc(Y.heroes)} : ${hs.join(', ')}`);
+ const dmg=G.threats.filter(t=>t.loc===l).length+nz+(G.chief===l?2:0);if(dmg)out.push(esc(fmt(Y.wound,{d:dmg})));
+ if(!p.ai){if(l===p.loc)out.push(`<i>${esc(Y.here)}</i>`);else if(ADJ[p.loc].includes(l))out.push(`<i>${esc(fmt(Y.enter,{c:moveCost(p.loc,l)}))}</i>`);else out.push(`<i>${esc(fmt(Y.far,{n:dist(p.loc,l)}))}</i>`)}
+ return out.join('<br>')}
+{const tip=$('tip');let cur=null;
+ const place=e=>{const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+16;if(x+w>innerWidth-6)x=e.clientX-w-14;if(y+h>innerHeight-6)y=e.clientY-h-12;tip.style.left=Math.max(6,x)+'px';tip.style.top=Math.max(6,y)+'px'};
+ document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-tip],[data-tipf]');if(!el){tip.style.display='none';cur=null;return}
+  if(el===cur)return;cur=el;let h=el.dataset.tip;
+  if(el.dataset.tipf&&G){const[kind,arg]=el.dataset.tipf.split(':');if(kind==='loc')h=locTip(arg)}
+  if(!h){tip.style.display='none';return}tip.innerHTML=h;tip.style.display='block';place(e)});
+ document.addEventListener('mousemove',e=>{if(tip.style.display==='block')place(e)});
+ document.addEventListener('mouseleave',()=>{tip.style.display='none';cur=null});
+ document.addEventListener('scroll',()=>{tip.style.display='none';cur=null},true);}
+
+/* ================= tutoriel ================= */
+let tutoPending=false;
+function tuto(i){const box=$('tuto'),steps=T().tuto;document.querySelectorAll('.tuhl').forEach(e=>e.classList.remove('tuhl'));
+ if(i<0||i>=steps.length){box.hidden=true;scheduleAI();return}
+ const[sel,ti,tx]=steps[i],X=T(),el=sel&&$(sel.slice(1));
+ box.innerHTML=`<h3>${esc(ti)} <span class="note">${i+1}/${steps.length}</span></h3><p>${esc(tx)}</p><div class="row">${i>0?`<button id="tprev">${X.prev}</button>`:''}<button id="tquit">${X.quit}</button><button class="pri" id="tnext">${i<steps.length-1?X.next:'OK'}</button></div>`;
+ box.hidden=false;
+ if(el){el.classList.add('tuhl');el.scrollIntoView({block:'nearest',behavior:'smooth'});
+  setTimeout(()=>{const r=el.getBoundingClientRect(),bw=box.offsetWidth,bh=box.offsetHeight;let top=r.bottom+12;if(top+bh>innerHeight-8)top=Math.max(8,r.top-bh-12);if(top<8)top=Math.min(innerHeight-bh-8,r.top+12);let left=Math.min(Math.max(8,r.left),innerWidth-bw-8);box.style.top=top+'px';box.style.left=left+'px'},350)}
+ else{box.style.top=Math.max(8,(innerHeight-box.offsetHeight)/2)+'px';box.style.left=Math.max(8,(innerWidth-box.offsetWidth)/2)+'px'}
+ $('tnext').onclick=()=>tuto(i+1);$('tquit').onclick=()=>tuto(-1);if($('tprev'))$('tprev').onclick=()=>tuto(i-1);$('tnext').focus()}
+$('helpbtn').onclick=()=>{if(G&&!G.over)tuto(0)};
+
+/* ================= accueil ================= */
+const FLAGS={fr:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>',
+ en:'<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0 L60 40 M60 0 L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 L60 40 M60 0 L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0 V40 M0 20 H60" stroke="#fff" stroke-width="12"/><path d="M30 0 V40 M0 20 H60" stroke="#C8102E" stroke-width="7"/></svg>',
+ it:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#CE2B37"/></svg>'};
+const LNAME={fr:'Français',en:'English',it:'Italiano'};
+const HK=Object.keys(HEROES);
+function seats(){const n=+$('np').value,X=T();const old=[...document.querySelectorAll('[id^=h]')].map(s=>s.value);
+ $('seats').innerHTML=Array.from({length:n},(_,i)=>`<div class="row"><label for="h${i}">${i===0?X.you:X.ally+' '+i}</label><select id="h${i}">${HK.map((h,j)=>`<option value="${h}" ${j===i?'selected':''}>${HEROES[h].n}</option>`).join('')}</select>${i===0?`<input id="n0" placeholder="${X.name}" aria-label="${X.name}">`:`<span class="aibadge">${X.ai}</span>`}</div>`).join('')}
+function setupTexts(){const X=T();document.documentElement.lang=LANG;document.title=X.title;$('ttl').textContent=X.title;$('s_new').textContent=X.newGame;$('s_intro').textContent=X.intro;$('s_sub').textContent=X.sub;$('frontis').innerHTML=art('sh_dark','Dol Guldur');$('s_np').textContent=X.np;$('start').textContent=X.start;$('tutostart').textContent=X.tutoB;$('helpbtn').title=X.tutoB;$('homebtn').textContent='⌂ '+X.home;$('resume').textContent=X.resume;$('s_rules').textContent=X.rulesT;$('s_log').textContent=X.log;
+ {const v=$('plan').value;$('s_plan').textContent=X.planL;$('plan').innerHTML=`<option value="">${X.rnd}</option>`+PLANS.map(k=>`<option value="${k}">${esc(X.plans[k].n)}</option>`).join('');$('plan').value=v||''}
+ $('rules').innerHTML=X.rules.map(r=>`<li>${esc(r)}</li>`).join('');
+ $('flags').innerHTML=Object.keys(FLAGS).map(k=>`<button data-lg="${k}" aria-pressed="${k===LANG}">${FLAGS[k]}${LNAME[k]}</button>`).join('');
+ $('flags').querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{LANG=b.dataset.lg;try{localStorage.setItem('dg-lang',LANG)}catch(e){}setupTexts();seats()});}
+$('np').onchange=seats;
+$('tutostart').onclick=()=>{tutoPending=true;$('setup').hidden=true;$('game').hidden=false;newGame([{hero:'aragorn',name:'',ai:false},{hero:'gandalf',name:'',ai:true}],SCEN.plan)};setupTexts();seats();
+$('start').onclick=()=>{const n=+$('np').value,s=[];for(let i=0;i<n;i++)s.push({hero:$('h'+i).value,name:i===0?$('n0').value.trim():'',ai:i>0});
+ if(new Set(s.map(x=>x.hero)).size!==n){modal(T().dupT,`<p>${T().dupM}</p>`,[{l:T().ok,f:()=>{}}]);return}
+ $('setup').hidden=true;$('game').hidden=false;const pv=$('plan').value;newGame(s,pv||SCEN.plan)};
+function setupResume(){$('resume').hidden=true;try{const sv=JSON.parse(localStorage.getItem('dg-save')||'null');if(sv&&sv.G&&!sv.G.over&&sv.G.plan){$('resume').hidden=false;$('resume').onclick=()=>{G=sv.G;UID=sv.UID||5000;LANG=G.lang||LANG;setupTexts();$('setup').hidden=true;$('game').hidden=false;if(G.phase==='shadow')G.phase='main';render()}}}catch(e){}}
+setupResume();
+$('homebtn').onclick=()=>{clearTimeout(aiTimer);if(G)try{localStorage.setItem('dg-save',JSON.stringify({G,UID}))}catch(e){}G=null;$('tuto').hidden=true;document.querySelectorAll('.tuhl').forEach(e=>e.classList.remove('tuhl'));$('modal').classList.remove('open');$('game').hidden=true;$('setup').hidden=false;$('homebtn').hidden=true;$('helpbtn').hidden=true;$('track').innerHTML='';$('scores').innerHTML='';setupTexts();setupResume();scrollTo(0,0)};
+}
+</script>
+</body>
+</html>
