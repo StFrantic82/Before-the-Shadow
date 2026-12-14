@@ -1,5 +1,7 @@
 # Before the Shadow
 
+**▶ Jouer en ligne : https://stfrantic82.github.io/Before-the-Shadow/**
+
 Prototype jouable d'un jeu de société de deckbuilding et d'aventure en Terre du Milieu, entre 2951 et 3018 du Troisième Âge. Le Conseil Blanc envoie ses héros contenir l'Ombre, mais chacun brigue la gloire.
 
 **Scénario d'introduction :** L'Ombre de Dol Guldur. Tu joues un héros contre 1 à 3 héros menés par l'IA. Gagne 7 étoiles avant que le Rituel du Nécromancien ne s'achève.
