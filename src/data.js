@@ -1,0 +1,176 @@
+/* ================= données v2 ================= */
+// ty : hero | char | item | event · i : icônes (C Combat, I Influence, V Vigilance, S Sagesse, R Anneau) · e : effet (liste d'étapes)
+// conditions (if) : tableau de types de lieu, ou 'fort' (Forteresse des Peuples libres), 'alone', 'life2', 'e3', 'hero2', 'playedChar'
+const HEROES={
+ aragorn:{hp:5,col:'#c0392b',main:'C',lots:[5,4,3,3],n:'Aragorn',ti:["Héritier d'Isildur",'Heir of Isildur','Erede di Isildur'],sym:'★'},
+ gandalf:{hp:6,col:'#7f8c8d',main:'S',lots:[6,5,4],n:'Gandalf',ti:['le Gris','the Grey','il Grigio'],sym:'ᚷ'},
+ legolas:{hp:4,col:'#27ae60',main:'C',lots:[5,4,3,3],n:'Legolas',ti:['Prince de Mirkwood','Prince of Mirkwood','Principe di Bosco Atro'],sym:'➶'},
+ eowyn:{hp:4,col:'#b8892a',main:'C',lots:[5,4,3,3],n:'Éowyn',ti:['Dame blanche du Rohan','White Lady of Rohan','Dama Bianca di Rohan'],sym:'♞'},
+ gimli:{hp:6,col:'#d35400',main:'C',lots:[4,3,3,2],n:'Gimli',ti:['fils de Glóin','son of Glóin','figlio di Glóin'],sym:'⚒',ext:1}};
+const c=(n,ty,m,i,e,x={})=>({n,ty,m,i:i?i.split(''):[],e:e||[],...x});
+const DECKS={
+ aragorn:[
+  ['h',c('Aragorn, Heir of Isildur','hero',3,'CIV',[{op:'mv',n:2},{op:'choice',g:['C','I','S']},{op:'trophyNext'}])],
+  ['halbarad',c('Halbarad, Kinsman of the North','char',2,'V',[{op:'take',ty:'char'}])],
+  ['twins',c('Elladan & Elrohir, Sons of Elrond','char',1,'CC',[{op:'fightAdj'}])],
+  ['friends',c("Strider's Friends",'char',1,'I',[{op:'gain',g:{I:1,R:1},if:['colonie']}])],
+  ['sword',c("Ranger's Sword",'item',1,'C',[{op:'gain',g:{C:2},if:['sauvage']}])],
+  ['evenstar',c('The Evenstar','item',1,'S',[{op:'gain',g:{S:2},if:['fort','sanctuaire']}])],
+  ['barahir',c('Ring of Barahir','item',1,'I',[{op:'cleanRing'}])],
+  ['narsil',c('The Sword that was Broken','item',1,'R',[{op:'gain',g:{C:3},to:'big'}])],
+  ['athelas',c('Athelas','item',1,'S',[{op:'athelas'}])],
+  ['path',c('Hidden Path','event',3,'',[{op:'mv',n:4,if:['passage']}]),2],
+  ['trail',c('On the Trail','event',2,'V',[{op:'mv',n:3,if:['sauvage']}])],
+  ['watch',c("Ranger's Watch",'event',1,'',[{op:'draw',n:1},{op:'discard',n:1,bonus:'event'}])],
+  ['foresight',c('Foresight of the Dúnedain','event',1,'I',[{op:'face',act:'bottom'}])],
+  ['false',c('False Trails','event',1,'V',[{op:'push',n:1},{op:'mv',n:1}])]],
+ gandalf:[
+  ['h',c('Gandalf the Grey','hero',2,'ISS',[{op:'purge',from:'any'},{op:'gain',g:{S:1,C:1}}])],
+  ['radagast',c('Radagast the Brown','char',1,'V',[{op:'heal',n:2},{op:'purge',if:['foret']}])],
+  ['bilbo',c('Bilbo Baggins','char',1,'I',[{op:'take',ty:'event'}])],
+  ['gwaihir',c('Gwaihir the Windlord','char',3,'V',[{op:'tele'}])],
+  ['glamdring',c('Glamdring, Foe-hammer','item',1,'CC',[{op:'gain',g:{C:4},to:'orc'}])],
+  ['narya',c('Narya, the Ring of Fire','item',1,'R',[{op:'recDisc',n:1}])],
+  ['staff',c('Staff of the Wizard','item',1,'S',[{op:'defeat',n:1,range:1,only:'orc'}])],
+  ['leaf',c('Longbottom Leaf','item',1,'I',[{op:'heal',n:1},{op:'draw',n:1}])],
+  ['fireworks',c('Fireworks','event',1,'S',[{op:'draw',n:2}]),2],
+  ['pilgrim',c('The Grey Pilgrim','event',2,'',[{op:'mv',n:3,if:['colonie','sanctuaire']}]),2],
+  ['secretfire',c('Servant of the Secret Fire','event',0,'',[{op:'noWound'}])],
+  ['counsel',c('Counsel of the Wise','event',1,'S',[{op:'thrDisc',n:1}])],
+  ['archives',c('The Archives of Minas Tirith','event',1,'R',[{op:'top',n:3}])]],
+ legolas:[
+  ['h',c('Legolas, Prince of Mirkwood','hero',3,'CCV',[{op:'mv',n:2},{op:'defeat',n:1,range:1,n2:2,if2:['foret']}])],
+  ['thranduil',c('Thranduil, the Elvenking','char',1,'II',[{op:'recAny'}])],
+  ['archers',c('Woodland Archers','char',1,'C',[{op:'defeat',n:1,range:1,adjOnly:1}]),2],
+  ['scouts',c('Silvan Scouts','char',2,'V',[{op:'face',act:'discard',ty:'ene'}])],
+  ['galion',c('Galion, the Butler','char',1,'S',[{op:'heal',n:2},{op:'draw',n:1,if:['fort']}])],
+  ['bow',c('Bow of the Woodland Realm','item',1,'C',[{op:'gain',g:{C:2},to:'adj'}])],
+  ['knives',c('Twin Elven Knives','item',1,'C',[{op:'gain',g:{C:3},if:['foret']}])],
+  ['cloak',c('Cloak of Mirkwood','item',1,'V',[{op:'noWound',if:['foret']}])],
+  ['wine',c('Wine of Dorwinion','item',1,'R',[{op:'draw',n:2},{op:'discard',n:1}])],
+  ['gems',c('White Gems of Lasgalen','item',1,'R',[{op:'gain',g:{I:2,R:1},if:['fort']}])],
+  ['light',c('Light Step','event',3,'',[{op:'mv',n:4,if:['foret']}])],
+  ['hunt',c('Hunt in the Woods','event',2,'',[{op:'defeat',n:2,range:0,n2:3,if2:['foret']}])],
+  ['feast',c('Feast in the Forest','event',1,'',[{op:'heal',n:2},{op:'push',n:'orcs'}])],
+  ['longshot',c('Long Shot','event',1,'V',[{op:'defeat',n:1,range:2}])]],
+ eowyn:[
+  ['h',c('Éowyn, Shieldmaiden of Rohan','hero',3,'CIV',[{op:'mv',n:2},{op:'gain',g:{C:1},g2:{C:2},if2:['alone']}])],
+  ['riders',c('Riders of the Mark','char',3,'C',[{op:'mv',n:3,if:['sauvage']},{op:'gain',g:{C:1},if:['sauvage']}]),2],
+  ['theoden',c('Théoden King','char',1,'II',[{op:'theoden'}])],
+  ['merry',c('Merry, Esquire of Rohan','char',1,'V',[{op:'weak',n:2}])],
+  ['hama',c('Háma, Doorward of Théoden','char',2,'',[{op:'ignW',n:2}])],
+  ['windfola',c('Windfola','char',3,'',[{op:'mv',n:4}])],
+  ['shield',c('Shield of the Shieldmaiden','item',1,'V',[{op:'noWound',if:['alone']}])],
+  ['swordr',c('Sword of Rohan','item',1,'C',[{op:'gain',g:{C:3},to:'big'},{op:'draw',n:1}])],
+  ['horn',c('Horn of Eorl','item',1,'R',[{op:'push',n:'orcs'},{op:'gain',g:{R:1}}])],
+  ['simbel',c('Simbelmynë','item',1,'S',[{op:'heal',n:2,n2:3,if2:['alone']}])],
+  ['dernhelm',c('Dernhelm','event',2,'',[{op:'face',act:'discard',ty:'tre'}])],
+  ['grima',c("Gríma's Whispers",'event',1,'R',[{op:'draw',n:3},{op:'discard',n:2},{op:'cor',n:1}])],
+  ['noman',c('I Am No Man!','event',0,'C',[{op:'gain',g:{C:4},to:'big'}])],
+  ['courage',c('Courage of the Eorlingas','event',1,'I',[{op:'gain',g:{C:3},if:['life2']},{op:'heal',n:1,if:['life2']}])]],
+ gimli:[
+  ['h',c('Gimli, son of Glóin','hero',2,'CCV',[{op:'perEnemy',max:3},{op:'heal',n:1}])],
+  ['gloin',c('Glóin, son of Gróin','char',1,'II',[{op:'draw',n:1,n2:2,if2:['colonie']}])],
+  ['dain',c('Dáin Ironfoot','char',1,'CC',[{op:'perCrowd'}])],
+  ['warriors',c('Iron Hills Warriors','char',1,'C',[{op:'gain',g:{C:3},if:['e3']}]),2],
+  ['balin',c('Balin, son of Fundin','char',1,'S',[{op:'draw',n:1,n2:2,if2:['playedChar']}])],
+  ['ravens',c('Ravens of Erebor','char',2,'V',[{op:'pull'}])],
+  ['axe',c('Dwarven Axe','item',1,'C',[{op:'gain',g:{C:3},if:['montagne']}])],
+  ['mail',c('Dwarf-mail','item',1,'V',[{op:'ignW',n:2}])],
+  ['gold',c('Gold of Erebor','item',1,'R',[{op:'recFree'},{op:'cor',n:1}])],
+  ['map',c("Thrór's Map",'item',1,'R',[{op:'recTop'},{op:'draw',n:1}])],
+  ['stand',c('Last Stand','event',1,'',[{op:'defeat',n:1,range:0,n2:2,if2:['e3']}])],
+  ['stubborn',c('Dwarven Stubbornness','event',0,'',[{op:'minLife'}])],
+  ['baruk',c('Baruk Khazâd!','event',1,'',[{op:'gain',g:{C:2},g2:{C:4},if2:['hero2']}])],
+  ['march',c('March of the Iron Hills','event',3,'',[{op:'mv',n:4,if:['montagne','passage']}])]]};
+const REC={
+ beo:[
+  ['beo1',c('Beorn the Skin-changer','char',2,'CC',[{op:'defeat',n:3,range:0},{op:'wound',n:1}],{cost:5,gl:2})],
+  ['beo2',c('Grimbeorn the Old','char',1,'CI',[{op:'defeat',n:3,range:1,only:'orc',passage:1,adjOnly:1}],{cost:4,gl:1})],
+  ['beo3',c('Guardians of the Carrock','event',1,'V',[{op:'orcBlock'}],{cost:3,gl:1})],
+  ['beo4',c('Beorning Guards','char',1,'C',[{op:'gain',g:{C:2},if:['passage']},{op:'noWound',if:['passage']}],{cost:2})],
+  ['beo5',c("Beorn's Ponies",'char',3,'',[{op:'mv',n:4},{op:'drawEnd',ty:'passage'}],{cost:2})],
+  ['beo6',c('Mead of the Hall','item',1,'I',[{op:'draw',n:2,n2:3,if2:['fort']}],{cost:2})],
+  ['beo7',c('Honey-cakes','item',1,'S',[{op:'heal',n:2},{op:'draw',n:1}],{cost:1})],
+  ['beo8',c('Hospitality of Beorn','event',1,'I',[{op:'heal',n:2,if:['fort']},{op:'purge',if:['fort']}],{cost:1})]],
+ elf:[
+  ['elf1',c('Elven-host of Mirkwood','char',1,'CC',[{op:'defeat',n:1,range:0},{op:'defeat',n:1,each:1}],{cost:5,gl:2})],
+  ['elf2',c('Captain of the Guard','char',1,'CV',[{op:'defeat',n:2,range:0,if:['foret']}],{cost:3,gl:1})],
+  ['elf3',c('Dungeons of the Elvenking','event',1,'S',[{op:'capture',n:2,if:['fort','foret']}],{cost:3,gl:1})],
+  ['elf4',c('Elven Hunters','char',1,'C',[{op:'gain',g:{C:2},if:['foret']},{op:'draw',n:1,if:['foret']}],{cost:2})],
+  ['elf5',c('Feast Lights','event',1,'I',[{op:'push',n:'all'}],{cost:2})],
+  ['elf6',c('Starlight Feast','event',1,'R',[{op:'heal',n:3},{op:'purge'}],{cost:2})],
+  ['elf7',c('Woodland Cloak','item',1,'V',[{op:'mv',n:3,if:['foret']}],{cost:2})],
+  ['elf8',c('Elven Barrels','item',2,'',[{op:'river'}],{cost:1})]],
+ gal:[
+  ['gal1',c('Celeborn, Lord of Lothlórien','char',1,'CS',[{op:'gain',g:{C:3},if:['foret']},{op:'trophyAll'}],{cost:5,gl:2})],
+  ['gal2',c('Phial of Galadriel','item',1,'S',[{op:'phial'}],{cost:4,gl:1})],
+  ['gal3',c('Haldir of Lórien','char',2,'CV',[{op:'mv',n:2},{op:'defeat',n:1,range:1,forest:1}],{cost:3,gl:1})],
+  ['gal4',c('The Waters of Nimrodel','event',1,'R',[{op:'top',n:5}],{cost:3})],
+  ['gal5',c('Elven Cloak','item',1,'V',[{op:'face',act:'discard',ty:'any'}],{cost:3})],
+  ['gal6',c('Galadhrim Wardens','char',1,'V',[{op:'noWound',if:['foret','sanctuaire']}],{cost:2})],
+  ['gal7',c('Lembas','item',1,'S',[{op:'heal',n:2},{op:'mv',n:2}],{cost:1})],
+  ['gal8',c('Hithlain Rope','item',2,'',[{op:'mv',n:3,if:['montagne','riviere']}],{cost:1})]]};
+const RECLOC={beorn:'beo',thranduil:'elf',lorien:'gal'};
+const RECNAME={beo:['Béornides','Beornings','Beorniani'],elf:['Elfes sylvains','Silvan Elves','Elfi silvani'],gal:['Galadhrim','Galadhrim','Galadhrim']};
+const RECSYM={beo:'🐾',elf:'🍂',gal:'🌼'};
+const CARDS={cor:c('Corruption','cor',0,'R',[])};
+const TYPENAME={hero:['Héros','Hero','Eroe'],char:['Personnage','Character','Personaggio'],item:['Objet','Item','Oggetto'],event:['Événement','Event','Evento'],cor:['Corruption','Corruption','Corruzione']};
+for(const h in DECKS)for(const[k,d]of DECKS[h]){d.hero=h;CARDS[h+'_'+k]=d}
+for(const dk in REC)for(const[k,d]of REC[dk]){d.d=dk;CARDS[k]=d}
+function starter(h){const d=[];for(const[k,def,n]of DECKS[h])for(let i=0;i<(n||1);i++)d.push(mk(h+'_'+k));return shuffle(d)}
+
+/* ---------- deck Ombre ---------- */
+// t : mov | tre | thr | ene · sc : symbole de scénario (dg)
+const SH={
+ move:{t:'mov',n:["Mouvement de l'Ombre",'Shadow Move',"Movimento dell'Ombra"]},
+ ambush:{t:'tre',x:2,v:1,n:['Embuscade','Ambush','Imboscata']},
+ spies:{t:'tre',v:2,n:["Espions de l'Ennemi",'Spies of the Enemy',"Spie del Nemico"]},
+ lost:{t:'tre',v:2,n:['Égarés dans les Terres Sauvages','Lost in the Wild','Smarriti nelle Terre Selvagge']},
+ weary:{t:'tre',v:1,n:['Lassitude','Weariness','Stanchezza']},
+ breath:{t:'tre',sor:1,n:['Souffle Noir','Black Breath','Alito Nero']},
+ doubt:{t:'tre',sor:1,n:['Ombre du doute','Shadow of Doubt','Ombra del dubbio']},
+ call:{t:'tre',n:["L'Appel de l'Anneau",'Call of the Ring',"Il Richiamo dell'Anello"]},
+ raid:{t:'tre',n:['Raid orque','Orc Raid','Razzia di orchi']},
+ despair:{t:'tre',n:['Désespoir','Despair','Disperazione']},
+ fury:{t:'thr',where:'side',cost:'CCI',n:['Fureur des Orques','Fury of the Orcs','Furia degli Orchi']},
+ rumours:{t:'thr',where:'side',cost:'IIS',n:['Rumeurs de guerre','Rumours of War','Voci di guerra']},
+ poison:{t:'thr',where:'side',cost:'SSI',n:['Conseil empoisonné','Poisoned Counsel','Consiglio avvelenato']},
+ roads:{t:'thr',where:'passage',cost:'CSV',n:['Routes obscurcies','Darkening Roads','Strade oscurate']},
+ refugees:{t:'thr',where:'colonie',cost:'CIV',n:['Réfugiés en péril','Refugees in Peril','Profughi in pericolo']},
+ waters:{t:'thr',where:'riviere',cost:'SSV',n:['Eaux souillées','Fouled Waters','Acque contaminate']},
+ band:{t:'ene',x:2,n:["Bande d'orques",'Orc Band','Banda di orchi']},
+ scouts:{t:'ene',x:2,n:['Éclaireurs orques','Orc Scouts','Esploratori orchi']},
+ warband:{t:'ene',n:['Horde orque','Orc Warband','Orda di orchi']},
+ servants:{t:'ene',n:["Serviteurs de l'Ombre",'Servants of the Shadow',"Servi dell'Ombra"]},
+ rider:{t:'ene',n:['Cavalier noir','Black Rider','Cavaliere nero']},
+ troll:{t:'ene',n:['Troll des collines','Hill Troll','Troll delle colline']},
+ // scénario 4 : L'Ombre de Dol Guldur (symbole : œil)
+ nest:{t:'ene',sc:1,x:2,n:["Nid d'araignées",'Spider Nest','Nido di ragni']},
+ webs:{t:'ene',sc:1,n:['Araignées de Mirkwood','Spiders of Mirkwood','Ragni di Bosco Atro']},
+ whisper:{t:'tre',sc:1,sor:1,n:['Murmures du Nécromancien','Whispers of the Necromancer','Sussurri del Negromante']},
+ sorcery:{t:'tre',sc:1,sor:1,n:['Sorcellerie noire','Dark Sorcery','Stregoneria oscura']},
+ tracks:{t:'thr',sc:1,where:'passage',cost:'CSV',n:["Traces de l'Ennemi",'Tracks of the Enemy',"Tracce del Nemico"]},
+ spy:{t:'thr',sc:1,where:'fort',cost:'IIC',n:['Un espion capturé','The Captured Spy','La spia catturata']},
+ rhos:{t:'thr',sc:1,where:'rhosgobel',cost:'SSV',n:['Ombre sur Rhosgobel','Shadow over Rhosgobel','Ombra su Rhosgobel']}};
+const SN=k=>SH[k].n[LI()];
+const SHT={mov:["Mouvement de l'Ombre",'Shadow Move',"Movimento dell'Ombra"],tre:['Traîtrise','Treachery','Tradimento'],thr:['Menace','Threat','Minaccia'],ene:['Ennemi','Enemy','Nemico']};
+const SHART={move:'sh_move',ambush:'sh_ambush',spies:'sh_whisper',lost:'sh_dark',weary:'sh_tired',breath:'sh_whisper',doubt:'sh_tempt',call:'sh_tempt',raid:'sh_raid',despair:'sh_despair',fury:'sh_orcs',rumours:'sh_hoard',poison:'sh_raid',roads:'sh_dark',refugees:'sh_raid',waters:'sh_dark',band:'sh_orcs',scouts:'sh_orcs',warband:'sh_orcs',servants:'sh_spiders',rider:'sh_whisper',troll:'sh_captain',nest:'sh_spiders',webs:'sh_spiders',whisper:'sh_move',sorcery:'sh_move',tracks:'sh_ambush',spy:'sh_treason',rhos:'sh_radagast'};
+
+/* ---------- missions ---------- */
+const SECRETS=[
+ {k:'orcbane',g:3,ok:p=>p.trophies>=10,n:['Fléau des orques','Bane of Orcs','Flagello degli orchi'],tx:['10 cubes ou plus sur ta piste de trophées.','10 or more cubes on your trophy track.','10 o più cubetti sul tuo tracciato dei trofei.']},
+ {k:'pure',g:3,ok:p=>corruptCount(p)===0,n:['Cœur pur','Pure Heart','Cuore puro'],tx:['Aucune Corruption en fin de partie.','No Corruption at the end of the game.','Nessuna Corruzione a fine partita.']},
+ {k:'lore',g:3,ok:p=>p.thrDone>=3,n:['Maître du savoir','Lore-master','Maestro del sapere'],tx:['Avoir résolu 3 Menaces ou plus.','Have resolved 3 or more Threats.','Aver risolto 3 o più Minacce.']},
+ {k:'hunter',g:3,ok:p=>p.nazDone>=1,n:['Chasseur des Neuf','Hunter of the Nine','Cacciatore dei Nove'],tx:['Avoir vaincu au moins 1 Nazgûl.','Have defeated at least 1 Nazgûl.','Aver sconfitto almeno 1 Nazgûl.']},
+ {k:'friend',g:3,ok:p=>p.recDone>=3,n:['Ami des Peuples libres','Friend of the Free Peoples','Amico dei Popoli Liberi'],tx:['Avoir recruté 3 cartes ou plus.','Have recruited 3 or more cards.','Aver reclutato 3 o più carte.']},
+ {k:'wander',g:3,ok:p=>['beorn','thranduil','lorien'].every(l=>p.seen.includes(l)),n:['Grand voyageur','Great Wanderer','Grande viandante'],tx:['Avoir visité les 3 Forteresses des Peuples libres.',"Have visited all 3 Free Peoples' fortresses.",'Aver visitato le 3 Fortezze dei Popoli Liberi.']},
+ {k:'council',g:3,ok:p=>p.steps>=2,n:['Bras du Conseil','Arm of the Council','Braccio del Consiglio'],tx:["Avoir accompli 2 étapes de l'Assaut.",'Have completed 2 steps of the Assault.',"Aver compiuto 2 tappe dell'Assalto."]},
+ {k:'hope',g:3,ok:p=>p.ritDone>=2,n:["Gardien de l'espoir",'Keeper of Hope',"Custode della speranza"],tx:['Avoir retiré 2 Rituels ou plus.','Have removed 2 or more Rituals.','Aver rimosso 2 o più Rituali.']}];
+const PERSO={ // missions personnelles : 2 étapes, chacune dans un type de lieu
+ aragorn:[{t:'sauvage',c:'CV?',n:['Traquer en terre sauvage','Track through the Wild','Seguire tracce nelle terre selvagge']},{t:'sanctuaire',c:'IIC?',n:['Serment des Dúnedain','Oath of the Dúnedain','Giuramento dei Dúnedain']}],
+ gandalf:[{t:'colonie',c:'IS?',n:['Écouter les rumeurs','Hear the rumours','Ascoltare le voci']},{t:'sanctuaire',c:'SSI?',n:['Conseil secret','Secret counsel','Consiglio segreto']}],
+ legolas:[{t:'passage',c:'CC?',n:['Éclaireur des chemins','Scout the paths','Esploratore dei sentieri']},{t:'fort',c:'IIS?',n:['Rapport au roi','Report to the King','Rapporto al re']}],
+ eowyn:[{t:'sauvage',c:'CI?',n:['Chevauchée de la Marche','Ride of the Mark','Cavalcata del Mark']},{t:'fort',c:'IIC?',n:["Alliance d'Eorl",'Alliance of Eorl','Alleanza di Eorl']}],
+ gimli:[{t:'colonie',c:'CI?',n:['Commerce des Nains','Dwarven trade','Commercio dei Nani']},{t:'fort',c:'IIC?',n:['Amitié forgée','Forged friendship','Amicizia forgiata']}]};
+const PROGK={voy:['voy0','voy1','voy2'],end:['end0','end1','end2'],her:['her0','her1','her2']};

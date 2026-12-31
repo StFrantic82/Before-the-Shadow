@@ -1,0 +1,152 @@
+/* ================= interface v2 ================= */
+const ART2={aragorn_h:'h_aragorn',gandalf_h:'h_gandalf',legolas_h:'h_legolas',gimli_h:'h_gimli',eowyn_h:'eowyn_h'};
+const ARTK={aragorn_halbarad:['ranger','dep'],aragorn_twins:['bow','dep'],aragorn_friends:['inn','dep'],aragorn_sword:['sword','dep'],aragorn_evenstar:['gem','dep'],aragorn_barahir:['ring','dep'],aragorn_narsil:['sword','hero'],aragorn_athelas:['lembas','gal'],aragorn_path:['road','dep'],aragorn_trail:['tracks','dep'],aragorn_watch:['campfire','evt'],aragorn_foresight:['scroll','dep'],aragorn_false:['tracks','evt'],
+ gandalf_radagast:['bird','rum'],gandalf_bilbo:['pipe','dep'],gandalf_gwaihir:['bird','gal'],gandalf_glamdring:['sword','hero'],gandalf_narya:['fire','dep'],gandalf_staff:['wizard','dep'],gandalf_leaf:['pipe','dep'],gandalf_fireworks:['fire','evt'],gandalf_pilgrim:['road','dep'],gandalf_secretfire:['fire','hero'],gandalf_counsel:['scroll','gal'],gandalf_archives:['scroll','dep'],
+ legolas_thranduil:['hall','elf'],legolas_archers:['bow','elf'],legolas_scouts:['forest','elf'],legolas_galion:['wine','elf'],legolas_bow:['bow','dep'],legolas_knives:['dagger','dep'],legolas_cloak:['cloak','gal'],legolas_wine:['wine','dep'],legolas_gems:['gem','elf'],legolas_light:['path','elf'],legolas_hunt:['web','elf'],legolas_feast:['mead','elf'],legolas_longshot:['bow','evt'],
+ eowyn_h:['banner','hero'],eowyn_riders:['banner','beo'],eowyn_theoden:['hall','beo'],eowyn_merry:['dagger','beo'],eowyn_hama:['shield','beo'],eowyn_windfola:['road','beo'],eowyn_shield:['shield','dep'],eowyn_swordr:['sword','beo'],eowyn_horn:['banner','dep'],eowyn_simbel:['star','gal'],eowyn_dernhelm:['cloak','dep'],eowyn_grima:['eye','evt'],eowyn_noman:['sword','hero'],eowyn_courage:['fire','beo'],
+ gimli_gloin:['gem','dep'],gimli_dain:['axe','hero'],gimli_warriors:['axe','beo'],gimli_balin:['scroll','dep'],gimli_ravens:['bird','dep'],gimli_axe:['axe','dep'],gimli_mail:['shield','dep'],gimli_gold:['chest','rum'],gimli_map:['scroll','dep'],gimli_stand:['axe','men'],gimli_stubborn:['shield','hero'],gimli_baruk:['banner','hero'],gimli_march:['peaks','dep'],
+ beo1:['bear','beo'],beo2:['woodcut','beo'],beo3:['shield','beo'],beo4:['banner','beo'],beo5:['road','beo'],beo6:['mead','beo'],beo7:['hall','beo'],beo8:['hall','beo'],
+ elf1:['forest','elf'],elf2:['spear','elf'],elf3:['door','elf'],elf4:['bow','elf'],elf5:['lantern','elf'],elf6:['wine','elf'],elf7:['cloak','elf'],elf8:['boat','elf'],
+ gal1:['blade','gal'],gal2:['star','gal'],gal3:['bow','gal'],gal4:['mirror','gal'],gal5:['cloak','gal'],gal6:['watchtree','gal'],gal7:['lembas','gal'],gal8:['path','gal']};
+for(const k in ARTK)if(!ARTMAP[k])ARTMAP[k]=ARTK[k];
+const cart=(k,l)=>art(ART2[k]&&IMG[ART2[k]]?ART2[k]:k,l);
+const icons=a=>a.length?a.map(k=>ic(k)).join(''):'';
+function cardHTML(c,btns){const D=CARDS[c.k];const cls=D.ty==='hero'?'hero':c.k==='cor'?'cor':'';const X=T();
+ const sym=D.hero?HEROES[D.hero].sym:D.d?RECSYM[D.d]:'';
+ return `<div class="card ${cls}"><div class="art">${cart(c.k,D.n)}</div><div class="t"><span class="mv" title="${X.move}">${D.m}</span><div><div class="n">${esc(D.n)}</div><div class="k">${esc(TYPENAME[D.ty][LI()])}${D.d?' · '+esc(RECNAME[D.d][LI()]):''}${D.gl?` · ${D.gl} ★ ${X.gloryW}`:''}</div></div></div><div>${icons(D.i)}</div><div class="fx">${c.k==='cor'?esc(['−1 gloire en fin de partie. Joker 💍, mais il attire l’Ombre.','−1 glory at the end. A 💍 wild icon, but it draws the Shadow.','−1 gloria a fine partita. Jolly 💍, ma richiama l’Ombra.'][LI()]):fxText(c.k)}</div>${D.cost!=null?`<div class="k">${X.cost} ${'👑'.repeat(D.cost)||'0'}</div>`:''}<div class="sym" aria-hidden="true">${sym}</div>${btns||''}</div>`}
+
+function renderMap(){const p=P(),human=!p.ai;
+ const reach=human&&G.phase==='main'?Object.keys(reachable().best):[];
+ let s=`<svg viewBox="0 0 1000 650" role="img" aria-label="${esc(T().map)}">`+mapBG();
+ for(const l of G.corrupt)if(!isDot(l))s+=`<circle cx="${LOCS[l].x}" cy="${LOCS[l].y}" r="78" fill="url(#corr)"/>`;
+ for(const[a,b]of EDGES){const A=LOCS[a],B=LOCS[b],riv=(a==='lorien'&&b==='dolguldur');s+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${riv?'#4f7f9c':'#5a3d1e'}" stroke-width="${riv?3.5:3}" stroke-dasharray="${riv?'10 7':'1.5 7'}" stroke-linecap="round" opacity=".85"/>`}
+ const badges=(l,x,y)=>{let out='',k=0;const mk=(fill,label,txt)=>{out+=`<g data-tip="${esc(esc(label))}"><circle cx="${x+k*18}" cy="${y}" r="8.5" fill="${fill}" stroke="#fff" stroke-width="1.5"/><text x="${x+k*18}" y="${y+3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${txt}</text></g>`;k++};
+  const c=cubesAt(l);if(c.r)mk('#b0302a',`${T().orc} ×${c.r}`,c.r);if(c.b)mk('#1b1b1b',`${T().blk} ×${c.b}`,c.b);
+  const nz=G.naz.filter(x=>x===l).length;if(nz)mk('#3a1e3a','Nazgûl ×'+nz,nz>1?'N'+nz:'N');if(G.chief===l)mk('#6b1010',T().fightChief,'C');if(G.trolls.includes(l))mk('#5a4630',SN('troll'),'T');
+  for(const t of G.threats.filter(t=>t.loc===l))mk('#b8892a',`${SN(t.k)} : ${SHTX[t.k][LI()]}`,'!');
+  if(l==='dolguldur')mk('#7a1f6b',`${T().ritual} ${G.rit}/${ritMax()}`,'R'+G.rit);return out};
+ for(const l in LOCS){const L=LOCS[l];if(!L.dot)continue;const r=reach.includes(l);
+  s+=`<g class="loc" data-l="${l}" data-tipf="loc:${l}" tabindex="0" role="button" aria-label="${esc(LN(l))}">${r?`<circle cx="${L.x}" cy="${L.y}" r="11" fill="none" stroke="#e2b33a" stroke-width="3"/>`:''}<circle cx="${L.x}" cy="${L.y}" r="9" fill="transparent"/><circle cx="${L.x}" cy="${L.y}" r="5.5" fill="#1d1710" stroke="#e6d4a6" stroke-width="1.5"/></g>`+badges(l,L.x-10,L.y-17);
+  G.players.forEach((pl,i)=>{if(pl.loc===l)s+=`<circle cx="${L.x+9+i*13}" cy="${L.y+12}" r="7" fill="${HEROES[pl.hero].col}" stroke="${i===G.cur?'#fff':'#2b2418'}" stroke-width="${i===G.cur?2.5:1.5}"/>`})}
+ for(const l in LOCS){const L=LOCS[l];if(L.dot)continue;const cor=G.corrupt.includes(l),r=reach.includes(l),nm=LN(l);
+  const dark=L.t==='foyer',pt=L.ty[0],col=cor?'#9b59b6':TCOL[pt],sub=[cor&&!dark?T().tip.corrupt.split(':')[0]:L.ty.map(TN).join(' · '),RECLOC[l]?RECSYM[RECLOC[l]]:''].filter(Boolean).join(' · ');
+  const lw=Math.max(nm.length*6.6,sub.length*5.4)+16,ly=L.y+23;
+  s+=`<g class="loc" data-l="${l}" data-tipf="loc:${l}" tabindex="0" role="button" aria-label="${esc(nm)}">`+(r?`<circle cx="${L.x}" cy="${L.y}" r="27" fill="#e2b33a" opacity=".35"/><circle cx="${L.x}" cy="${L.y}" r="27" fill="none" stroke="#e2b33a" stroke-width="3"/>`:'')+
+   `<g transform="translate(${L.x} ${L.y})"><path d="${SHAPE[L.cat==='base'?'sanctuaire':L.t]}" fill="${dark?'#3a1e24':'#f7f0de'}" stroke="${col}" stroke-width="3.2" ${cor?'stroke-dasharray="5 3"':''}/><path d="${PICTO[pt]}" fill="${dark?'#e8a0a0':'none'}" stroke="${dark?'#e8a0a0':col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" transform="scale(.95)"/></g>`+L.ty.slice(1).map((t,i)=>`<g transform="translate(${L.x+21+i*13} ${L.y-15+i*9})" data-tip="${esc(esc(TN(t)))}"><circle r="7" fill="#f7f0de" stroke="${TCOL[t]}" stroke-width="1.4"/><path d="${PICTO[t]}" transform="scale(.48)" fill="none" stroke="${TCOL[t]}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g>`).join('')+
+   `<rect x="${L.x-lw/2}" y="${ly}" width="${lw}" height="29" rx="4" fill="#f7f0de" fill-opacity=".93" stroke="${col}" stroke-width="1.2"/><text x="${L.x}" y="${ly+12}" text-anchor="middle" font-family="Cinzel" font-weight="700" font-size="10.5" fill="#2b2418">${esc(nm)}</text><text x="${L.x}" y="${ly+24}" text-anchor="middle" font-size="9" fill="${col}">${esc(sub)}</text></g>`+badges(l,L.x-30,L.y-26);
+  G.players.forEach((pl,i)=>{if(pl.loc===l)s+=`<circle data-tip="${esc(esc(pl.name))}" cx="${L.x+30+i*15}" cy="${L.y-4}" r="8" fill="${HEROES[pl.hero].col}" stroke="${i===G.cur?'#fff':'#2b2418'}" stroke-width="${i===G.cur?3:1.5}"/>`})}
+ s+='</svg>';
+ $('map').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${T().map}</h3><span class="note">${T().mapNote}</span></div>`+s;
+ $('map').querySelectorAll('.loc').forEach(g=>{const go=()=>{const l=g.dataset.l;if(reach.includes(l)&&l!==P().loc)travel(l);else if(!isDot(l)){G.sel=l;renderHere()}};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
+
+function locInfo(l){const X=T(),out=[];const c=cubesAt(l);
+ if(c.r)out.push(`<p>🟥 ${c.r} ${esc(X.orcsW)}</p>`);if(c.b)out.push(`<p>⬛ ${c.b} ${esc(X.blkW)}</p>`);
+ const nz=G.naz.filter(x=>x===l).length;if(nz)out.push(`<p>Nazgûl ×${nz} · ${esc(X.nazSub)}</p>`);if(G.chief===l)out.push(`<p><b>${esc(X.fightChief)}</b> · ${esc(X.chiefSub)}</p>`);if(G.trolls.includes(l))out.push(`<p><b>${esc(SN('troll'))}</b> · ${esc(X.trollSub)}</p>`);
+ for(const t of G.threats.filter(t=>t.loc===l))out.push(`<div class="shmini">${shadowCardHTML(t.k)}</div>`);
+ if(RECLOC[l]){const d=G.rec[RECLOC[l]];if(d.length)out.push(`<p>${esc(X.tip.recruit)} : ${esc(RECNAME[RECLOC[l]][LI()])} (${d.length}) · ${esc(X.tip.top)}</p>`+cardHTML(d[0],''))}
+ return out.join('')}
+function renderHere(){const p=P(),l=G.sel&&G.sel!==p.loc?G.sel:p.loc,L=LOCS[l],X=T();
+ const typ=L.dot?TN('etape'):L.ty.map(TN).join(' · ');
+ if(l!==p.loc){$('here').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${esc(LN(l))}</h3><button id="back">${X.back}</button></div><p class="note">${esc(typ)}${G.corrupt.includes(l)?' · '+esc(X.tip.corrupt):''}</p>${locInfo(l)||`<p class="note">${X.nothing}</p>`}`;$('back').onclick=()=>{G.sel=null;renderHere()};return}
+ const A=G.phase==='main'?actions():[],human=!p.ai;
+ $('here').innerHTML=`<h3>${X.here} : ${esc(LN(l))}</h3><p class="note">${esc(typ)}${!L.dot?' · '+esc(X.tip.cats[L.cat]):''}${G.corrupt.includes(l)&&!L.dot?`<br><b style="color:#7a3a8a">${esc(X.tip.corrupt)}</b>`:''}${foesAt(l)?`<br><b style="color:#8e2a2a">${esc(X.tip.blocked)}</b>`:''}</p>${locInfo(l)}
+ <div>${A.length?A.map(a=>`<div class="act"><div><b>${esc(a.lab)}</b><small>${esc(a.sub)}</small><small>${X.cost} ${a.cost.length?a.cost.map(k=>k==='CS'?ic('C')+'/'+ic('S'):ic(k)).join(''):'0'}</small></div>${human?`<button data-a="${esc(a.key)}" ${a.ok?'class="pri"':'disabled'}>${X.pay}</button>`:''}</div>`).join(''):`<p class="note">${X.noAct}</p>`}</div>`;
+ $('here').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>doAction(b.dataset.a))}
+function trackHTML(){const X=T(),mx=ritMax();
+ let h=`<b style="margin-right:6px" data-tip="${esc(esc(X.scenTx))}">${esc(X.ritual)}</b>`+Array.from({length:mx},(_,i)=>`<span class="${i<G.rit?'on':''} ${i===mx-1?'m10':''}">${i+1}</span>`).join('');
+ h+=`<span style="width:auto;padding:0 8px;margin-left:8px;border-color:${G.open?'#6a9a5b':'#8b6a3e'}" data-tip="${esc(esc(X.scenTx))}">${X.assault} : ${G.open?fmt(X.openS,{n:G.step}):X.closed+` (${G.thrTotal||0}/${thrNeed()} · ${G.moves}/5)`}</span>`;
+ h+=`<span style="width:auto;padding:0 8px;margin-left:6px">${X.nazL} ${G.naz.length}/${nazMax()}</span>`;
+ for(const t of G.threats.filter(t=>!t.loc))h+=`<span style="width:auto;padding:0 8px;margin-left:6px;border-color:#c0504d" data-tip="${esc('<b>'+esc(SN(t.k))+'</b><br>'+esc(SHTX[t.k][LI()]))}">${esc(SN(t.k))}</span>`;
+ return h}
+function scoreTable(){const X=T(),R=ranking();const rows=[['sB','board'],['sF','full'],['sE','every'],['sT','tro'],['sN','naz'],['sC','chief'],['sTr','troll'],['sCa','cards'],['sS','sec'],['sCo','cor']];
+ return `<table class="sc"><tr><th></th>${R.map(r=>`<th>${esc(r.p.name)}</th>`).join('')}</tr>${rows.map(([lab,k])=>`<tr><td>${esc(X[lab])}</td>${R.map(r=>`<td>${k==='cor'?'−':''}${r.s[k]}</td>`).join('')}</tr>`).join('')}<tr><td><b>${X.sTot}</b></td>${R.map(r=>`<td><b>${r.s.total}</b></td>`).join('')}</tr></table>`}
+function render(){if(!G)return;const X=T();
+ try{localStorage.setItem('dg-save2',JSON.stringify({G,UID}))}catch(e){}
+ $('track').innerHTML=trackHTML();
+ $('scores').innerHTML=G.players.map((p,i)=>`<span data-tip="${esc(`${esc(HEROES[p.hero].n)} · ${p.stars} ★ · ${X.trophies} ${p.trophies} · ${X.hpL} ${Math.max(0,p.hp)}/${HEROES[p.hero].hp} · ${esc(LN(p.loc))} · ${X.cors} ${corruptCount(p)}`)}"><span class="dot" style="background:${HEROES[p.hero].col}"></span> ${i===G.cur?'<b>':''}${esc(p.name)}${p.ai?`<span class="aibadge">${X.ai}</span>`:''} ${p.stars}★ ${p.trophies}🟥${i===G.cur?'</b>':''}</span>`).join('')+`<span>${X.round} ${G.round} · ${X.shDeck} ${G.shadow.length}</span>`;
+ renderMap();
+ const p=P(),t=G.turn;
+ if(G.over){const lost=G.over.lost,R=ranking(),w=R[0].p;
+  $('me').innerHTML=`<h2>${X.over}</h2><p>${esc(lost?X.L.lost:X.L.won)}</p><p><b>${lost?X.lostM:fmt(X.winBy,{p:esc(w.name)})}</b></p>${lost?'':`<h3>${X.score}</h3>${scoreTable()}`}<button class="pri" id="again">${X.newGame}</button>`;
+  $('again').onclick=()=>{try{localStorage.removeItem('dg-save2')}catch(e){}location.reload()};$('here').hidden=true;$('handbox').hidden=true;renderLog();return}
+ $('here').hidden=false;$('handbox').hidden=false;
+ const H=HEROES[p.hero],human=!p.ai,S=SECRETS.find(s=>s.k===p.secret);
+ const lots=H.lots;let acc=0;const lotHTML=lots.map((n,i)=>{acc+=n;return `<span class="${p.trophies>=acc?'on':''}">${n}→${i+1}</span>`}).join('');
+ $('me').innerHTML=`<div class="who"><span class="dot" style="background:${H.col}"></span><div><h2>${esc(p.name)}${p.ai?`<span class="aibadge">${X.ai}</span>`:''}</h2><div class="note">${esc(H.n)}, ${esc(H.ti[LI()])} · ${p.stars} ${p.stars>1?X.stars:X.star} · <span data-tip="${esc(X.tip.life)}">${X.hpL} ${'♥'.repeat(Math.max(0,p.hp))}${'♡'.repeat(Math.max(0,H.hp-p.hp))}</span> · ${X.deckN} ${p.deck.length}, ${X.discard} ${p.discard.length} · ${X.cors} ${corruptCount(p)}</div></div></div>
+ ${p.ai&&G.phase==='main'?`<p id="think">${X.think}</p>`:''}
+ <div class="pool" style="margin-top:8px"><span data-tip="${esc(X.tip.move)}">${X.move} : ${mpLeft()}</span>${['C','I','S','R'].map(k=>`<span>${ic(k)} ${t.pool[k]+(k==='R'?t.pool.Rc:0)}</span>`).join('')}${t.rp.big?`<span>+${t.rp.big} ${ic('C')} Nazgûl/chef</span>`:''}${t.rp.orc?`<span>+${t.rp.orc} ${ic('C')} orques</span>`:''}${t.rp.adj?`<span>+${t.rp.adj} ${ic('C')} ↔</span>`:''}<span data-tip="${esc(X.tip.roles.V)}">${ic('V')} ${vig(p)}</span><span>💍 ${t.rings}</span></div>
+ <details style="margin-top:8px" open><summary>${X.board}</summary><div class="prog">${['voy','end','her'].map(k=>`<b>${X.prog[k]}</b>`+PROGK[k].map((x,i)=>`<div class="${p.tr[k]>i?'on':''}">${esc(X.prog[x])} <i>(${i} ${X.gloryW})</i></div>`).join('')).join('')}</div>
+ <p class="note">${X.trophies} : ${p.trophies} · <span class="lots">${lotHTML}</span><br>${X.perA} : ${PERSO[p.hero].map((m,i)=>`${i<p.per?'✓':'○'} ${esc(m.n[LI()])} (${esc(m.t==='fort'?TFORT[LI()]:TN(m.t))} · ${m.c.split('').map(k=>ic(k,13)).join('')})`).join(' → ')}<br>${X.secret} : ${human?`<b>${esc(S.n[LI()])}</b> (${S.g} ${X.gloryW}) · ${esc(S.tx[LI()])}`:X.secretHid}</p></details>
+ ${human?`<div class="row" style="margin-top:10px"><button class="pri" id="end" ${G.phase!=='main'?'disabled':''}>${X.endTurn}</button></div>`:''}`;
+ if(human)$('end').onclick=endTurn;
+ renderHere();
+ const me=G.players.find(x=>!x.ai)||p;
+ const faceH=q=>q.face.length?`<h3 style="margin-top:10px">${X.faceDown} : ${q.face.length}</h3><div class="cards">${q.face.map(()=>'<div class="card back sh" aria-hidden="true"></div>').join('')}</div>`:'';
+ if(!human){$('handbox').innerHTML=`<h3>${X.hidden}</h3><p class="note">${fmt(X.handOf,{p:esc(p.name),n:p.hand.length})}</p><div class="cards">${p.hand.map(()=>'<div class="card back" aria-hidden="true"></div>').join('')}</div>${p.played.length?`<h3 style="margin-top:10px">${X.played}</h3><div class="cards">${p.played.map(c=>cardHTML(c,'')).join('')}</div>`:''}${faceH(me)}<h3 style="margin-top:10px">${X.hand}</h3><div class="cards">${me.hand.map(c=>cardHTML(c,'')).join('')}</div>`;
+  renderLog();showChrome();scheduleAI();return}
+ $('handbox').innerHTML=`<h3>${X.hand} (${p.hand.length}/${handSize(p)})</h3><p class="note">${X.oneUse}</p>
+ <div class="cards">${p.hand.map(c=>{const D=CARDS[c.k];return cardHTML(c,G.phase==='main'?`<div class="b"><button data-p="${c.u}" data-m="m" ${D.m?'':'disabled'}>${X.mvt} ${D.m}</button><button data-p="${c.u}" data-m="i" ${D.i.some(k=>k!=='V')?'':'disabled'}>${X.icons}</button>${D.e.length?`<button data-p="${c.u}" data-m="e">${X.effect}</button>`:''}</div>`:'')}).join('')}</div>
+ ${p.played.length?`<h3 style="margin-top:10px">${X.played}</h3><div class="cards">${p.played.map(c=>cardHTML(c,'')).join('')}</div>`:''}${faceH(p)}`;
+ $('handbox').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>play(+b.dataset.p,b.dataset.m));
+ renderLog();showChrome();if(tutoPending&&G.phase==='main'){tutoPending=false;tuto(0)}scheduleAI()}
+function showChrome(){const X=T();$('helpbtn').hidden=false;$('homebtn').hidden=false;$('homebtn').textContent='⌂ '+X.home}
+function renderLog(){$('log').innerHTML=G.log.slice(0,80).map(x=>`<p>${esc(x)}</p>`).join('')}
+function modal(title,html,opts){
+ if(G&&P()&&P().ai&&!G.over){let b=opts[0];for(const o of opts)if((o.s??-1e9)>(b.s??-1e9))b=o;setTimeout(()=>{if(G)b.f()},AIDELAY);return}
+ const co=opts.map((o,i)=>[o,i]).filter(([o])=>o.c),bo=opts.map((o,i)=>[o,i]).filter(([o])=>!o.c);
+ $('mbody').innerHTML=`<h2>${esc(title)}</h2>${html}${co.length?`<div class="cards optcards">${co.map(([o,i])=>`<div class="optcard" data-o="${i}" tabindex="0" role="button" aria-label="${esc(o.l)}">${cardHTML(o.c,'')}<button class="pri" tabindex="-1">${esc(o.l)}</button></div>`).join('')}</div>`:''}<div class="opts">${bo.map(([o,i],j)=>`<button data-o="${i}" ${j===0&&!co.length?'class="pri"':''}>${esc(o.l)}</button>`).join('')}</div>`;$('mbody').classList.toggle('wide',co.length>0||html.includes('shcard'));$('modal').classList.add('open');
+ $('mbody').querySelectorAll('[data-o]').forEach(b=>{const go=()=>{$('modal').classList.remove('open');opts[+b.dataset.o].f()};b.onclick=go;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});($('mbody').querySelector('.optcard')||$('mbody').querySelector('button'))?.focus()}
+
+/* ---------- infobulles ---------- */
+function locTip(l){const X=T(),Y=X.tip,L=LOCS[l],p=P(),out=[];
+ out.push(`<b>${esc(LN(l))}</b> · ${esc(L.dot?TN('etape'):L.ty.map(TN).join(' · '))}`);if(!L.dot)out.push(esc(Y.cats[L.cat]));
+ if(foesAt(l))out.push(`<span style="color:#f0a9a6">${esc(Y.blocked)}</span>`);if(G.corrupt.includes(l)&&!L.dot)out.push(`<span style="color:#d9b3f0">${esc(Y.corrupt)}</span>`);
+ const c=cubesAt(l);if(c.r)out.push(`${X.orc} ×${c.r}`);if(c.b)out.push(`${X.blk} ×${c.b}`);const nz=G.naz.filter(x=>x===l).length;if(nz)out.push('Nazgûl ×'+nz);if(G.chief===l)out.push(esc(X.fightChief));
+ for(const t of G.threats.filter(t=>t.loc===l))out.push(`<b>${esc(SN(t.k))}</b> : ${esc(SHTX[t.k][LI()])}`);
+ if(RECLOC[l]){const d=G.rec[RECLOC[l]];if(d.length)out.push(`${esc(Y.recruit)} : ${esc(RECNAME[RECLOC[l]][LI()])} · ${esc(Y.top)} ${esc(CARDS[d[0].k].n)} (${CARDS[d[0].k].cost} 👑)`)}
+ if(l==='dolguldur')out.push(`${X.ritual} ${G.rit}/${ritMax()}`);
+ const hs=G.players.filter(q=>q.loc===l).map(q=>esc(q.name));if(hs.length)out.push(`${esc(Y.heroes)} : ${hs.join(', ')}`);
+ const dmg=(c.r?1:0)+(c.b?1:0)+nz+(G.chief===l?2:0)+G.trolls.filter(x=>x===l).length*2;if(dmg)out.push(esc(fmt(Y.wound,{d:dmg})));
+ if(!p.ai){if(l===p.loc)out.push(`<i>${esc(Y.here)}</i>`);else out.push(`<i>${esc(fmt(Y.far,{n:dist(p.loc,l)}))}</i>`)}
+ return out.join('<br>')}
+{const tip=$('tip');let cur=null;
+ const place=e=>{const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+16;if(x+w>innerWidth-6)x=e.clientX-w-14;if(y+h>innerHeight-6)y=e.clientY-h-12;tip.style.left=Math.max(6,x)+'px';tip.style.top=Math.max(6,y)+'px'};
+ document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-tip],[data-tipf]');if(!el){tip.style.display='none';cur=null;return}
+  if(el===cur)return;cur=el;let h=el.dataset.tip;if(el.dataset.tipf&&G){const[kind,arg]=el.dataset.tipf.split(':');if(kind==='loc')h=locTip(arg)}
+  if(!h){tip.style.display='none';return}tip.innerHTML=h;tip.style.display='block';place(e)});
+ document.addEventListener('mousemove',e=>{if(tip.style.display==='block')place(e)});
+ document.addEventListener('scroll',()=>{tip.style.display='none';cur=null},true)}
+
+/* ---------- tutoriel ---------- */
+let tutoPending=false;
+function tuto(i){const box=$('tuto'),steps=T().tuto;document.querySelectorAll('.tuhl').forEach(e=>e.classList.remove('tuhl'));
+ if(i<0||i>=steps.length){box.hidden=true;scheduleAI();return}
+ const[sel,ti,tx]=steps[i],X=T(),el=sel&&$(sel.slice(1));
+ box.innerHTML=`<h3>${esc(ti)} <span class="note">${i+1}/${steps.length}</span></h3><p>${esc(tx)}</p><div class="row">${i>0?`<button id="tprev">${X.prev||'←'}</button>`:''}<button id="tquit">${X.quit||'×'}</button><button class="pri" id="tnext">${i<steps.length-1?(X.next||'→'):'OK'}</button></div>`;
+ box.hidden=false;
+ if(el){el.classList.add('tuhl');el.scrollIntoView({block:'nearest',behavior:'smooth'});
+  setTimeout(()=>{const r=el.getBoundingClientRect(),bw=box.offsetWidth,bh=box.offsetHeight,W=innerWidth,H=innerHeight,cy=Math.min(Math.max(8,r.top+12),H-bh-8);let top,left;if(r.bottom+12+bh<=H-8){top=r.bottom+12;left=Math.min(Math.max(8,r.left),W-bw-8)}else if(r.top-bh-12>=8){top=r.top-bh-12;left=Math.min(Math.max(8,r.left),W-bw-8)}else if(r.right+12+bw<=W-8){left=r.right+12;top=cy}else if(r.left-bw-12>=8){left=r.left-bw-12;top=cy}else{top=8;left=Math.max(8,W-bw-8)}box.style.top=top+'px';box.style.left=left+'px'},350)}
+ else{box.style.top=Math.max(8,(innerHeight-box.offsetHeight)/2)+'px';box.style.left=Math.max(8,(innerWidth-box.offsetWidth)/2)+'px'}
+ $('tnext').onclick=()=>tuto(i+1);$('tquit').onclick=()=>tuto(-1);if($('tprev'))$('tprev').onclick=()=>tuto(i-1);$('tnext').focus()}
+$('helpbtn').onclick=()=>{if(G&&!G.over)tuto(0)};
+
+/* ---------- accueil ---------- */
+const FLAGS={fr:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>',
+ en:'<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0 L60 40 M60 0 L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 L60 40 M60 0 L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0 V40 M0 20 H60" stroke="#fff" stroke-width="12"/><path d="M30 0 V40 M0 20 H60" stroke="#C8102E" stroke-width="7"/></svg>',
+ it:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#CE2B37"/></svg>'};
+const LNAME={fr:'Français',en:'English',it:'Italiano'};
+const HK=Object.keys(HEROES);
+function seats(){const n=+$('np').value,X=T();
+ $('seats').innerHTML=Array.from({length:n},(_,i)=>`<div class="row"><label for="h${i}">${i===0?X.you:X.ally+' '+i}</label><select id="h${i}">${HK.map((h,j)=>`<option value="${h}" ${j===i?'selected':''}>${HEROES[h].n}${HEROES[h].ext?' ('+X.ext+')':''}</option>`).join('')}</select>${i===0?`<input id="n0" placeholder="${X.name}" aria-label="${X.name}">`:`<span class="aibadge">${X.ai}</span>`}</div>`).join('')}
+function setupTexts(){const X=T();document.documentElement.lang=LANG;document.title=X.title;$('ttl').textContent=X.title;$('s_new').textContent=X.newGame;$('s_intro').textContent=X.intro;$('s_sub').textContent=X.sub;$('s_cred').innerHTML=X.cred;$('frontis').innerHTML=`<img src="${FRONT}" alt="${esc(X.title)}">`;$('s_np').textContent=X.np;$('start').textContent=X.start;$('tutostart').textContent=X.tutoB;$('helpbtn').title=X.tutoB;$('homebtn').textContent='⌂ '+X.home;$('resume').textContent=X.resume;$('s_rules').textContent=X.rulesT;$('s_log').textContent=X.log;
+ $('rules').innerHTML=X.rules.map(r=>`<li>${esc(r)}</li>`).join('');
+ $('flags').innerHTML=Object.keys(FLAGS).map(k=>`<button data-lg="${k}" aria-pressed="${k===LANG}">${FLAGS[k]}${LNAME[k]}</button>`).join('');
+ $('flags').querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{LANG=b.dataset.lg;try{localStorage.setItem('dg-lang',LANG)}catch(e){}setupTexts();seats()})}
+$('np').onchange=seats;
+$('tutostart').onclick=()=>{tutoPending=true;$('setup').hidden=true;$('game').hidden=false;newGame([{hero:'aragorn',name:'',ai:false},{hero:'gandalf',name:'',ai:true}])};
+$('start').onclick=()=>{const n=+$('np').value,s=[];for(let i=0;i<n;i++)s.push({hero:$('h'+i).value,name:i===0?$('n0').value.trim():'',ai:i>0});
+ if(new Set(s.map(x=>x.hero)).size!==n){modal(T().dupT,`<p>${T().dupM}</p>`,[{l:T().ok,f:()=>{}}]);return}
+ $('setup').hidden=true;$('game').hidden=false;newGame(s)};
+function setupResume(){$('resume').hidden=true;try{const sv=JSON.parse(localStorage.getItem('dg-save2')||'null');if(sv&&sv.G&&!sv.G.over&&sv.G.v===2){$('resume').hidden=false;$('resume').onclick=()=>{G=sv.G;UID=sv.UID||5000;LANG=G.lang||LANG;setupTexts();$('setup').hidden=true;$('game').hidden=false;if(G.phase==='shadow')G.phase='main';render()}}}catch(e){}}
+$('homebtn').onclick=()=>{clearTimeout(aiTimer);if(G)try{localStorage.setItem('dg-save2',JSON.stringify({G,UID}))}catch(e){}G=null;$('tuto').hidden=true;document.querySelectorAll('.tuhl').forEach(e=>e.classList.remove('tuhl'));$('modal').classList.remove('open');$('game').hidden=true;$('setup').hidden=false;$('homebtn').hidden=true;$('helpbtn').hidden=true;$('track').innerHTML='';$('scores').innerHTML='';setupTexts();setupResume();scrollTo(0,0)};
+setupTexts();seats();setupResume();

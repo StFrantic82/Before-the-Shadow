@@ -1,0 +1,323 @@
+/* ================= moteur v2 ================= */
+const $=id=>document.getElementById(id);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let UID=1;const mk=key=>({u:UID++,k:key});
+let G=null,aiTimer=null;const AIDELAY=location.hash==='#fast'?5:550;
+const P=()=>G.players[G.cur];
+const log=(k,o)=>{const s=T().L[k];G.log.unshift(s?fmt(s,o):k);if(G.log.length>160)G.log.pop()};
+const bfs=(from,pred)=>{const seen={[from]:null},q=[from];while(q.length){const a=q.shift();if(pred(a))return{loc:a,prev:seen};for(const b of ADJ[a])if(!(b in seen)){seen[b]=a;q.push(b)}}return null};
+const pathTo=(a,b)=>{const r=bfs(a,x=>x===b);if(!r)return[a];const out=[b];let c=b;while(r.prev[c]!==null){c=r.prev[c];out.unshift(c)}return out};
+const dist=(a,b)=>pathTo(a,b).length-1;
+const stepToward=(from,to)=>{const p=pathTo(from,to);return p.length>1?p[1]:from};
+const nearLoc=(from,pred)=>{const r=bfs(from,l=>!isDot(l)&&pred(l));return r?r.loc:null};
+const neighLocs=l=>{const out=new Set();for(const d of ADJ[l]){if(!isDot(d))out.add(d);else for(const a of ADJ[d])if(a!==l)out.add(a)}if(isDot(l))for(const a of ADJ[l])out.add(a);out.delete(l);return[...out]};
+const within=(l,r)=>{if(r===0)return[l];const s=new Set([l]);let f=[l];for(let i=0;i<r;i++){const nf=[];for(const x of f)for(const y of neighLocs(x))if(!s.has(y)){s.add(y);nf.push(y)}f=nf}return[...s]};
+const corruptCount=p=>[...p.hand,...p.deck,...p.discard,...p.played].filter(c=>c.k==='cor').length;
+const handSize=p=>4+(p.tr.end>=1)+(p.tr.end>=2);
+const PN=p=>p.name;
+const isFort=l=>!isDot(l)&&LOCS[l].cat==='fort';
+const locOk=(l,cond)=>cond.some(t=>t==='fort'?isFort(l):t==='alone'?!G.players.some(q=>q!==P()&&q.loc===l):t==='life2'?P().hp<=2:t==='e3'?enemyCount(l)>=3:t==='hero2'?G.players.some(q=>q!==P()&&q.loc===l):t==='playedChar'?P().played.filter(c=>CARDS[c.k].ty==='char').length>=2:hasT(l,t));
+const cubesAt=l=>G.cubes[l]||{r:0,b:0};
+const enemyCount=l=>{const c=cubesAt(l);return c.r+c.b+G.naz.filter(x=>x===l).length+(G.chief===l?1:0)+G.trolls.filter(x=>x===l).length};
+const foesAt=l=>enemyCount(l)>0;
+const thrIn=k=>G.threats.some(t=>t.k===k);
+const addCor=(p,why)=>{p.discard.push(mk('cor'));if(G){G.corSrc=G.corSrc||{};G.corSrc[why||'?']=(G.corSrc[why||'?']||0)+1}};
+const ritMax=()=>({2:10,3:11,4:12})[G.players.length];
+const thrNeed=()=>G.players.length+1;
+const nazMax=()=>3;
+const glory=p=>score(p).total;
+
+function newGame(seats){
+ const np=seats.length,moves={2:5,3:3,4:2}[np];
+ const sh=[];for(const k in SH){if(k==='move')continue;for(let i=0;i<(SH[k].x||1);i++)sh.push(k)}for(let i=0;i<moves;i++)sh.push('move');
+ const sec=shuffle(SECRETS.map(s=>s.k));
+ G={lang:LANG,v:2,players:seats.map((s,i)=>({name:s.name||HEROES[s.hero].n,hero:s.hero,ai:s.ai,loc:'gue',hp:HEROES[s.hero].hp,deck:starter(s.hero),hand:[],discard:[],played:[],gone:[],face:[],stars:0,tr:{voy:0,end:0,her:0},per:0,trophies:0,naz:0,chief:0,troll:0,thrDone:0,recDone:0,ritDone:0,steps:0,seen:['gue'],secret:sec[i],lastR:0,nazDone:0,decisive:0})),
+  cur:0,round:1,shadow:shuffle(sh),shDiscard:[],cubes:{etroits:{r:2,b:0},route:{r:1,b:0}},naz:[],chief:null,trolls:[],threats:[],corrupt:['dolguldur','etroits'],rit:0,moves:0,open:false,step:0,blocks:{},
+  rec:{beo:shuffle(REC.beo.map(x=>mk(x[0]))),elf:shuffle(REC.elf.map(x=>mk(x[0]))),gal:shuffle(REC.gal.map(x=>mk(x[0])))},log:[],turn:null,phase:'shadow',over:null};
+ for(const p of G.players)draw(p,4);
+ log('start',{n:np,m:moves});
+ modal(T().scenT,`<p>${esc(T().scenTx)}</p>`,[{l:T().ok,f:()=>beginTurn()}]);
+}
+function draw(p,n){for(let i=0;i<n;i++){if(!p.deck.length){if(!p.discard.length)return;p.deck=shuffle(p.discard);p.discard=[]}p.hand.push(p.deck.pop())}}
+function freshTurn(){const p=P();return{mp:(p.tr.voy>=1?1:0)+(p.tr.voy>=3?1:0),pool:{C:0,I:0,S:0,R:0,Rc:0},rp:{big:0,orc:0,adj:0,naz:0},rings:0,used:{},fightAdj:false,noWound:false,ignW:0,minLife:false,weak:0,trophyNext:0,trophyAll:false,recDisc:0,recAny:false,recFree:false,thrDisc:0,drawEnd:false,mpCap:null,weary:false,nazW:false}}
+function beginTurn(){const p=P();G.turn=freshTurn();G.phase='shadow';G.sel=null;log('turn',{p:PN(p)});
+ if(!p.seen.includes(p.loc))p.seen.push(p.loc);
+ revealNext()}
+function revealNext(){if(G.over)return render();const p=P();if(!p.face.length){G.phase='main';return render()}
+ const k=p.face.shift();render();resolveShadow(k,()=>{checkEnd();if(G.over)return render();revealNext()})}
+function vig(p){return p.hand.reduce((s,c)=>s+CARDS[c.k].i.filter(x=>x==='V'||x==='R').length,0)}
+function shadowCardHTML(k){const S=SH[k],X=T();return `<div class="shcard ty-${S.t}"><div class="art sart">${art(SHART[k]||'sh_move',SN(k))}</div><div class="tt">${esc(SN(k))}</div><div class="ty">${esc(SHT[S.t][LI()])}${S.sor?' · '+esc(X.sorc):''}${S.sc?' · 👁':''}</div><p>${shText(k)}</p></div>`}
+function resolveShadow(k,done){const p=P(),S=SH[k],X=T(),title=SHT[S.t][LI()];
+ const fin=()=>{if(S.t!=='thr'&&k!=='troll')G.shDiscard.push(k);done()};
+ const show=(extra,opts)=>modal(title,shadowCardHTML(k)+(extra||''),opts||[{l:X.ok,f:fin}]);
+ if(S.t==='mov'){shadowMove();return show()}
+ if(S.v){const v=vig(p);if(v>=S.v){log('vigOk',{p:PN(p),n:SN(k)});return show(`<p class="note">${fmt(X.vigOk,{v,n:S.v})}</p>`)}}
+ if(S.sor){const sc=p.hand.filter(c=>CARDS[c.k].i.includes('S'));if(sc.length){const best=sc.sort((a,b)=>cardVal(a)-cardVal(b))[0];
+   return show(`<p class="note">${X.sorTx}</p>`,[{l:fmt(X.sorCancel,{c:CN(best.k)}),s:5,f:()=>{p.hand=p.hand.filter(x=>x!==best);p.discard.push(best);log('sorOk',{p:PN(p),n:SN(k)});fin()}},{l:X.suffer,s:0,f:()=>{applyTre(k,fin)}}])}}
+ if(S.t==='tre')return show('',[{l:X.ok,f:()=>applyTre(k,fin)}]);
+ if(S.t==='thr'){let loc=null;if(S.where==='rhosgobel')loc='rhosgobel';else if(S.where==='fort')loc=nearLoc(p.loc,isFort);else if(S.where!=='side')loc=nearLoc(p.loc,l=>hasT(l,S.where));
+  G.threats.push({k,loc});log('threat',{n:SN(k),l:loc?LN(loc):X.side});return show()}
+ if(S.t==='ene'){applyEne(k);return show()}
+ fin()}
+function applyTre(k,done){const p=P(),X=T();
+ if(k==='ambush'){if(!p.hand.length)return done();return pickHand(X.ambushT,p.hand,c=>{p.hand=p.hand.filter(x=>x!==c);p.discard.push(c);log('discards',{p:PN(p),c:CN(c.k)});done()})}
+ if(k==='spies'){const n=drawShadow();if(n)p.face.push(n);log('spies',{p:PN(p)});return done()}
+ if(k==='lost'){G.turn.mpCap=2;log('lostL',{p:PN(p)});return done()}
+ if(k==='weary'){G.turn.weary=true;return done()}
+ if(k==='breath'){wound(p,G.naz.includes(p.loc)?3:2);return done()}
+ if(k==='doubt'||k==='sorcery'){addCor(p,'tre');log('takeCor',{p:PN(p)});if(k==='sorcery')wound(p,1);return done()}
+ if(k==='whisper'){G.rit++;log('ritUp',{n:G.rit});checkEnd();return done()}
+ if(k==='call'){const rs=p.hand.filter(c=>CARDS[c.k].i.includes('R'));let i=0;const nx=()=>{if(i>=rs.length)return done();const c=rs[i++];
+   modal(X.callT,`<p>${fmt(X.callTx,{c:esc(CN(c.k))})}</p>`,[{l:X.takeCorB,s:c.k==='cor'?9:CARDS[c.k].hero?5:1,f:()=>{addCor(p,'call');log('takeCor',{p:PN(p)});nx()}},{l:fmt(X.discardB,{c:CN(c.k)}),s:c.k==='cor'?0:3,f:()=>{p.hand=p.hand.filter(x=>x!==c);p.discard.push(c);nx()}}])};return nx()}
+ if(k==='raid'){addCubes(p.loc,'r',1);for(const a of neighLocs(p.loc))if(cubesAt(a).r)addCubes(a,'r',1);return done()}
+ if(k==='despair'){p.discard.push(...p.hand);p.hand=[];draw(p,3);log('despairL',{p:PN(p)});return done()}
+ done()}
+function applyEne(k){const p=P();
+ if(k==='band')addCubes(p.loc,'r',2);
+ if(k==='scouts'){addCubes(p.loc,'r',1);for(const a of neighLocs(p.loc))addCubes(a,'r',1)}
+ if(k==='warband')addCubes(nearLoc(p.loc,l=>hasT(l,'passage'))||p.loc,'r',3);
+ if(k==='servants'||k==='nest')addCubes(nearLoc(p.loc,l=>hasT(l,'foret'))||p.loc,'b',2);
+ if(k==='webs')addCubes(hasT(p.loc,'foret')?p.loc:nearLoc(p.loc,l=>hasT(l,'foret'))||p.loc,'b',1);
+ if(k==='rider'){if(G.naz.length<nazMax()){G.naz.push('dolguldur');log('nazIn')}}
+ if(k==='troll'){G.trolls.push(p.loc);G.trollHp=G.trollHp||{};G.trollHp[p.loc]=5;log('trollIn',{l:LN(p.loc)})}}
+function addCubes(l,col,n){if(!l||l==='dolguldur'&&col==='b')return;const c=G.cubes[l]||(G.cubes[l]={r:0,b:0});c[col]+=n;log(col==='r'?'orcsAt':'spidersAt',{n,l:LN(l)});
+ if(c.r>=6){c.r=0;G.rit++;if(!G.corrupt.includes(l)&&!isDot(l))G.corrupt.push(l);log('overrun',{l:LN(l)});checkEnd()}}
+function drawShadow(){if(!G.shadow.length){if(!G.shDiscard.length)return null;G.shadow=shuffle(G.shDiscard);G.shDiscard=[];log('reshuffle')}return G.shadow.pop()}
+const canCorrupt=l=>!isDot(l)&&hasT(l,'foret')&&!G.corrupt.includes(l)&&neighLocs(l).some(a=>G.corrupt.includes(a))&&(l!=='thranduil'||(G.corrupt.includes('sentier')&&G.corrupt.includes('monts')));
+function shadowMove(){G.moves++;G.rit++;log('move',{n:G.moves,r:G.rit});
+ for(const l in G.cubes)if(G.cubes[l].r)G.cubes[l].r++;
+ for(const t of G.threats.filter(t=>t.k==='tracks'))addCubes(t.loc,'r',1);
+ for(const l in G.cubes)if(G.cubes[l].r>=6){G.cubes[l].r=0;G.rit++;if(!G.corrupt.includes(l)&&!isDot(l))G.corrupt.push(l);log('overrun',{l:LN(l)})}
+ // les orques avancent d'un pas vers le héros le plus proche
+ const nc={};for(const l in G.cubes){const c=G.cubes[l];if(c.b)(nc[l]||(nc[l]={r:0,b:0})).b+=c.b;if(!c.r)continue;
+  const tgt=G.players.map(q=>q.loc).sort((a,b)=>dist(l,a)-dist(l,b))[0];let to=tgt&&tgt!==l?stepToward(l,tgt):l;
+  if(G.blocks[to]&&G.blocks[to]>=G.round)to=l;(nc[to]||(nc[to]={r:0,b:0})).r+=c.r}
+ G.cubes=nc;
+ const cand=Object.keys(LOCS).filter(canCorrupt);if(cand.length){const l=cand[Math.floor(Math.random()*cand.length)];G.corrupt.push(l);log('corSpread',{l:LN(l)})}
+ if(G.moves===3&&G.naz.length<nazMax()){G.naz.push('dolguldur');log('nazIn')}
+ const hunted=[...G.players].sort((a,b)=>b.lastR-a.lastR)[0];
+ G.naz=G.naz.map(l=>stepToward(l,hunted.loc));
+ const ref=G.threats.filter(t=>t.k==='refugees');for(const t of ref){G.rit++;G.threats=G.threats.filter(x=>x!==t);G.shDiscard.push(t.k);log('refFall',{l:t.loc?LN(t.loc):''})}
+ if(!G.open&&G.moves>=5)openAssault();
+ checkEnd()}
+function openAssault(){if(G.open)return;G.open=true;G.chief='dolguldur';G.chiefHp=6;log('assault')}
+function checkEnd(){if(G.over)return;if(G.rit>=ritMax()){G.over={lost:true};log('lost')}}
+
+/* ---------- jouer une carte ---------- */
+const CN=k=>CARDS[k].n;
+const cardVal=c=>{if(c.k==='cor')return-5;const D=CARDS[c.k];if(D.ty==='hero')return 20;return D.i.filter(x=>x!=='R'&&x!=='V').length*2+D.m*0.5+(D.e.length?2:0)+D.i.filter(x=>x==='V').length*1.5};
+function addIcon(k,n=1,clean=false){const t=G.turn;if(k==='V')return;if(k==='R'){if(clean)t.pool.Rc+=n;else{t.pool.R+=n;t.rings+=n}}else t.pool[k]+=n}
+function play(uid,mode){const p=P(),t=G.turn;const c=p.hand.find(x=>x.u===uid);if(!c||G.phase!=='main')return;const D=CARDS[c.k];
+ if(mode==='m'&&!D.m)return;if(mode==='i'&&!D.i.length)return;
+ p.hand=p.hand.filter(x=>x!==c);p.played.push(c);
+ if(mode==='m'){let m=D.m;if(t.weary){m=0;t.weary=false}t.mp+=m;log('playsM',{p:PN(p),c:D.n,m});return render()}
+ if(mode==='i'){for(const k of D.i)addIcon(k);if(D.ty==='hero'&&p.tr.her>=1)addIcon(HEROES[p.hero].main);log('playsI',{p:PN(p),c:D.n});return render()}
+ log('playsE',{p:PN(p),c:D.n});
+ if(D.ty==='hero'){if(p.tr.her>=2)addIcon(HEROES[p.hero].main);if(p.tr.her>=3)draw(p,2)}
+ runSteps(D.e.slice(),()=>{checkEnd();render()})}
+function runSteps(steps,done){if(!steps.length)return done();const s=steps.shift();const p=P(),t=G.turn,l=p.loc,X=T();
+ const next=()=>runSteps(steps,done);
+ if(s.if&&!locOk(l,s.if))return next();
+ const alt=s.if2&&locOk(l,s.if2);const n=alt&&s.n2!=null?s.n2:s.n;
+ switch(s.op){
+  case'gain':{const g=alt&&s.g2?s.g2:s.g;for(const k in g){if(s.to){if(k==='C')t.rp[s.to]+=g[k];else addIcon(k,g[k])}else addIcon(k,g[k])}if(s.to==='adj')t.fightAdj=true;return next()}
+  case'choice':return modal(X.chooseIc,'',s.g.map(k=>({l:ICN[k][LI()],s:k===HEROES[p.hero].main?3:1,f:()=>{addIcon(k);next()}})));
+  case'mv':t.mp+=n;return next();
+  case'draw':draw(p,n);return next();
+  case'heal':heal(p,n);return next();
+  case'cor':for(let i=0;i<n;i++)addCor(p,'card');log('takeCor',{p:PN(p)});return next();
+  case'wound':wound(p,n);return next();
+  case'trophyNext':t.trophyNext++;return next();
+  case'trophyAll':t.trophyAll=true;return next();
+  case'fightAdj':t.fightAdj=true;return next();
+  case'noWound':t.noWound=true;return next();
+  case'ignW':t.ignW+=n;return next();
+  case'minLife':t.minLife=true;return next();
+  case'weak':t.weak+=n;return next();
+  case'recDisc':t.recDisc+=n;return next();
+  case'recAny':t.recAny=true;return next();
+  case'recFree':t.recFree=true;return next();
+  case'thrDisc':t.thrDisc+=n;return next();
+  case'cleanRing':addIcon('R',1,true);return next();
+  case'drawEnd':t.drawEnd=true;return next();
+  case'orcBlock':G.blocks[l]=G.round+1;log('blockL',{l:LN(l)});return next();
+  case'phial':t.rp.naz+=3;t.nazW=true;return next();
+  case'perEnemy':t.pool.C+=Math.min(s.max,enemyCount(l));return next();
+  case'perCrowd':t.pool.C+=enemyCount(l)+G.players.filter(q=>q.loc===l).length;return next();
+  case'purge':{const f=s.from==='any';const h=p.hand.find(c=>c.k==='cor')||(f&&p.discard.find(c=>c.k==='cor'));if(h){p.hand=p.hand.filter(x=>x!==h);p.discard=p.discard.filter(x=>x!==h);log('purged',{p:PN(p)})}return next()}
+  case'athelas':{const h=p.hand.find(c=>c.k==='cor');if(!h){heal(p,3);return next()}
+   return modal(X.athT,'',[{l:X.ath1,s:p.hp<=2?5:1,f:()=>{heal(p,3);next()}},{l:X.ath2,s:3,f:()=>{p.hand=p.hand.filter(x=>x!==h);heal(p,1);log('purged',{p:PN(p)});next()}}])}
+  case'theoden':{const h=p.hand.find(c=>c.k==='cor');if(h){p.hand=p.hand.filter(x=>x!==h);t.pool.C+=2;log('purged',{p:PN(p)})}return next()}
+  case'take':{const o=p.discard.filter(c=>CARDS[c.k].ty===s.ty);if(!o.length)return next();return pickHand(X.takeT,o,c=>{p.discard=p.discard.filter(x=>x!==c);p.hand.push(c);next()})}
+  case'discard':{let k=0;const one=()=>{if(k>=n||!p.hand.length)return next();k++;pickHand(X.discT,p.hand,c=>{p.hand=p.hand.filter(x=>x!==c);p.discard.push(c);if(s.bonus==='event'&&CARDS[c.k].ty==='event')draw(p,1);one()},s.bonus)};return one()}
+  case'face':{if(!p.face.length)return next();const ok=s.ty==='ene'?k=>SH[k].t==='ene':s.ty==='tre'?k=>SH[k].t==='tre':()=>true;const cand=p.face.filter(ok);if(!cand.length){modal(X.faceT,`<p>${X.faceNone}</p>`,[{l:X.ok,f:next}]);return}
+   return modal(X.faceT,`<p>${s.act==='bottom'?X.faceBot:X.faceDis}</p>`,cand.map(k=>({l:SN(k),s:SH[k].t==='mov'?9:SH[k].t==='ene'?5:3,f:()=>{p.face.splice(p.face.indexOf(k),1);if(s.act==='bottom')G.shadow.unshift(k);else G.shDiscard.push(k);next()}})).concat([{l:X.none2,s:-1,f:next}]))}
+  case'top':{const top=G.shadow.slice(-n).reverse();if(!top.length)return next();const loop=()=>{const cur=G.shadow.slice(-n).reverse().filter(k=>top.includes(k));
+    modal(X.topT,`<p>${X.topTx}</p><div class="cards">${cur.map(k=>shadowCardHTML(k)).join('')}</div>`,cur.map(k=>({l:fmt(X.toBottom,{n:SN(k)}),s:SH[k].t==='mov'?9:SH[k].t==='tre'?3:2,f:()=>{G.shadow.splice(G.shadow.lastIndexOf(k),1);G.shadow.unshift(k);top.splice(top.indexOf(k),1);loop()}})).concat([{l:X.done,s:0,f:next}]))};return loop()}
+  case'defeat':{const targets=[];const range=s.range||0;for(const loc of within(l,range)){if(s.adjOnly&&loc===l)continue;if(s.each&&loc===l)continue;if(s.passage&&!hasT(loc,'passage'))continue;if(s.forest&&!hasT(loc,'foret'))continue;const c=cubesAt(loc);if(c.r)targets.push([loc,'r']);if(c.b&&s.only!=='orc')targets.push([loc,'b'])}
+   if(s.each){for(const loc of neighLocs(l)){const c=cubesAt(loc);if(c.r)killCubes(loc,'r',1);else if(c.b)killCubes(loc,'b',1)}return next()}
+   let left=n;const go=()=>{const tg=targets.filter(([loc,col])=>cubesAt(loc)[col]>0);if(!left||!tg.length)return next();
+    modal(X.defT,`<p>${fmt(X.defTx,{n:left})}</p>`,tg.map(([loc,col])=>({l:`${col==='r'?X.orc:X.blk} · ${LN(loc)} (${cubesAt(loc)[col]})`,s:10-dist(l,loc),f:()=>{const k=Math.min(left,cubesAt(loc)[col]);killCubes(loc,col,1);left--;go()}})).concat([{l:X.done,s:-5,f:next}]))};return go()}
+  case'capture':{let left=n;const take=()=>{const c=cubesAt(l);if(!left||!(c.r||c.b))return next();killCubes(l,c.r?'r':'b',1);left--;take()};return take()}
+  case'push':{const c=cubesAt(l);if(!(c.r||c.b))return next();const ns=neighLocs(l);
+   return modal(X.pushT,'',ns.map(d=>({l:LN(d),s:-enemyCount(d)-(G.players.some(q=>q.loc===d)?3:0),f:()=>{const dc=G.cubes[d]||(G.cubes[d]={r:0,b:0});if(n==='orcs'){dc.r+=c.r;c.r=0}else if(n==='all'){dc.r+=c.r;dc.b+=c.b;c.r=0;c.b=0}else{if(c.r){c.r--;dc.r++}else{c.b--;dc.b++}}log('pushed',{l:LN(d)});next()}})))}
+  case'pull':{const src=neighLocs(l).filter(d=>cubesAt(d).r||cubesAt(d).b);if(!src.length)return next();
+   return modal(X.pullT,'',src.map(d=>({l:LN(d),s:cubesAt(d).r,f:()=>{const c=G.cubes[d],h=G.cubes[l]||(G.cubes[l]={r:0,b:0});if(c.r){c.r--;h.r++}else{c.b--;h.b++}next()}})))}
+  case'tele':{const ls=Object.keys(LOCS).filter(x=>!isDot(x)&&LOCS[x].cat!=='ombre'&&x!==l);return modal(X.teleT,'',ls.map(x=>({l:LN(x),s:locValue(x),f:()=>{p.loc=x;if(!p.seen.includes(x))p.seen.push(x);log('goes',{p:PN(p),l:LN(x),c:'—'});next()}})))}
+  case'river':{if(!hasT(l,'riviere'))return next();const ls=Object.keys(LOCS).filter(x=>x!==l&&hasT(x,'riviere'));return modal(X.teleT,'',ls.map(x=>({l:LN(x),s:locValue(x),f:()=>{p.loc=x;if(!p.seen.includes(x))p.seen.push(x);next()}})))}
+  case'recTop':{const dk=Object.keys(G.rec).filter(d=>G.rec[d].length>1);if(!dk.length)return next();
+   return modal(X.recTopT,'',dk.map(d=>({l:RECNAME[d][LI()],s:1,f:()=>{const top=G.rec[d].slice(0,3);modal(X.recTopT,'',top.map(c=>({c,l:X.putTop,s:(CARDS[c.k].gl||0)+CARDS[c.k].cost,f:()=>{G.rec[d]=[c,...G.rec[d].filter(x=>x!==c)];next()}})))}})))}
+ }
+ next()}
+function heal(p,n){const m=HEROES[p.hero].hp;n=Math.max(0,n-(thrIn('poison')?1:0));p.hp=Math.min(m,p.hp+n);log('heals',{p:PN(p),n})}
+function wound(p,n){if(n<=0)return;p.hp-=n;if(G.turn&&P()===p&&G.turn.minLife&&p.hp<1)p.hp=1;log('wounds',{p:PN(p),n});if(p.hp<=0)ko(p)}
+function ko(p){const f=nearLoc(p.loc,isFort)||'beorn';p.loc=f;p.discard.push(...p.hand);p.hand=[];draw(p,handSize(p));addCor(p,'ko');p.hp=HEROES[p.hero].hp;log('ko',{p:PN(p),l:LN(f)})}
+function killCubes(l,col,n){const c=G.cubes[l];if(!c)return;const k=Math.min(n,c[col]);c[col]-=k;const p=P(),t=G.turn;let tr=k;if(t.trophyAll)tr*=2;if(t.trophyNext&&k){tr+=1;t.trophyNext--}p.trophies+=tr;log('kills',{p:PN(p),n:k,w:col==='r'?T().orcsW:T().blkW,l:LN(l)})}
+function pickHand(title,list,cb,bonus){modal(title,'',list.map(c=>({c,l:T().choose,s:-cardVal(c)+(bonus==='event'&&CARDS[c.k].ty==='event'?3:0),f:()=>cb(c)})))}
+
+/* ---------- payer ---------- */
+// coût : liste d'emplacements C I S V ? (V : défausser une carte à 🌿 de sa main) ; ctx : {kind:'orc'|'blk'|'naz'|'chief'|'troll', adj:bool}
+function payPlan(cost,ctx){const t=G.turn,p=P();const pool={...t.pool},rp={...t.rp};const vCards=p.hand.filter(c=>CARDS[c.k].i.includes('V')).sort((a,b)=>cardVal(a)-cardVal(b));const rCards=p.hand.filter(c=>!CARDS[c.k].i.includes('V')&&CARDS[c.k].i.includes('R')).sort((a,b)=>cardVal(a)-cardVal(b));
+ const use=[],disc=[];let rings=0;const order=[...cost].sort((a,b)=>(a==='?')-(b==='?'));
+ const restr=k=>{if(k!=='C'&&!(k==='S'&&ctx&&ctx.kind==='naz'&&t.nazW))return null;if(!ctx)return null;if(ctx.adj&&rp.adj>0)return'adj';if((ctx.kind==='naz'||ctx.kind==='chief')&&rp.big>0)return'big';if(ctx.kind==='orc'&&rp.orc>0)return'orc';if(ctx.kind==='naz'&&rp.naz>0)return'naz';return null};
+ for(const sl of order){
+  if(sl==='V'){const c=vCards.shift()||rCards.shift();if(!c)return null;disc.push(c);if(!CARDS[c.k].i.includes('V'))rings++;continue}
+  if(sl==='?'){const k=['C','I','S'].sort((a,b)=>pool[b]-pool[a])[0];if(pool[k]>0){pool[k]--;continue}if(pool.Rc>0){pool.Rc--;continue}if(pool.R>0){pool.R--;continue}const r=restr('C');if(r&&rp[r]>0){rp[r]--;continue}return null}
+  const alts=sl==='CS'?['C','S']:[sl];let ok=false;
+  for(const k of alts){const r=restr(k);if(r&&rp[r]>0){rp[r]--;ok=true;break}if(pool[k]>0){pool[k]--;ok=true;break}}
+  if(!ok&&ctx&&ctx.kind==='naz'&&t.nazW&&pool.S>0&&sl==='C'){pool.S--;ok=true}
+  if(!ok){if(pool.Rc>0){pool.Rc--;ok=true}else if(pool.R>0){pool.R--;ok=true}}
+  if(!ok)return null}
+ return{pool,rp,disc,rings}}
+function doPay(plan){const t=G.turn,p=P();t.pool=plan.pool;t.rp=plan.rp;for(const c of plan.disc){p.hand=p.hand.filter(x=>x!==c);p.discard.push(c)}t.rings+=plan.rings}
+
+/* ---------- actions ---------- */
+function strengthOf(kind){const w=G.turn.weak;if(kind==='naz')return Math.max(0,4-w);return 1}
+function fightCost(kind,n){if(kind==='r'||kind==='b'){const a=Array(n).fill('C');if(kind==='r'&&thrIn('fury'))a.push('C');return a}if(kind==='naz')return['CS',...Array(Math.max(0,strengthOf('naz')-1)).fill('C')];return Array(strengthOf(kind)).fill('C')}
+function optionsAt(l,p){const X=T(),O=[],t=G.turn||freshTurn();const cor=G.corrupt.includes(l),L=LOCS[l];
+ const fightLocs=[l,...(t.fightAdj?neighLocs(l):[])];
+ for(const fl of fightLocs){const adj=fl!==l,c=cubesAt(fl),sfx=adj?' · '+LN(fl):'';
+  if(c.r)O.push({key:'fr:'+fl,lab:X.fightOrc+sfx,sub:fmt(X.fightSub,{n:c.r}),cost:fightCost('r',1),ctx:{kind:'orc',adj},v:6,fight:{l:fl,col:'r'}});
+  if(c.b)O.push({key:'fb:'+fl,lab:X.fightBlk+sfx,sub:fmt(X.fightSub,{n:c.b}),cost:fightCost('b',1),ctx:{kind:'blk',adj},v:6,fight:{l:fl,col:'b'}});
+  if(G.naz.includes(fl))O.push({key:'fn:'+fl,lab:X.fightNaz+sfx,sub:X.nazSub,cost:fightCost('naz'),ctx:{kind:'naz',adj},v:9,fn:()=>{G.naz.splice(G.naz.indexOf(fl),1);p.naz++;p.nazDone++;log('nazDown',{p:PN(p)})}});
+  if(G.chief===fl)O.push({key:'fc:'+fl,lab:X.fightChief+sfx,sub:fmt(X.chiefSub,{h:G.chiefHp}),cost:['C'],ctx:{kind:'chief',adj},v:12,boss:{kind:'chief',l:fl}});
+  if(G.trolls.includes(fl))O.push({key:'ft:'+fl,lab:X.fightTroll+sfx,sub:fmt(X.trollSub,{h:(G.trollHp||{})[fl]||5}),cost:['C'],ctx:{kind:'troll',adj},v:8,boss:{kind:'troll',l:fl}})}
+ const onlyChief=l==='dolguldur'&&G.chief===l&&enemyCount(l)===1;
+ if(foesAt(l)&&!onlyChief)return O;
+ if(isDot(l))return O;
+ const scen=onlyChief;
+ const ombre=L.cat==='ombre';
+ if(!scen&&!ombre&&!cor){
+  O.push({key:'rest',lab:X.rest,sub:X.restS,cost:['?'],v:p.hand.some(c=>c.k!=='cor'&&cardVal(c)<2)?1:0,once:1,fn:()=>{const o=p.hand.filter(c=>c.k!=='cor');if(!o.length)return render();pickHand(X.rest,o,c=>{p.hand=p.hand.filter(x=>x!==c);p.gone.push(c);render()})}});
+  O.push({key:'heal',lab:X.healA,sub:X.healS,cost:['S'],v:p.hp<HEROES[p.hero].hp-1?3:0,once:1,fn:()=>{heal(p,2);render()}});
+  O.push({key:'pur',lab:X.purA,sub:X.purS,cost:['S'],v:p.hand.some(c=>c.k==='cor')?4:0,once:1,fn:()=>{const h=p.hand.find(c=>c.k==='cor');if(h){p.hand=p.hand.filter(x=>x!==h);log('purged',{p:PN(p)})}render()}})}
+ if(!scen&&cor&&!ombre)O.push({key:'clean',lab:X.cleanA,sub:X.cleanS,cost:['S','S'],v:7,once:1,fn:()=>{G.corrupt=G.corrupt.filter(x=>x!==l);gainStar(1,render);log('cleaned',{p:PN(p),l:LN(l)})}});
+ // recrutement
+ const decks=scen?[]:t.recAny?Object.keys(G.rec):RECLOC[l]&&!cor?[RECLOC[l]]:[];
+ for(const d of decks){const top=G.rec[d][0];if(!top)continue;const D=CARDS[top.k];let n=Math.max(0,D.cost-t.recDisc+(thrIn('rumours')?1:0)+(G.threats.some(x=>x.k==='spy'&&x.loc===l)?1:0));
+  O.push({key:'rec:'+d,lab:fmt(X.recA,{c:D.n}),sub:RECNAME[d][LI()]+(D.gl?` · ${D.gl} ${X.gloryW}`:''),cost:Array(n).fill('I'),v:4+D.cost+(D.gl||0)*2,card:top,fn:()=>{G.rec[d].shift();p.discard.push(top);p.recDone++;log('recruits',{p:PN(p),c:D.n});render()}});
+  if(t.recFree&&isFort(l))O.push({key:'free:'+d,lab:fmt(X.recFree,{c:D.n}),sub:RECNAME[d][LI()],cost:[],v:9,once:1,fn:()=>{t.recFree=false;G.rec[d].shift();p.discard.push(top);p.recDone++;log('recruits',{p:PN(p),c:D.n});render()}})}
+ // Menaces
+ for(const th of G.threats){if(scen)break;if(th.loc&&th.loc!==l)continue;if(!th.loc&&ombre)continue;const S=SH[th.k];let cost=S.cost.split('');for(let i=0;i<t.thrDisc&&cost.length;i++){const j=cost.findIndex(x=>x!=='V');cost.splice(j>=0?j:0,1)}
+  O.push({key:'thr:'+th.k,lab:fmt(X.thrA,{n:SN(th.k)}),sub:X.thrS,cost,v:8,fn:()=>{G.threats.splice(G.threats.indexOf(th),1);G.shDiscard.push(th.k);t.thrDisc=0;p.thrDone++;G.thrTotal=(G.thrTotal||0)+1;log('thrDone',{p:PN(p),n:SN(th.k)});if(!G.open&&G.thrTotal>=thrNeed())openAssault();gainStar(1,render)}})}
+ // mission personnelle
+ const ps=PERSO[p.hero][p.per];if(!scen&&ps&&!cor&&(ps.t==='fort'?isFort(l):hasT(l,ps.t)))O.push({key:'per',lab:`${X.perA} : ${ps.n[LI()]}`,sub:X.perS,cost:ps.c.split(''),v:8,once:1,fn:()=>{p.per++;gainStar(1,render)}});
+ // scénario
+ if(l==='dolguldur'&&G.rit>0)O.push({key:'rit',lab:X.ritA,sub:X.ritS,cost:['S','S','C','?'],v:9,once:1,fn:()=>{G.rit--;p.ritDone++;log('ritDown',{p:PN(p)});gainStar(1,render)}});
+ if(l==='rhosgobel'&&G.rit>0&&!thrIn('rhos')&&!cor)O.push({key:'rad',lab:X.radA,sub:X.radS,cost:['S','S','S'],v:7,once:1,fn:()=>{G.rit--;p.ritDone++;log('ritDown',{p:PN(p)});render()}});
+ if(G.open&&G.step<3){const ok=G.step===0?isFort(l)&&!cor:l==='dolguldur'&&(G.step===1?!cubesAt(l).r:G.chiefDown);
+  if(ok){const rem=stepRem();O.push({key:'st'+(G.step+1),lab:X['st'+(G.step+1)],sub:X['stS'+(G.step+1)]+' · '+X.shared,cost:rem,partial:1,v:10+(G.step===2?10:0),fn:()=>contribute(p)})}}
+ return O}
+const STEPCOST=['IIS','CCCV','SSCC'];
+function stepRem(){if(G.stepRem==null||G.stepFor!==G.step){const extra=['?','C','?'][G.step];G.stepRem=STEPCOST[G.step].split('').concat(Array(Math.max(0,G.players.length-2)).fill(extra));G.stepFor=G.step;G.stepBy=[]}return G.stepRem}
+function contribute(p){const rem=stepRem();let paid=0;for(const sl of [...rem]){const plan=payPlan([sl]);if(plan){doPay(plan);rem.splice(rem.indexOf(sl),1);paid++}}
+ if(paid&&!G.stepBy.includes(G.cur)){G.stepBy.push(G.cur);p.steps++}log('contrib',{p:PN(p),n:paid,r:rem.length});
+ if(!rem.length){const n=G.step+1;G.step++;G.stepRem=null;log('stepL',{p:PN(p),n});if(n===3)p.decisive=1;return gainStar(n===3?3:1,()=>{if(G.step>=3)finishWin();render()})}render()}
+function finishWin(){for(const q of G.players)if(q.steps)placeStarAuto(q);G.over={lost:false};log('won')}
+function placeStarAuto(q){const k=['voy','end','her'].find(x=>q.tr[x]<3);if(k){q.tr[k]++;q.stars++}}
+function actions(){const p=P(),t=G.turn;return optionsAt(p.loc,p).filter(a=>!(a.once&&t.used[a.key])).map(a=>({...a,ok:a.partial?a.cost.some(sl=>payPlan([sl])):!!payPlan(a.cost,a.ctx)}))}
+function bossHp(b){return b.kind==='chief'?Math.max(0,G.chiefHp-G.turn.weak):((G.trollHp||{})[b.l]||5)}
+function hitBoss(b,n){const p=P();if(b.kind==='chief'){G.chiefHp-=n;log('hitL',{p:PN(p),n,h:Math.max(0,G.chiefHp-G.turn.weak)});if(G.chiefHp-G.turn.weak<=0){G.chief=null;G.chiefDown=true;p.chief++;log('chiefDown',{p:PN(p)})}}
+ else{G.trollHp[b.l]-=n;if(G.trollHp[b.l]<=0){G.trolls.splice(G.trolls.indexOf(b.l),1);delete G.trollHp[b.l];p.troll++;log('trollDown',{p:PN(p)})}}}
+function bossOpts(a){const max=bossHp(a.boss),opts=[];for(let n=max;n>=1;n--){const plan=payPlan(Array(n).fill('C'),a.ctx);if(plan)opts.push({n,plan})}return opts}
+function doAction(key){const a=actions().find(x=>x.key===key);if(!a||!a.ok)return;
+ if(a.boss){const o=bossOpts(a);if(o.length===1){doPay(o[0].plan);hitBoss(a.boss,o[0].n);return render()}return modal(a.lab,`<p>${fmt(T().bossTx,{h:bossHp(a.boss)})}</p>`,o.map(x=>({l:fmt(T().hitN,{n:x.n}),s:x.n,f:()=>{doPay(x.plan);hitBoss(a.boss,x.n);render()}})).concat([{l:T().cancel,s:-1,f:render}]))}
+ if(a.fight){const{l,col}=a.fight;const max=cubesAt(l)[col];const opts=[];for(let n=max;n>=1;n--){const plan=payPlan(fightCost(col,n),a.ctx);if(plan)opts.push({l:fmt(T().defeatN,{n}),s:n,f:()=>{doPay(plan);killCubes(l,col,n);render()}})}
+  if(opts.length===1)return opts[0].f();return modal(a.lab,`<p>${T().howMany}</p>`,opts.concat([{l:T().cancel,s:-1,f:render}]))}
+ if(a.partial)return a.fn();const plan=payPlan(a.cost,a.ctx);doPay(plan);G.turn.used[key]=1;a.fn()}
+function gainStar(n,cb){const p=P();let i=0;const one=()=>{if(i>=n)return cb();i++;const open=['voy','end','her'].filter(k=>p.tr[k]<3);if(!open.length){log('starLost',{p:PN(p)});return one()}
+  modal(T().starT,`<p>${T().starTx}</p>`,open.map(k=>({l:`${T().prog[k]} : ${T().prog[PROGK[k][p.tr[k]]]} (+${p.tr[k]} ${T().gloryW})`,s:k==='end'&&p.tr.end<2?3:k==='voy'?2:1,f:()=>{p.tr[k]++;p.stars++;log('star',{p:PN(p),t:T().prog[k]});one()}})))};one()}
+
+/* ---------- déplacement ---------- */
+function moveCost(from,to){let c=1;if(thrIn('roads')&&hasT(to,'passage')&&P().tr.voy<2)c++;return c}
+const mpLeft=()=>{const t=G.turn;let m=t.mp;if(t.mpCap!=null)m=Math.min(m,t.mpCap-(t.spent||0));return Math.max(0,m)};
+function reachable(){const p=P(),best={[p.loc]:0},prev={},q=[p.loc],mp=mpLeft();
+ while(q.length){const a=q.shift();for(const b of ADJ[a]){const c=best[a]+moveCost(a,b);if(c<=mp&&(best[b]===undefined||c<best[b])){best[b]=c;prev[b]=a;q.push(b)}}}return{best,prev}}
+function travel(l){const{best,prev}=reachable();if(best[l]===undefined)return;const path=[l];while(prev[path[0]]&&prev[path[0]]!==P().loc)path.unshift(prev[path[0]]);for(const s of path)moveTo(s,true);render()}
+function moveTo(l,quiet){const p=P(),t=G.turn,c=moveCost(p.loc,l);if(mpLeft()<c)return;t.mp-=c;t.spent=(t.spent||0)+c;p.loc=l;if(!p.seen.includes(l))p.seen.push(l);if(!isDot(l))log('goes',{p:PN(p),l:LN(l),c});if(!quiet)render()}
+
+/* ---------- fin de tour ---------- */
+function endTurn(){if(G.phase!=='main'||G.over)return;const p=P(),t=G.turn,X=T();
+ let rings=t.rings-(p.tr.end>=3?1:0);rings=Math.max(0,rings);p.lastR=rings;
+ let n=rings<=1?1:rings<=3?2:3;if(G.naz.includes(p.loc))n++;
+ for(let i=0;i<n;i++){const k=drawShadow();if(k)p.face.push(k)}
+ if(rings>=2){addCor(p,'promise');log('promise',{p:PN(p)})}
+ log('endT',{p:PN(p),r:rings,n});
+ p.discard.push(...p.played);p.played=[];
+ draw(p,handSize(p)-p.hand.length);
+ if(t.drawEnd&&hasT(p.loc,'passage'))draw(p,1);
+ // blessures
+ const l=p.loc,c=cubesAt(l);let w=(c.r?1:0)+(c.b?1:0)+G.naz.filter(x=>x===l).length+(G.chief===l?2:0)+G.trolls.filter(x=>x===l).length*2;
+ const spiders=c.b>0;
+ if(t.noWound)w=0;w=Math.max(0,w-t.ignW);const v=vig(p);const parried=Math.min(w,v);w-=parried;if(parried)log('parry',{p:PN(p),n:parried});
+ if(w){if(t.minLife&&p.hp-w<1)w=Math.max(0,p.hp-1);wound(p,w)}
+ if(spiders&&v<1&&p.hand.length){const cc=p.hand.sort((a,b)=>cardVal(a)-cardVal(b))[0];p.hand=p.hand.filter(x=>x!==cc);p.discard.push(cc);log('discards',{p:PN(p),c:CN(cc.k)})}
+ if(G.corrupt.includes(p.loc)&&!isDot(p.loc)){addCor(p,'loc');log('takeCor',{p:PN(p)})}
+ if(G.threats.some(x=>x.k==='waters'&&x.loc===p.loc)){addCor(p);log('takeCor',{p:PN(p)})}
+ checkEnd();if(G.over)return render();
+ G.cur=(G.cur+1)%G.players.length;if(G.cur===0)G.round++;
+ beginTurn()}
+
+/* ---------- score ---------- */
+function score(p){const L=HEROES[p.hero].lots;let board=0,full=0;for(const k of['voy','end','her']){for(let i=0;i<p.tr[k];i++)board+=i;if(p.tr[k]>=3)full+=2}
+ const every=['voy','end','her'].every(k=>p.tr[k]>=1)?1:0;
+ let tro=0,left=p.trophies;L.forEach((n,i)=>{if(left>=n){tro+=i+1;left-=n}else left=-1});
+ const own=[...p.hand,...p.deck,...p.discard,...p.played];const cards=own.reduce((s,c)=>s+(CARDS[c.k].gl||0),0);
+ const S=SECRETS.find(s=>s.k===p.secret);const sec=S&&S.ok(p)?S.g:0;const cor=corruptCount(p);
+ const total=board+full+every+tro+p.naz*2+p.chief*3+p.troll*2+cards+sec-cor;
+ return{board,full,every,tro,naz:p.naz*2,chief:p.chief*3,troll:p.troll*2,cards,sec,cor,total}}
+function ranking(){return G.players.map((p,i)=>({p,i,s:score(p)})).sort((a,b)=>b.s.total-a.s.total||corruptCount(a.p)-corruptCount(b.p)||b.p.decisive-a.p.decisive)}
+
+/* ---------- IA ---------- */
+function estPlan(cost,ctx){const t=G.turn,keep=t.pool;const pool={...keep};for(const c of P().hand)if(c.k!=='cor')for(const k of CARDS[c.k].i)if(k!=='V')pool[k]=(pool[k]||0)+1;t.pool=pool;const r=payPlan(cost,ctx);t.pool=keep;return!!r}
+function aiActVal(a){let v=a.v;if(/^st\d/.test(a.key))v+=10;if(a.boss&&a.boss.kind==='chief')v+=8;if(G.open&&a.fight&&a.fight.l==='dolguldur')v+=8;if((a.key==='rit'||a.key==='rad')&&G.rit>=ritMax()-3)v+=12;if(a.fight){const c=cubesAt(a.fight.l)[a.fight.col];if(c>=4)v+=5;}if(a.key==='heal'&&P().hp<=2)v+=6;return v}
+function aiLocVal(l){const p=P();if(isDot(l))return 0;const acts=optionsAt(l,p).filter(a=>!(a.once&&G.turn.used[a.key])).map(a=>({a,v:aiActVal(a)})).filter(x=>x.v>0&&(x.a.partial?x.a.cost.some(sl=>estPlan([sl])):estPlan(x.a.cost,x.a.ctx))).sort((x,y)=>y.v-x.v);
+ let v=(acts[0]?acts[0].v:0)+(acts[1]?acts[1].v*0.3:0);
+ if(G.corrupt.includes(l)&&!acts.some(x=>x.a.key==='clean'))v-=2;if(p.hp<=2&&foesAt(l))v-=6;return v}
+function locValue(l){return aiLocVal(l)}
+function aiTryAction(){const p=P();const acts=optionsAt(p.loc,p).filter(a=>!(a.once&&G.turn.used[a.key])).map(a=>({a,v:aiActVal(a)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v);
+ for(const{a}of acts){if(a.partial){const can=a.cost.some(sl=>payPlan([sl]));const useful=P().hand.filter(c=>c.k!=='cor'&&CARDS[c.k].i.some(k=>k!=='V'&&(a.cost.includes(k)||k==='R')));if(useful.length&&!useful.every(c=>CARDS[c.k].ty==='hero'&&P().hand.length>1)){const c=useful.sort((x,y)=>(CARDS[x.k].ty==='hero')-(CARDS[y.k].ty==='hero')||CARDS[x.k].i.includes('R')-CARDS[y.k].i.includes('R'))[0];play(c.u,'i');return true}if(can){contribute(P());return true}continue}if(payPlan(a.cost,a.ctx)){if(a.boss){const o=bossOpts(a);const need=bossHp(a.boss);if(o[0].n<need&&P().hand.some(c=>CARDS[c.k].i.includes('C')))continue;doPay(o[0].plan);hitBoss(a.boss,o[0].n);return true}if(a.fight){const{l,col}=a.fight;for(let n=cubesAt(l)[col];n>=1;n--){const plan=payPlan(fightCost(col,n),a.ctx);if(plan){doPay(plan);killCubes(l,col,n);return true}}continue}doAction(a.key);return true}
+  if(!estPlan(a.cost,a.ctx))continue;
+  const need=a.cost.filter(x=>x!=='V');const have={...G.turn.pool};const miss={};for(const k of need){const kk=k==='CS'?'C':k;if(kk==='?')continue;if(have[kk]>0)have[kk]--;else miss[kk]=(miss[kk]||0)+1}
+  const cand=p.hand.filter(c=>c.k!=='cor'&&CARDS[c.k].i.some(k=>k!=='V')).map(c=>{const ic=CARDS[c.k].i;let sc=ic.filter(k=>miss[k]).length*3+ic.filter(k=>k!=='V'&&k!=='R').length;if(ic.includes('V'))sc-=1.5;if(ic.includes('R'))sc-=1;if(CARDS[c.k].ty==='hero')sc-=2;return{c,sc}}).sort((x,y)=>y.sc-x.sc);
+  if(cand.length){play(cand[0].c.u,'i');return true}}
+ return false}
+function aiEffect(){const p=P(),l=p.loc;
+ for(const c of p.hand){if(c.k==='cor')continue;const D=CARDS[c.k];if(!D.e.length||D.ty==='hero')continue;const ops=D.e.map(s=>s.op);const cond=D.e.every(s=>!s.if||locOk(l,s.if));
+  if((ops[0]==='draw'||ops.includes('top'))&&!ops.includes('cor')&&cond&&!D.i.includes('V')){play(c.u,'e');return true}
+  if(ops.includes('heal')&&p.hp<=HEROES[p.hero].hp-2&&cond&&!D.i.includes('V')){play(c.u,'e');return true}
+  if(ops.includes('defeat')){const s=D.e.find(x=>x.op==='defeat');if((!s.if||locOk(l,s.if))&&within(l,s.range||0).some(x=>(cubesAt(x).r||(cubesAt(x).b&&s.only!=='orc'))&&(!s.adjOnly||x!==l))){play(c.u,'e');return true}}
+  if(ops.includes('face')&&p.face.length&&!D.i.includes('V')){play(c.u,'e');return true}
+  if((ops.includes('gain')||ops.includes('perEnemy')||ops.includes('perCrowd'))&&cond&&foesAt(l)){const g=D.e.find(x=>x.op==='gain');if(!g||!g.to||(g.to==='big'&&(G.naz.includes(l)||G.chief===l))||(g.to==='orc'&&cubesAt(l).r)){play(c.u,'e');return true}}
+  if(ops.includes('purge')&&p.hand.some(x=>x.k==='cor')&&cond){play(c.u,'e');return true}}
+ return false}
+function aiMove(){const p=P(),here=aiLocVal(p.loc);
+ const targets=Object.keys(LOCS).filter(x=>!isDot(x)&&x!==p.loc).map(x=>({x,v:aiLocVal(x)-dist(p.loc,x)*0.7})).sort((a,b)=>b.v-a.v);
+ let tg=targets[0];if(!tg||tg.v<=here-0.5){if(here>0.5)return false;const def=G.open?'dolguldur':(Object.keys(G.cubes).filter(x=>cubesAt(x).r>=3&&!isDot(x)).sort((a,b)=>dist(p.loc,a)-dist(p.loc,b))[0]||nearLoc(p.loc,l=>isFort(l)&&G.rec[RECLOC[l]]&&G.rec[RECLOC[l]].length));if(!def||def===p.loc)return false;tg={x:def,v:0}}
+ const path=pathTo(p.loc,tg.x);if(path.length>1&&moveCost(p.loc,path[1])<=mpLeft()){const{best}=reachable();let far=path[1];for(const s of path)if(best[s]!==undefined)far=s;travel(far);return true}
+ const mc=p.hand.filter(c=>CARDS[c.k].m>0&&c.k!=='cor').map(c=>{const D=CARDS[c.k];const mv=D.e.find(s=>s.op==='mv'&&(!s.if||locOk(p.loc,s.if)));const m=mv&&mv.n>D.m&&D.e.length===1?mv.n:D.m;return{c,m,eff:!!(mv&&mv.n>D.m&&D.e.length===1),sc:m*1.4-D.i.filter(k=>k!=='V').length*1.6-D.i.filter(k=>k==='V').length*1.2-(D.ty==='hero'?6:0)}}).sort((a,b)=>b.sc-a.sc);
+ if(mc.length&&mc[0].sc>-2){play(mc[0].c.u,mc[0].eff?'e':'m');return true}
+ return false}
+function aiStep(){if(!G||G.over||!P().ai||G.phase!=='main')return;G.turn.aiN=(G.turn.aiN||0)+1;if(G.turn.aiN>45)return endTurn();
+ if(aiTryAction()||aiEffect()||aiMove())return render();endTurn()}
+function scheduleAI(){clearTimeout(aiTimer);if(G&&!G.over&&P().ai&&G.phase==='main'&&!$('modal').classList.contains('open'))aiTimer=setTimeout(aiStep,AIDELAY)}

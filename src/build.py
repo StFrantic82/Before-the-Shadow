@@ -1,0 +1,6 @@
+# Reconstruit index.html à partir des sources : python3 src/build.py
+import os
+d=os.path.dirname(os.path.abspath(__file__))
+js='\n'.join(open(os.path.join(d,f),encoding='utf-8').read() for f in ['text.js','reuse.js','data.js','engine.js','ui.js'])
+head=open(os.path.join(d,'head.html'),encoding='utf-8').read();tail=open(os.path.join(d,'tail.html'),encoding='utf-8').read()
+open(os.path.join(d,'..','index.html'),'w',encoding='utf-8').write(head+'<script>\n{\n'+js+'\n}\n</script>'+tail)

@@ -6,11 +6,11 @@ Un jeu de **Simone Luciani & Matthieu Verdier** · 2 à 4 joueurs · 14 ans et +
 
 Prototype jouable d'un jeu de société de deckbuilding et d'aventure en Terre du Milieu, entre 2951 et 3018 du Troisième Âge. Le Conseil Blanc envoie ses héros contenir l'Ombre, mais chacun brigue la gloire.
 
-**Scénario d'introduction :** L'Ombre de Dol Guldur. Tu joues un héros contre 1 à 3 héros menés par l'IA. Gagne 7 étoiles avant que le Rituel du Nécromancien ne s'achève.
+**Scénario jouable : L'Ombre de Dol Guldur** (scénario 4, ★★★★☆). Tu joues un héros contre 1 à 3 héros menés par l'IA. Contenez ensemble le Rituel du Nécromancien et menez l'Assaut du Conseil Blanc. Si l'Assaut réussit, le héros le plus glorieux gagne ; si le Rituel s'achève, tout le monde perd.
 
 ## Jouer
 
-Ouvre `index.html` dans un navigateur, ou active GitHub Pages sur ce dépôt (Settings > Pages > branche `main`, dossier racine).
+Ouvre `index.html` dans un navigateur, ou utilise le lien GitHub Pages ci-dessus.
 
 - Langues : français, anglais, italien (drapeaux sur l'accueil).
 - Un tutoriel guidé est disponible depuis l'accueil ; le bouton « ? » le relance en partie.
@@ -18,9 +18,15 @@ Ouvre `index.html` dans un navigateur, ou active GitHub Pages sur ce dépôt (Se
 
 ## Contenu du prototype
 
-- 4 héros (Aragorn, Gandalf, Legolas, Gimli) avec decks de départ, cartes signature et missions personnelles.
-- 3 paquets de recrutement (Béornides, Elfes sylvains, Galadhrim), avec les mots-clés Terrain, Selon le lieu, Garde et Synergie.
-- Deck d'Ombre : menaces, patrouilles orques, Traîtrises, Manigances de Sauron, Rumeurs, Capitaine, cartes « Mouvement de l'Ombre ».
-- Carte de Dol Guldur : 13 lieux de 6 types, reliés par des étapes.
+- **Héros** : Aragorn, Gandalf, Legolas, Éowyn (boîte de base) et Gimli (extension Moria). Decks de 15 cartes (Personnages, Objets, Événements), plateau du héros, piste de trophées, missions personnelles et mission secrète.
+- **Icônes** : ⚔️ Combat, 👑 Influence, 📜 Sagesse, 🌿 Vigilance (passive), 💍 Anneau (joker qui attire l'Ombre).
+- **Recrutement** : Béornides, Elfes sylvains, Galadhrim (8 cartes chacun, coût en Influence, certaines cartes rapportent de la gloire).
+- **Deck Ombre** : 24 cartes de base (Traîtrises, Menaces, Ennemis) + 8 cartes du scénario + Mouvements de l'Ombre.
+- **Ennemis** : orques (cubes rouges), araignées (cubes noirs), Nazgûl, Troll des collines, Capitaine de Dol Guldur.
+- **Fin de partie** : défaite collective si le Rituel s'achève ; sinon décompte de gloire (plateau, trophées, Nazgûl, chef, cartes recrutées, mission secrète, moins la Corruption).
+
+## Sources
+
+Le dossier `src/` contient les sources du moteur (`data.js`, `engine.js`, `text.js`, `ui.js`) ; `python3 src/build.py` reconstruit `index.html` à partir de `head.html`, `tail.html` et de ces fichiers.
 
 Projet de jeu non officiel, non affilié à Middle-earth Enterprises ni au Tolkien Estate.
