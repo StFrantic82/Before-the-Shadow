@@ -20,7 +20,7 @@ Ouvre `index.html` dans un navigateur, ou utilise le lien GitHub Pages ci-dessus
 
 - **Héros** : Aragorn, Gandalf, Legolas, Éowyn (boîte de base) et Gimli (extension Moria). Decks de 15 cartes (Personnages, Objets, Événements), plateau du héros, piste de trophées, missions personnelles et mission secrète.
 - **Icônes** : ⚔️ Combat, 👑 Influence, 📜 Sagesse, 🌿 Vigilance (passive), 💍 Anneau (joker qui attire l'Ombre).
-- **Recrutement** : Béornides, Elfes sylvains, Galadhrim (8 cartes chacun, coût en Influence, certaines cartes rapportent de la gloire).
+- **Decks Alliés** : Béornides, Elfes sylvains, Galadhrim (8 cartes chacun, coût en Influence, certaines cartes rapportent de la gloire).
 - **Deck Ombre** : 24 cartes de base (Traîtrises, Menaces, Ennemis) + 8 cartes du scénario + Mouvements de l'Ombre.
 - **Ennemis** : orques (cubes rouges), araignées (cubes noirs), Nazgûl, Troll des collines, Capitaine de Dol Guldur.
 - **Fin de partie** : défaite collective si le Rituel s'achève ; sinon décompte de gloire (plateau, trophées, Nazgûl, chef, cartes recrutées, mission secrète, moins la Corruption).
