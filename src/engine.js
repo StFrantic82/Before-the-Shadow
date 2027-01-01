@@ -209,7 +209,6 @@ function optionsAt(l,p){const X=T(),O=[],t=G.turn||freshTurn();const cor=G.corru
  const scen=onlyChief;
  const ombre=L.cat==='ombre';
  if(!scen&&!ombre&&!cor){
-  O.push({key:'rest',lab:X.rest,sub:X.restS,cost:['?'],v:p.hand.some(c=>c.k!=='cor'&&cardVal(c)<2)?1:0,once:1,fn:()=>{const o=p.hand.filter(c=>c.k!=='cor');if(!o.length)return render();pickHand(X.rest,o,c=>{p.hand=p.hand.filter(x=>x!==c);p.gone.push(c);render()})}});
   O.push({key:'heal',lab:X.healA,sub:X.healS,cost:['S'],v:p.hp<HEROES[p.hero].hp-1?3:0,once:1,fn:()=>{heal(p,2);render()}});
   O.push({key:'pur',lab:X.purA,sub:X.purS,cost:['S'],v:p.hand.some(c=>c.k==='cor')?4:0,once:1,fn:()=>{const h=p.hand.find(c=>c.k==='cor');if(h){p.hand=p.hand.filter(x=>x!==h);log('purged',{p:PN(p)})}render()}})}
  if(!scen&&cor&&!ombre)O.push({key:'clean',lab:X.cleanA,sub:X.cleanS,cost:['S','S'],v:7,once:1,fn:()=>{G.corrupt=G.corrupt.filter(x=>x!==l);p.cleanDone=(p.cleanDone||0)+1;gainStar(1,render);log('cleaned',{p:PN(p),l:LN(l)})}});
