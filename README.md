@@ -19,7 +19,6 @@ Ouvre `index.html` dans un navigateur, ou utilise le lien GitHub Pages ci-dessus
 
 ## Contenu du prototype
 
-- **Héros** : Aragorn, Gandalf, Legolas, Éowyn (boîte de base) et Gimli (extension Moria). Decks de 12 cartes (Personnages, Objets, Événements), plateau du héros, piste de trophées, missions personnelles et mission secrète.
 - **Icônes** : ⚔️ Combat, 👑 Influence, 📜 Sagesse, 🌿 Vigilance (passive), 💍 Anneau (n'importe quelle icône).
 - **Decks Alliés** : Béornides, Elfes sylvains, Galadhrim (8 cartes chacun, coût en Influence, chaque carte rapporte 1 à 3 gloire).
 - **Héros** : boîte de base Aragorn ●○○, Legolas ●○○, Éowyn ●●○, Boromir ●●○, Bilbo ●●○, Gandalf ●●● ; extension Moria Gimli ●●○ et Galadriel ●●●. Chaque deck compte 12 cartes, dont 1 carte qui reste en jeu.
