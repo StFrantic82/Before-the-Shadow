@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L'Ombre de Dol Guldur — prototype jouable</title>
+<title>Assaut sur Dol Guldur — prototype jouable</title>
 <meta name="claude:search" content="Prototype jouable et illustré d'un jeu de société de deckbuilding et d'aventure en Terre du Milieu, en français, anglais ou italien. De 2 à 4 joueurs, humains ou IA, jouent à tour de rôle sur un même écran autour d'une carte du sud de Mirkwood : déplacer son héros, jouer ses cartes pour le mouvement, les icônes ou l'effet, recruter, repousser les menaces et gagner des étoiles pendant que l'Ombre avance.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cinzel+Decorative:wght@700&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
@@ -51,6 +51,15 @@ table.sc{border-collapse:collapse;margin:8px 0;font-size:14px}table.sc td,table.
 .mslot .pop .card{box-shadow:0 10px 30px #0009}
 .mslot:hover,.mslot:focus{z-index:30;outline-color:#e2b33a}
 .mslot:hover .pop,.mslot:focus .pop{display:block}
+.mslot .sc .shcard,.mslot .pop .shcard{width:160px;height:249px;box-sizing:border-box;overflow:hidden;margin:0}
+.mslot .sc .shcard{zoom:var(--z,.4);border:none;border-radius:0}
+.mslot .sc .card.back.pile{width:160px;height:249px;border:none;border-radius:0}
+.mslot.pile-shdeck{cursor:default}
+.mslot .shcard{padding:6px;border-width:2px;display:flex;flex-direction:column;border-radius:8px}
+.mslot .shcard .art{height:70px;flex:none}.mslot .shcard .art svg,.mslot .shcard .art img{width:100%;height:100%!important;object-fit:cover}
+.mslot .shcard .tt{font-size:12px;padding:3px 4px;line-height:1.15}
+.mslot .shcard .ty{font-size:10px;margin:2px 0 3px}
+.mslot .shcard p{font-size:10.5px;line-height:1.22;padding:5px 6px;margin:2px 0 0;flex:1 1 auto;overflow:hidden}
 .mempty{height:100%;display:flex;align-items:center;justify-content:center}
 /* format des cartes : 56 × 87 mm */
 .card{width:160px;height:249px;box-sizing:border-box;overflow:hidden;padding:6px;gap:4px;flex:none}
@@ -124,6 +133,35 @@ details summary{cursor:pointer;font-weight:700}
 #tip{position:fixed;z-index:40;max-width:300px;background:#241e16;color:#efe5cc;border:1px solid #6b5e48;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px #0006;display:none}
 #tip b{color:#f3d98a}#tip .ic svg{background:#f6edd7;border-radius:3px}
 [data-tip],[data-tipf]{cursor:help}.loc[data-tipf]{cursor:pointer}
+.learn{max-width:760px}#modal .learn .opts{display:flex;flex-direction:row;justify-content:flex-end;gap:8px;flex-wrap:wrap}#modal .learn .opts button{width:auto;min-width:110px}.learn .opts #lskip{margin-right:auto}
+.cwrap .card{zoom:1.4}.learn h2{margin:2px 0 4px}.learn .lead{font-size:16px;margin:4px 0 12px}
+.learn .lpts{margin:12px 0 0;padding-left:20px;line-height:1.5}.learn .lpts li{margin:3px 0}
+.learn .dots{display:flex;gap:6px;justify-content:center;margin:14px 0 4px}.learn .dots i{width:8px;height:8px;border-radius:50%;background:#c9b07a}.learn .dots i.on{background:var(--gold);transform:scale(1.3)}
+.lv-goal{display:flex;align-items:stretch;gap:14px;justify-content:center}.lv-goal .lg{flex:1;max-width:280px;border-radius:12px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.lv-goal .bad{background:#7a1f6b1a;border:2px solid #7a1f6b}.lv-goal .good{background:#3f5a2c1a;border:2px solid #3f5a2c}.lv-goal .vs{align-self:center;font-size:26px;color:#8b6a3e}
+.ritcol{display:flex;flex-direction:column-reverse;gap:3px}.ritcol i{width:34px;height:9px;border:1px solid #7a1f6b;border-radius:2px;background:#fff8}.ritcol i:nth-child(-n+4){background:#7a1f6b}.ritcol .sk{height:20px;font-style:normal;font-size:14px;line-height:20px;border-color:#c0504d;color:#8e2a2a}
+.steps{display:flex;gap:6px;margin:auto 0}.steps i{font:700 16px Cinzel,serif;font-style:normal;width:46px;height:46px;border-radius:8px;border:2px solid #3f5a2c;display:flex;align-items:center;justify-content:center;background:#fff8;color:#3f5a2c}
+.lv-card{display:flex;gap:26px;align-items:center;justify-content:center}.cwrap{position:relative;padding-left:12px}
+.bd{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#c0504d;color:#fff;font:700 13px Cinzel,serif;box-shadow:0 1px 3px #0006;flex:none}
+.cwrap .bd{position:absolute;left:0}.cwrap .b1{top:111px}.cwrap .b2{top:150px}.cwrap .b3{top:196px}
+.lv-card .leg{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:14px;font-size:16px}.lv-card .leg li{display:flex;gap:10px;align-items:center}
+.lv-rows{display:flex;flex-direction:column;gap:9px}.lv-rows.two{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.lr{display:flex;gap:12px;align-items:center}.lr>div{display:flex;flex-direction:column}.lr b{font-family:Cinzel,serif}.lr span{font-size:14px}
+.lr .gs{width:44px;text-align:center;font-size:26px;flex:none}
+.cube{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:middle;margin-right:2px;box-shadow:0 1px 2px #0006}.cube.r{background:#b83a2e}.cube.b{background:#1d1a17}
+.nz{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#1d1a17;color:#e8d6a0;font:700 12px Cinzel,serif;font-style:normal;align-items:center;justify-content:center;vertical-align:middle}
+.lv-foes{display:flex;gap:22px;justify-content:center;margin-top:14px;padding-top:10px;border-top:1px dashed #c9b07a}
+.lv-end{display:flex;align-items:stretch;gap:6px}.lv-end .st{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 6px;border:1px solid #c9b07a;border-radius:10px;background:#fff6;position:relative}
+.lv-end .st .num{position:absolute;top:-10px;left:-6px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#2b2418;font:700 12px/22px Cinzel,serif}.lv-end .big{font-size:34px;line-height:40px}.lv-end .st span:last-child{font-size:13px}.lv-end .arr{align-self:center;font-size:24px;color:#8b6a3e}
+.lv-sh{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.lv-sh>div{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font-size:13px}
+.lv-sh .shz .shcard{zoom:.52;width:320px;margin:0}
+@media (max-width:640px){.lv-sh{grid-template-columns:1fr 1fr}.lv-end{flex-wrap:wrap}.lv-end .arr{display:none}.lv-end .st{flex:1 1 40%}.lv-rows.two{grid-template-columns:1fr}.lv-card{flex-direction:column}}
+.lv-scen{display:flex;flex-direction:column;gap:14px}.lv-scen>div{border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.sc-rit{background:#7a1f6b14;border:2px solid #7a1f6b}.sc-ass{background:#3f5a2c14;border:2px solid #3f5a2c}.lv-scen b{font-family:Cinzel,serif}
+.rrow{display:flex;gap:4px;flex-wrap:wrap}.rrow i{font-style:normal;width:30px;height:30px;border:1.5px solid #7a1f6b;border-radius:5px;display:flex;align-items:center;justify-content:center;font:700 12px Cinzel,serif;color:#7a1f6b;background:#fff8}.rrow i:last-child{border-color:#c0504d;color:#8e2a2a;font-size:15px}.rrow i.on{background:#7a1f6b;color:#fff}
+.srow{display:flex;align-items:stretch;gap:6px}.stp{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:8px;background:#fff8;border:1px solid #3f5a2c66;border-radius:9px}.stp .rn{font:700 15px Cinzel,serif;color:#3f5a2c}.stp small{font-size:12.5px;min-height:32px}.stp .cost{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}
+.any{display:inline-flex;width:22px;height:22px;border-radius:50%;border:1.5px dashed #6b4b27;align-items:center;justify-content:center;font:700 12px serif}
+.srow .arr{align-self:center;font-size:22px;color:#3f5a2c}.lv-scen .note{margin:2px 0 0}
 #tuto{position:fixed;z-index:35;max-width:440px;background:var(--panel);color:var(--ink);border:3px solid var(--gold);border-radius:12px;padding:14px;box-shadow:0 8px 30px #0008}
 #tuto h3{margin-bottom:6px}#tuto .row{justify-content:flex-end;margin-top:10px}
 .tuhl{outline:4px solid var(--gold)!important;outline-offset:3px;position:relative;z-index:31;border-radius:12px}
@@ -180,7 +218,7 @@ button.pri{background:radial-gradient(circle at 35% 30%,#b23a3a,#7a1f1f);border-
 .card{background:light-dark(#fffaf0,#2e251b);box-shadow:0 2px 4px #5b3a2033}
 </style>
 <header>
-  <h1 id="ttl">L'Ombre de Dol Guldur</h1>
+  <h1 id="ttl">Assaut sur Dol Guldur</h1>
   <div class="track" id="track"></div>
   <div class="scores" id="scores"></div>
   <button id="homebtn" hidden></button><button id="helpbtn" hidden aria-label="?">?</button>

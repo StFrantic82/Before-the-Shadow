@@ -25,7 +25,7 @@ function renderMap(){const p=P(),human=!p.ai;
   const nz=G.naz.filter(x=>x===l).length;if(nz)mk('#3a1e3a','Nazgûl ×'+nz,nz>1?'N'+nz:'N');if(G.chief===l)mk('#6b1010',T().fightChief,'C');if(G.trolls.includes(l))mk('#5a4630',SN('troll'),'T');
   for(const t of G.threats.filter(t=>t.loc===l))mk('#b8892a',`${SN(t.k)} : ${SHTX[t.k][LI()]}`,'!');
   if(l==='dolguldur')mk('#7a1f6b',`${T().ritual} ${G.rit}/${ritMax()}`,'R'+G.rit);return out};
- s+=recLeaders();
+ s+=recLeaders()+pileLabels();
  for(const l in LOCS){const L=LOCS[l];if(!L.dot)continue;const r=reach.includes(l);
   s+=`<g class="loc" data-l="${l}" data-tipf="loc:${l}" tabindex="0" role="button" aria-label="${esc(LN(l))}">${r?`<circle cx="${L.x}" cy="${L.y}" r="11" fill="none" stroke="#e2b33a" stroke-width="3"/>`:''}<circle cx="${L.x}" cy="${L.y}" r="9" fill="transparent"/><circle cx="${L.x}" cy="${L.y}" r="5.5" fill="#1d1710" stroke="#e6d4a6" stroke-width="1.5"/></g>`+badges(l,L.x-10,L.y-17);
   G.players.forEach((pl,i)=>{if(pl.loc===l)s+=`<circle cx="${L.x+9+i*13}" cy="${L.y+12}" r="7" fill="${HEROES[pl.hero].col}" stroke="${i===G.cur?'#fff':'#2b2418'}" stroke-width="${i===G.cur?2.5:1.5}"/>`})}
@@ -41,7 +41,7 @@ function renderMap(){const p=P(),human=!p.ai;
   for(let i=0;i<mx;i++){const y=bot-(i+1)*st+3,on=i<G.rit,last=i===mx-1;s+=`<rect x="${x}" y="${y}" width="${w}" height="${st-6}" rx="5" fill="${on?'#7a1f6b':'#fffaf0'}" stroke="${last?'#b0302a':'#8b6a3e'}" stroke-width="${last?3:1.5}"/><text x="${x+w/2}" y="${y+(st-6)/2+4}" text-anchor="middle" font-size="12" font-weight="700" fill="${on?'#fff':'#5a3d1e'}">${last?'☠':i+1}</text>`}
   s+='</g>'}
  s+='</svg>';
- $('map').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${T().map}</h3><span class="note">${T().mapNote}</span></div>`+`<div class="mapwrap">${s}${recSlots()}</div>`;
+ $('map').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${T().map}</h3><span class="note">${T().mapNote}</span></div>`+`<div class="mapwrap">${s}${recSlots()}${pileSlots()}</div>`;
  fitSlots();
  $('map').querySelectorAll('.loc').forEach(g=>{const go=()=>{const l=g.dataset.l;if(reach.includes(l)&&l!==P().loc)travel(l);else if(!isDot(l)){G.sel=l;renderHere()}};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
 
@@ -51,6 +51,13 @@ function recLeaders(){return Object.keys(RSLOT).map(l=>{const S=RSLOT[l],L=LOCS[
 function fitSlots(){const w=$('map').querySelector('.mapwrap');if(w)w.style.setProperty('--z',(w.clientWidth*SLW/1000/160).toFixed(4))}
 addEventListener('resize',()=>{if(G)fitSlots()});
 function recSlots(){return Object.keys(RECLOC).map(l=>{const d=RECLOC[l],deck=G.rec[d],S=RSLOT[l];return `<div class="mslot pop-${S.pop} v-${S.v}" style="left:${S.x/10}%;top:${S.y/6.5}%;width:${SLW/10}%;height:${SLH/6.5}%;--fc:${TCOL.forteresse}" tabindex="0" aria-label="${esc(RECNAME[d][LI()]+' · '+LN(l))}">${deck.length?`<div class="sc">${cardHTML(deck[0],'')}</div><div class="pop">${cardHTML(deck[0],'')}</div>`:'<div class="mempty">—</div>'}</div>`}).join('')}
+const PSLOT=[{k:'shdeck',x:714,lab:['Deck Ombre','Shadow deck','Mazzo Ombra']},{k:'shdisc',x:787,lab:['Défausse Ombre','Shadow discard','Scarti Ombra']},{k:'cor',x:864,lab:['Corruption','Corruption','Corruzione']}],PY=309;
+function pileLabels(){return PSLOT.map(S=>`<text x="${S.x+SLW/2}" y="${PY-6}" text-anchor="middle" font-family="Cinzel,serif" font-size="10" font-weight="700" fill="#4a3a28" stroke="#f4ecd8" stroke-width="3" paint-order="stroke">${esc(S.lab[LI()])}</text>`).join('')}
+function pileSlots(){return PSLOT.map(S=>{const X=T();let face='',pop='',lab=S.lab[LI()];
+  if(S.k==='shdeck'){face=G.shadow.length?'<div class="card back sh pile"></div>':'';lab+=' · '+G.shadow.length}
+  else if(S.k==='shdisc'){const k=G.shDiscard[G.shDiscard.length-1];if(k){face=shadowCardHTML(k);pop=`<div class="pop">${shadowCardHTML(k)}</div>`}lab+=' · '+G.shDiscard.length}
+  else{face=cardHTML({k:'cor',u:0},'');pop=`<div class="pop">${face}</div>`}
+  return `<div class="mslot pile-${S.k} pop-left v-top" style="left:${S.x/10}%;top:${PY/6.5}%;width:${SLW/10}%;height:${SLH/6.5}%;--fc:${S.k==='cor'?'#5b2a66':'#3a2040'}" tabindex="0" aria-label="${esc(lab)}" data-tip="${esc(esc(lab))}">${face?`<div class="sc">${face}</div>`:'<div class="mempty">—</div>'}${pop}</div>`}).join('')}
 function recRow(){const X=T();return `<div class="recrow">${Object.keys(RECLOC).map(l=>{const d=RECLOC[l],deck=G.rec[d];return `<div class="recslot"><div class="rech">${RECSYM[d]} <b>${esc(RECNAME[d][LI()])}</b><br><span class="note">${esc(LN(l))} · ${deck.length} ${esc(X.cardsW)}</span></div>${deck.length?cardHTML(deck[0],''):`<p class="note">—</p>`}</div>`}).join('')}</div>`}
 function locInfo(l){const X=T(),out=[];const c=cubesAt(l);
  if(c.r)out.push(`<p>🟥 ${c.r} ${esc(X.orcsW)}</p>`);if(c.b)out.push(`<p>⬛ ${c.b} ${esc(X.blkW)}</p>`);
@@ -101,7 +108,7 @@ function render(){if(!G)return;const X=T();
  <div class="cards">${p.hand.map(c=>{const D=CARDS[c.k];return cardHTML(c,G.phase==='main'?`<div class="b"><button data-p="${c.u}" data-m="m" ${D.m?'':'disabled'}>${X.mvt} ${D.m}</button><button data-p="${c.u}" data-m="i" ${D.i.some(k=>k!=='V')?'':'disabled'}>${X.icons}</button>${D.e.length?`<button data-p="${c.u}" data-m="e">${X.effect}</button>`:''}</div>`:'')}).join('')}</div>
  ${p.played.length?`<h3 style="margin-top:10px">${X.played}</h3><div class="cards">${p.played.map(c=>cardHTML(c,'')).join('')}</div>`:''}${faceH(p)}`;
  $('handbox').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>play(+b.dataset.p,b.dataset.m));
- renderLog();showChrome();if(tutoPending&&G.phase==='main'){tutoPending=false;tuto(0)}scheduleAI()}
+ renderLog();showChrome();if(tutoPending&&G.phase==='main'){tutoPending=false;learn(0)}scheduleAI()}
 function showChrome(){const X=T();$('helpbtn').hidden=false;$('homebtn').hidden=false;$('homebtn').textContent='⌂ '+X.home}
 function renderLog(){$('log').innerHTML=G.log.slice(0,80).map(x=>`<p>${emo(esc(x))}</p>`).join('')}
 function modal(title,html,opts){
@@ -141,7 +148,36 @@ function tuto(i){const box=$('tuto'),steps=T().tuto;document.querySelectorAll('.
   setTimeout(()=>{const r=el.getBoundingClientRect(),bw=box.offsetWidth,bh=box.offsetHeight,W=innerWidth,H=innerHeight,cy=Math.min(Math.max(8,r.top+12),H-bh-8);let top,left;if(r.bottom+12+bh<=H-8){top=r.bottom+12;left=Math.min(Math.max(8,r.left),W-bw-8)}else if(r.top-bh-12>=8){top=r.top-bh-12;left=Math.min(Math.max(8,r.left),W-bw-8)}else if(r.right+12+bw<=W-8){left=r.right+12;top=cy}else if(r.left-bw-12>=8){left=r.left-bw-12;top=cy}else{top=8;left=Math.max(8,W-bw-8)}box.style.top=top+'px';box.style.left=left+'px'},350)}
  else{box.style.top=Math.max(8,(innerHeight-box.offsetHeight)/2)+'px';box.style.left=Math.max(8,(innerWidth-box.offsetWidth)/2)+'px'}
  $('tnext').onclick=()=>tuto(i+1);$('tquit').onclick=()=>tuto(-1);if($('tprev'))$('tprev').onclick=()=>tuto(i-1);$('tnext').focus()}
-$('helpbtn').onclick=()=>{if(G&&!G.over)tuto(0)};
+
+/* ---------- présentation illustrée des règles ---------- */
+function locPic(t){if(t==='dot')return `<svg viewBox="-26 -26 52 52" width="46" height="46"><circle r="7" fill="#2b2418"/></svg>`;
+ const dark=t==='foyer',col=TCOL[t];return `<svg viewBox="-27 -27 54 54" width="46" height="46"><path d="${SHAPE[t]}" fill="${dark?'#3a1e24':'#f7f0de'}" stroke="${col}" stroke-width="3.2"/><path d="${PICTO[t]}" fill="${dark?'#e8a0a0':'none'}" stroke="${dark?'#e8a0a0':col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+function learnVis(k){const V=T().learnV,X=T();
+ if(k==='scen')return scenVis();
+ if(k==='goal'){const g=V.goal;return `<div class="lv-goal"><div class="lg bad"><div class="ritcol">${'<i></i>'.repeat(9)}<i class="sk">☠</i></div><b>${esc(g[0])}</b><span>→ ${esc(g[2])}</span></div><div class="vs">⚔</div><div class="lg good"><div class="steps"><i>I</i><i>II</i><i>III</i></div><b>${esc(g[1])}</b><span>→ ${esc(g[3])}</span></div></div>`}
+ if(k==='card')return `<div class="lv-card"><div class="cwrap">${cardHTML({k:'aragorn_sword',u:0},'')}<span class="bd b1">1</span><span class="bd b2">2</span><span class="bd b3">3</span></div><ol class="leg">${V.card.map((x,i)=>`<li><span class="bd">${i+1}</span>${esc(x)}</li>`).join('')}</ol></div>`;
+ if(k==='icons')return `<div class="lv-rows">${V.icons.map(([c,n,d])=>`<div class="lr">${ic(c,44)}<div><b>${esc(n)}</b><span>${emo(esc(d))}</span></div></div>`).join('')}</div>`;
+ if(k==='map')return `<div class="lv-rows two">${V.map.map(([t,n,d])=>`<div class="lr">${locPic(t)}<div><b>${esc(n)}</b><span>${esc(d)}</span></div></div>`).join('')}</div><div class="lv-foes"><span><i class="cube r"></i><i class="cube r"></i> ${esc(V.foes[0])}</span><span><i class="cube b"></i> ${esc(V.foes[1])}</span><span><i class="nz">N</i> ${esc(V.foes[2])}</span></div>`;
+ if(k==='end')return `<div class="lv-end">${V.end.map(([c,n,d],i)=>`<div class="st"><span class="num">${i+1}</span>${c==='discard'?'<span class="big">⤓</span>':c==='draw'?'<span class="big">⟳</span>':ic(c,40)}<b>${esc(n)}</b><span>${emo(esc(d))}</span></div>`).join('<span class="arr">›</span>')}</div>`;
+ if(k==='shadow')return `<div class="lv-sh">${V.sh.map(([s,d])=>`<div><div class="shz">${shadowCardHTML(s)}</div><b>${esc(SHT[SH[s].t][LI()])}</b><span>${esc(d)}</span></div>`).join('')}</div>`;
+ if(k==='glory')return `<div class="lv-rows">${V.glory.map(([s,n,d])=>`<div class="lr"><span class="gs">${s==='🟥'?'<i class="cube r"></i>':s==='N'?'<i class="nz">N</i>':esc(s)}</span><div><b>${esc(n)}</b><span>${esc(d)}</span></div></div>`).join('')}</div>`;
+ return ''}
+function scenVis(){const S=T().learnV.scen,mx=ritMax(),extra=Math.max(0,G.players.length-2),add=['?','C','?'];
+ return `<div class="lv-scen"><div class="sc-rit"><b>${esc(T().ritual)}</b><div class="rrow">${Array.from({length:mx},(_,i)=>`<i class="${i<G.rit?'on':''}">${i===mx-1?'☠':i+1}</i>`).join('')}</div><span>${emo(esc(S.rit))}</span></div>
+ <div class="sc-ass"><b>${esc(T().assault)}</b><span>${esc(S.ass)}</span><div class="srow">${S.steps.map((s,i)=>`<div class="stp"><span class="rn">${['I','II','III'][i]}</span>${locPic(i?'foyer':'forteresse')}<small>${esc(s)}</small><div class="cost">${(STEPCOST[i]+add[i].repeat(extra)).split('').map(k=>k==='?'?'<span class="any">?</span>':ic(k,22)).join('')}</div></div>`).join('<span class="arr">›</span>')}</div>
+ <p class="note">${esc(fmt(S.open,{n:thrNeed()}))}${extra?' '+esc(S.more):''}</p><p><b>${esc(S.win)}</b></p></div></div>`}
+function briefing(){if(P().ai){return beginTurn()}const S=T().learnV.scen;
+ $('mbody').innerHTML=`<div class="learn"><h2>${esc(S.t)}</h2><p class="lead">${esc(S.lead)}</p>${scenVis()}<div class="opts"><button id="lrules">${esc(T().rulesT)}</button><button class="pri" id="lgo">${esc(T().ok)}</button></div></div>`;
+ $('mbody').classList.add('wide');$('modal').classList.add('open');
+ $('lgo').onclick=()=>{$('modal').classList.remove('open');beginTurn()};$('lrules').onclick=()=>{$('modal').classList.remove('open');beginTurn();learn(0)};$('lgo').focus()}
+function learn(i){const L=T().learn,B=T().learnV.btn;if(i>=L.length){$('modal').classList.remove('open');return tuto(0)}
+ let[k,ti,lead,pts]=L[i];if(k==='scen'){ti=T().learnV.scen.t;lead=T().learnV.scen.lead}
+ $('mbody').innerHTML=`<div class="learn"><div class="lhead"><span class="note">${i+1} / ${L.length}</span><h2>${esc(ti)}</h2></div><p class="lead">${emo(lead)}</p>${learnVis(k)}${pts?`<ul class="lpts">${pts.map(x=>`<li>${emo(x)}</li>`).join('')}</ul>`:''}
+ <div class="dots">${L.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
+ <div class="opts"><button id="lskip">${esc(B[2])}</button>${i?`<button id="lprev">${esc(B[0])}</button>`:''}<button class="pri" id="lnext">${esc(i===L.length-1?B[3]:B[1])}</button></div></div>`;
+ $('mbody').classList.add('wide');$('modal').classList.add('open');
+ $('lnext').onclick=()=>learn(i+1);if($('lprev'))$('lprev').onclick=()=>learn(i-1);$('lskip').onclick=()=>{$('modal').classList.remove('open');scheduleAI()};$('lnext').focus()}
+$('helpbtn').onclick=()=>{if(G&&!G.over)learn(0)};
 
 /* ---------- accueil ---------- */
 const FLAGS={fr:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>',

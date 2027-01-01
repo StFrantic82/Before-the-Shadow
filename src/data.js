@@ -145,7 +145,7 @@ const SH={
  servants:{t:'ene',n:["Serviteurs de l'Ombre",'Servants of the Shadow',"Servi dell'Ombra"]},
  rider:{t:'ene',n:['Cavalier noir','Black Rider','Cavaliere nero']},
  troll:{t:'ene',n:['Troll des collines','Hill Troll','Troll delle colline']},
- // scénario 4 : L'Ombre de Dol Guldur (symbole : œil)
+ // scénario 4 : Assaut sur Dol Guldur (symbole : œil)
  nest:{t:'ene',sc:1,x:2,n:["Nid d'araignées",'Spider Nest','Nido di ragni']},
  webs:{t:'ene',sc:1,n:['Araignées de Mirkwood','Spiders of Mirkwood','Ragni di Bosco Atro']},
  whisper:{t:'tre',sc:1,sor:1,n:['Murmures du Nécromancien','Whispers of the Necromancer','Sussurri del Negromante']},
@@ -158,13 +158,14 @@ const SHT={mov:["Mouvement de l'Ombre",'Shadow Move',"Movimento dell'Ombra"],tre
 const SHART={move:'sh_move',ambush:'sh_ambush',spies:'sh_whisper',lost:'sh_dark',weary:'sh_tired',breath:'sh_whisper',doubt:'sh_tempt',call:'sh_tempt',raid:'sh_raid',despair:'sh_despair',fury:'sh_orcs',rumours:'sh_hoard',poison:'sh_raid',roads:'sh_dark',refugees:'sh_raid',waters:'sh_dark',band:'sh_orcs',scouts:'sh_orcs',warband:'sh_orcs',servants:'sh_spiders',rider:'sh_whisper',troll:'sh_captain',nest:'sh_spiders',webs:'sh_spiders',whisper:'sh_move',sorcery:'sh_move',tracks:'sh_ambush',spy:'sh_treason',rhos:'sh_radagast'};
 
 /* ---------- missions ---------- */
+const LTYPES5=['passage','colonie','sauvage','sanctuaire','forteresse'];
 const SECRETS=[
  {k:'orcbane',g:3,ok:p=>p.trophies>=10,n:['Fléau des orques','Bane of Orcs','Flagello degli orchi'],tx:['10 cubes ou plus sur ta piste de trophées.','10 or more cubes on your trophy track.','10 o più cubetti sul tuo tracciato dei trofei.']},
- {k:'pure',g:3,ok:p=>corruptCount(p)===0,n:['Cœur pur','Pure Heart','Cuore puro'],tx:['Aucune Corruption en fin de partie.','No Corruption at the end of the game.','Nessuna Corruzione a fine partita.']},
+ {k:'feat',g:3,ok:p=>(p.bestTurn||0)>=4,n:["Fait d'armes",'Feat of Arms',"Fatto d'armi"],tx:['Avoir vaincu 4 ennemis ou plus en un seul tour.','Have defeated 4 or more enemies in a single turn.','Aver sconfitto 4 o più nemici in un solo turno.']},
  {k:'lore',g:3,ok:p=>p.thrDone>=3,n:['Maître du savoir','Lore-master','Maestro del sapere'],tx:['Avoir résolu 3 Menaces ou plus.','Have resolved 3 or more Threats.','Aver risolto 3 o più Minacce.']},
- {k:'hunter',g:3,ok:p=>p.nazDone>=1,n:['Chasseur des Neuf','Hunter of the Nine','Cacciatore dei Nove'],tx:['Avoir vaincu au moins 1 Nazgûl.','Have defeated at least 1 Nazgûl.','Aver sconfitto almeno 1 Nazgûl.']},
+ {k:'light',g:3,ok:p=>(p.cleanDone||0)>=2,n:['Lumière dans les ténèbres','Light in the Darkness','Luce nelle tenebre'],tx:['Avoir purifié 2 lieux corrompus ou plus.','Have cleansed 2 or more corrupted locations.','Aver purificato 2 o più luoghi corrotti.']},
  {k:'friend',g:3,ok:p=>p.recDone>=3,n:['Ami des Peuples libres','Friend of the Free Peoples','Amico dei Popoli Liberi'],tx:['Avoir recruté 3 cartes ou plus.','Have recruited 3 or more cards.','Aver reclutato 3 o più carte.']},
- {k:'wander',g:3,ok:p=>['beorn','thranduil','lorien'].every(l=>p.seen.includes(l)),n:['Grand voyageur','Great Wanderer','Grande viandante'],tx:['Avoir visité les 3 Forteresses des Peuples libres.',"Have visited all 3 Free Peoples' fortresses.",'Aver visitato le 3 Fortezze dei Popoli Liberi.']},
+ {k:'wander',g:3,ok:p=>LTYPES5.every(t=>p.seen.some(l=>hasT(l,t))),n:['Grand voyageur','Great Wanderer','Grande viandante'],tx:['Avoir visité un lieu de chaque type : Passage, Ville, Région sauvage, Sanctuaire et Forteresse des Peuples libres.','Have visited a location of each type: passage, town, wilds, sanctuary and Free Peoples\' fortress.','Aver visitato un luogo di ogni tipo: Passaggio, Città, Terra selvaggia, Santuario e Fortezza dei Popoli Liberi.']},
  {k:'council',g:3,ok:p=>p.steps>=2,n:['Bras du Conseil','Arm of the Council','Braccio del Consiglio'],tx:["Avoir accompli 2 étapes de l'Assaut.",'Have completed 2 steps of the Assault.',"Aver compiuto 2 tappe dell'Assalto."]},
  {k:'hope',g:3,ok:p=>p.ritDone>=2,n:["Gardien de l'espoir",'Keeper of Hope',"Custode della speranza"],tx:['Avoir retiré 2 Rituels ou plus.','Have removed 2 or more Rituals.','Aver rimosso 2 o più Rituali.']}];
 const PERSO={ // missions personnelles : 2 étapes, chacune dans un type de lieu

@@ -36,10 +36,10 @@ function newGame(seats){
   rec:{beo:shuffle(REC.beo.map(x=>mk(x[0]))),elf:shuffle(REC.elf.map(x=>mk(x[0]))),gal:shuffle(REC.gal.map(x=>mk(x[0])))},log:[],turn:null,phase:'shadow',over:null};
  for(const p of G.players)draw(p,4);
  log('start',{n:np,m:moves});
- modal(T().scenT,`<p>${esc(T().scenTx)}</p>`,[{l:T().ok,f:()=>beginTurn()}]);
+ if(tutoPending)beginTurn();else briefing();
 }
 function draw(p,n){for(let i=0;i<n;i++){if(!p.deck.length){if(!p.discard.length)return;p.deck=shuffle(p.discard);p.discard=[]}p.hand.push(p.deck.pop())}}
-function freshTurn(){const p=P();return{mp:(p.tr.voy>=1?1:0)+(p.tr.voy>=3?1:0),pool:{C:0,I:0,S:0,R:0,Rc:0},rp:{big:0,orc:0,adj:0,naz:0},rings:0,used:{},fightAdj:false,noWound:false,ignW:0,minLife:false,weak:0,trophyNext:0,trophyAll:false,recDisc:0,recAny:false,recFree:false,thrDisc:0,drawEnd:false,mpCap:null,weary:false,nazW:false}}
+function freshTurn(){const p=P();return{mp:(p.tr.voy>=1?1:0)+(p.tr.voy>=3?1:0),pool:{C:0,I:0,S:0,R:0,Rc:0},rp:{big:0,orc:0,adj:0,naz:0},rings:0,kills:0,used:{},fightAdj:false,noWound:false,ignW:0,minLife:false,weak:0,trophyNext:0,trophyAll:false,recDisc:0,recAny:false,recFree:false,thrDisc:0,drawEnd:false,mpCap:null,weary:false,nazW:false}}
 function beginTurn(){const p=P();G.turn=freshTurn();G.phase='shadow';G.sel=null;log('turn',{p:PN(p)});
  if(!p.seen.includes(p.loc))p.seen.push(p.loc);
  revealNext()}
@@ -172,7 +172,8 @@ function runSteps(steps,done){if(!steps.length)return done();const s=steps.shift
 function heal(p,n){const m=HEROES[p.hero].hp;n=Math.max(0,n-(thrIn('poison')?1:0));p.hp=Math.min(m,p.hp+n);log('heals',{p:PN(p),n})}
 function wound(p,n){if(n<=0)return;p.hp-=n;if(G.turn&&P()===p&&G.turn.minLife&&p.hp<1)p.hp=1;log('wounds',{p:PN(p),n});if(p.hp<=0)ko(p)}
 function ko(p){const f=nearLoc(p.loc,isFort)||'beorn';p.loc=f;p.discard.push(...p.hand);p.hand=[];draw(p,handSize(p));addCor(p,'ko');p.hp=HEROES[p.hero].hp;log('ko',{p:PN(p),l:LN(f)})}
-function killCubes(l,col,n){const c=G.cubes[l];if(!c)return;const k=Math.min(n,c[col]);c[col]-=k;const p=P(),t=G.turn;let tr=k;if(t.trophyAll)tr*=2;if(t.trophyNext&&k){tr+=1;t.trophyNext--}p.trophies+=tr;log('kills',{p:PN(p),n:k,w:col==='r'?T().orcsW:T().blkW,l:LN(l)})}
+function feat(p,n){const t=G.turn;if(!t)return;t.kills=(t.kills||0)+n;p.bestTurn=Math.max(p.bestTurn||0,t.kills)}
+function killCubes(l,col,n){const c=G.cubes[l];if(!c)return;const k=Math.min(n,c[col]);c[col]-=k;const p=P(),t=G.turn;let tr=k;if(t.trophyAll)tr*=2;if(t.trophyNext&&k){tr+=1;t.trophyNext--}p.trophies+=tr;feat(p,k);log('kills',{p:PN(p),n:k,w:col==='r'?T().orcsW:T().blkW,l:LN(l)})}
 function pickHand(title,list,cb,bonus){modal(title,'',list.map(c=>({c,l:T().choose,s:-cardVal(c)+(bonus==='event'&&CARDS[c.k].ty==='event'?3:0),f:()=>cb(c)})))}
 
 /* ---------- payer ---------- */
@@ -199,7 +200,7 @@ function optionsAt(l,p){const X=T(),O=[],t=G.turn||freshTurn();const cor=G.corru
  for(const fl of fightLocs){const adj=fl!==l,c=cubesAt(fl),sfx=adj?' · '+LN(fl):'';
   if(c.r)O.push({key:'fr:'+fl,lab:X.fightOrc+sfx,sub:fmt(X.fightSub,{n:c.r}),cost:fightCost('r',1),ctx:{kind:'orc',adj},v:6,fight:{l:fl,col:'r'}});
   if(c.b)O.push({key:'fb:'+fl,lab:X.fightBlk+sfx,sub:fmt(X.fightSub,{n:c.b}),cost:fightCost('b',1),ctx:{kind:'blk',adj},v:6,fight:{l:fl,col:'b'}});
-  if(G.naz.includes(fl))O.push({key:'fn:'+fl,lab:X.fightNaz+sfx,sub:X.nazSub,cost:fightCost('naz'),ctx:{kind:'naz',adj},v:9,fn:()=>{G.naz.splice(G.naz.indexOf(fl),1);p.naz++;p.nazDone++;log('nazDown',{p:PN(p)})}});
+  if(G.naz.includes(fl))O.push({key:'fn:'+fl,lab:X.fightNaz+sfx,sub:X.nazSub,cost:fightCost('naz'),ctx:{kind:'naz',adj},v:9,fn:()=>{G.naz.splice(G.naz.indexOf(fl),1);p.naz++;p.nazDone++;feat(p,1);log('nazDown',{p:PN(p)})}});
   if(G.chief===fl)O.push({key:'fc:'+fl,lab:X.fightChief+sfx,sub:fmt(X.chiefSub,{h:G.chiefHp}),cost:['C'],ctx:{kind:'chief',adj},v:12,boss:{kind:'chief',l:fl}});
   if(G.trolls.includes(fl))O.push({key:'ft:'+fl,lab:X.fightTroll+sfx,sub:fmt(X.trollSub,{h:(G.trollHp||{})[fl]||5}),cost:['C'],ctx:{kind:'troll',adj},v:8,boss:{kind:'troll',l:fl}})}
  const onlyChief=l==='dolguldur'&&G.chief===l&&enemyCount(l)===1;
@@ -211,7 +212,7 @@ function optionsAt(l,p){const X=T(),O=[],t=G.turn||freshTurn();const cor=G.corru
   O.push({key:'rest',lab:X.rest,sub:X.restS,cost:['?'],v:p.hand.some(c=>c.k!=='cor'&&cardVal(c)<2)?1:0,once:1,fn:()=>{const o=p.hand.filter(c=>c.k!=='cor');if(!o.length)return render();pickHand(X.rest,o,c=>{p.hand=p.hand.filter(x=>x!==c);p.gone.push(c);render()})}});
   O.push({key:'heal',lab:X.healA,sub:X.healS,cost:['S'],v:p.hp<HEROES[p.hero].hp-1?3:0,once:1,fn:()=>{heal(p,2);render()}});
   O.push({key:'pur',lab:X.purA,sub:X.purS,cost:['S'],v:p.hand.some(c=>c.k==='cor')?4:0,once:1,fn:()=>{const h=p.hand.find(c=>c.k==='cor');if(h){p.hand=p.hand.filter(x=>x!==h);log('purged',{p:PN(p)})}render()}})}
- if(!scen&&cor&&!ombre)O.push({key:'clean',lab:X.cleanA,sub:X.cleanS,cost:['S','S'],v:7,once:1,fn:()=>{G.corrupt=G.corrupt.filter(x=>x!==l);gainStar(1,render);log('cleaned',{p:PN(p),l:LN(l)})}});
+ if(!scen&&cor&&!ombre)O.push({key:'clean',lab:X.cleanA,sub:X.cleanS,cost:['S','S'],v:7,once:1,fn:()=>{G.corrupt=G.corrupt.filter(x=>x!==l);p.cleanDone=(p.cleanDone||0)+1;gainStar(1,render);log('cleaned',{p:PN(p),l:LN(l)})}});
  // recrutement
  const decks=scen?[]:t.recAny?Object.keys(G.rec):RECLOC[l]&&!cor?[RECLOC[l]]:[];
  for(const d of decks){const top=G.rec[d][0];if(!top)continue;const D=CARDS[top.k];let n=Math.max(0,D.cost-t.recDisc+(thrIn('rumours')?1:0)+(G.threats.some(x=>x.k==='spy'&&x.loc===l)?1:0));
@@ -237,8 +238,8 @@ function finishWin(){for(const q of G.players)if(q.steps)placeStarAuto(q);G.over
 function placeStarAuto(q){const k=['voy','end','her'].find(x=>q.tr[x]<3);if(k){q.tr[k]++;q.stars++}}
 function actions(){const p=P(),t=G.turn;return optionsAt(p.loc,p).filter(a=>!(a.once&&t.used[a.key])).map(a=>({...a,ok:a.partial?a.cost.some(sl=>payPlan([sl])):!!payPlan(a.cost,a.ctx)}))}
 function bossHp(b){return b.kind==='chief'?Math.max(0,G.chiefHp-G.turn.weak):((G.trollHp||{})[b.l]||5)}
-function hitBoss(b,n){const p=P();if(b.kind==='chief'){G.chiefHp-=n;log('hitL',{p:PN(p),n,h:Math.max(0,G.chiefHp-G.turn.weak)});if(G.chiefHp-G.turn.weak<=0){G.chief=null;G.chiefDown=true;p.chief++;log('chiefDown',{p:PN(p)})}}
- else{G.trollHp[b.l]-=n;if(G.trollHp[b.l]<=0){G.trolls.splice(G.trolls.indexOf(b.l),1);delete G.trollHp[b.l];p.troll++;log('trollDown',{p:PN(p)})}}}
+function hitBoss(b,n){const p=P();if(b.kind==='chief'){G.chiefHp-=n;log('hitL',{p:PN(p),n,h:Math.max(0,G.chiefHp-G.turn.weak)});if(G.chiefHp-G.turn.weak<=0){G.chief=null;G.chiefDown=true;p.chief++;feat(p,1);log('chiefDown',{p:PN(p)})}}
+ else{G.trollHp[b.l]-=n;if(G.trollHp[b.l]<=0){G.trolls.splice(G.trolls.indexOf(b.l),1);delete G.trollHp[b.l];p.troll++;feat(p,1);log('trollDown',{p:PN(p)})}}}
 function bossOpts(a){const max=bossHp(a.boss),opts=[];for(let n=max;n>=1;n--){const plan=payPlan(Array(n).fill('C'),a.ctx);if(plan)opts.push({n,plan})}return opts}
 function doAction(key){const a=actions().find(x=>x.key===key);if(!a||!a.ok)return;
  if(a.boss){const o=bossOpts(a);if(o.length===1){doPay(o[0].plan);hitBoss(a.boss,o[0].n);return render()}return modal(a.lab,`<p>${fmt(T().bossTx,{h:bossHp(a.boss)})}</p>`,o.map(x=>({l:fmt(T().hitN,{n:x.n}),s:x.n,f:()=>{doPay(x.plan);hitBoss(a.boss,x.n);render()}})).concat([{l:T().cancel,s:-1,f:render}]))}
