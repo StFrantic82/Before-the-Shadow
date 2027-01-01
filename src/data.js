@@ -24,7 +24,7 @@ const DECKS={
   ['foresight',c('Foresight of the Dúnedain','event',1,'I',[{op:'face',act:'bottom'}])]],
  gandalf:[
   ['h',c('Gandalf the Grey','hero',2,'ISS',[{op:'purge',from:'any'},{op:'gain',g:{S:1,C:1}}])],
-  ['radagast',c('Radagast the Brown','char',1,'V',[{op:'heal',n:2},{op:'purge',if:['foret']}])],
+  ['radagast',c('Quickbeam, the Ent','char',1,'V',[{op:'heal',n:2},{op:'purge',if:['foret']}])],
   ['bilbo',c('Bilbo Baggins','char',1,'I',[{op:'take',ty:'event'}])],
   ['gwaihir',c('Gwaihir the Windlord','char',3,'V',[{op:'tele'}])],
   ['glamdring',c('Glamdring, Foe-hammer','item',1,'CC',[{op:'gain',g:{C:4},to:'orc'}])],
@@ -64,7 +64,7 @@ const DECKS={
  gimli:[
   ['h',c('Gimli, son of Glóin','hero',2,'CCV',[{op:'perEnemy',max:3},{op:'heal',n:1}])],
   ['gloin',c('Glóin, son of Gróin','char',1,'II',[{op:'draw',n:1,n2:2,if2:['colonie']}])],
-  ['dain',c('Dáin Ironfoot','char',1,'CC',[{op:'perCrowd'}])],
+  ['dain',c('Dwalin, Son of Fundin','char',1,'CC',[{op:'perCrowd'}])],
   ['warriors',c('Iron Hills Warriors','char',1,'C',[{op:'gain',g:{C:3},if:['e3']}])],
   ['balin',c('Balin, son of Fundin','char',1,'S',[{op:'draw',n:1,n2:2,if2:['playedChar']}])],
   ['axe',c('Dwarven Axe','item',1,'C',[{op:'gain',g:{C:3},if:['montagne']}])],
@@ -173,7 +173,7 @@ const SCOREF={types:p=>['passage','colonie','sauvage','sanctuaire','forteresse']
  forts:p=>2*mkIn(p,'fort').length,pure:p=>{const c=corruptCount(p);return c?c===1?2:0:4},forests:p=>mkIn(p,'foret').length,foes:p=>2*(p.naz+p.chief),bastion:p=>2*Object.values(p.mk).filter(n=>n>=2).length};
 const scoreCap=(p,k)=>Math.min(4,SCOREF[k](p));
 const BTX={IS:['1 fois par tour : 1 👑 compte comme 1 📜','Once per turn: 1 👑 counts as 1 📜','1 volta per turno: 1 👑 vale 1 📜'],SC:['1 fois par tour : 1 📜 compte comme 1 ⚔️','Once per turn: 1 📜 counts as 1 ⚔️','1 volta per turno: 1 📜 vale 1 ⚔️'],CI:['1 fois par tour : 1 ⚔️ compte comme 1 👑','Once per turn: 1 ⚔️ counts as 1 👑','1 volta per turno: 1 ⚔️ vale 1 👑'],CS:['1 fois par tour : 1 ⚔️ compte comme 1 📜','Once per turn: 1 ⚔️ counts as 1 📜','1 volta per turno: 1 ⚔️ vale 1 📜'],
- draw:['Piochez 1 carte quand vous résolvez une Menace','Draw 1 card when you resolve a Threat','Pesca 1 carta quando risolvi una Minaccia'],mv:['+1 mouvement par tour','+1 movement per turn','+1 movimento per turno'],vig:['+1 🌿 permanente','+1 permanent 🌿','+1 🌿 permanente'],life:['+1 Vie maximum','+1 maximum Life','+1 Vita massima'],
+ draw:['Piochez 1 carte quand vous résolvez une Menace','Draw 1 card when you resolve a Threat','Pesca 1 carta quando risolvi una Minaccia'],mv:['+[[mv1]] par tour','+[[mv1]] per turn','+[[mv1]] per turno'],vig:['+1 🌿 permanente','+1 permanent 🌿','+1 🌿 permanente'],life:['+1 ❤ maximum','+1 maximum ❤','+1 ❤ massima'],
  types:['1 gloire par type de lieu avec votre cube','1 glory per location type with your cube','1 gloria per tipo di luogo con un tuo cubetto'],dg:['1 gloire par cube dans un lieu [[sanctuaire]]','1 glory per cube in a [[sanctuaire]] location','1 gloria per cubetto in un luogo [[sanctuaire]]'],rec:['1 gloire par carte recrutée','1 glory per recruited card','1 gloria per carta reclutata'],alone:['1 gloire par lieu où vous êtes seule à avoir des cubes','1 glory per location where only you have cubes','1 gloria per luogo dove solo tu hai cubetti'],tro:['1 gloire par lot de 4 trophées','1 glory per 4 trophies','1 gloria ogni 4 trofei'],
  forts:['2 gloire par lieu [[forteresse]] avec votre cube','2 glory per [[forteresse]] location with your cube','2 gloria per luogo [[forteresse]] con un tuo cubetto'],pure:['4 gloire sans Corruption, 2 avec une seule','4 glory with no Corruption, 2 with only one','4 gloria senza Corruzione, 2 con una sola'],forests:['1 gloire par lieu [[foret]] avec votre cube','1 glory per [[foret]] location with your cube','1 gloria per luogo [[foret]] con un tuo cubetto'],foes:['2 gloire par Nazgûl ou chef vaincu','2 glory per Nazgûl or chief defeated','2 gloria per Nazgûl o capo sconfitto'],bastion:['2 gloire par lieu avec 2 de vos cubes','2 glory per location with 2 of your cubes','2 gloria per luogo con 2 tuoi cubetti']};
 const boardKey=(h,k,i)=>k==='voy'?EPR[h][i]:k==='her'&&i===2?LEGS[h]:null,boardTx=(h,k,i)=>{const b=boardKey(h,k,i);return b?BTX[b][LI()]:T().prog[PROGK[k][i]]};
@@ -211,7 +211,7 @@ genTx(Object.keys(SH));
 // c : coût · e : effet (étapes du moteur) · v : intérêt pour l'IA
 const ENC={
  eagles:{loc:'carrock',c:'I',e:[{op:'tele'}],v:3,a:'gandalf_gwaihir',n:['Les Aigles du Carrock','Eagles of the Carrock','Le Aquile del Carroccio'],tx:["Placez votre héros sur n'importe quel lieu, sauf Dol Guldur.",'Place your hero on any location except Dol Guldur.','Metti il tuo eroe su un luogo qualsiasi, tranne Dol Guldur.']},
- feast:{loc:'beorn',c:'I',e:[{op:'heal',n:9},{op:'draw',n:1}],v:4,a:'beo6',n:['La table de Beorn',"Beorn's Table",'La tavola di Beorn'],tx:['Regagnez toute votre Vie et piochez 1 carte.','Recover all your Life and draw 1 card.','Recupera tutta la Vita e pesca 1 carta.']},
+ feast:{loc:'beorn',c:'I',e:[{op:'heal',n:9},{op:'draw',n:1}],v:4,a:'beo6',n:['La table de Beorn',"Beorn's Table",'La tavola di Beorn'],tx:['Regagnez tous vos ❤ et piochez 1 carte.','Recover all your ❤ and draw 1 card.','Recupera tutti i tuoi ❤ e pesca 1 carta.']},
  traders:{loc:'gue',c:'I',e:[{op:'trim'},{op:'draw',n:1}],v:5,a:'aragorn_friends',n:['Marchands du Vieux Gué','Traders at the Old Ford','Mercanti del Vecchio Guado'],tx:['Retirez du jeu 1 carte de votre main ou de votre défausse, puis piochez 1 carte.','Remove 1 card in your hand or discard pile from the game, then draw 1 card.','Rimuovi dal gioco 1 carta dalla mano o dagli scarti, poi pesca 1 carta.']},
  gleam:{loc:'iris',c:'S',e:[{op:'draw',n:3},{op:'eye'}],v:5,a:'aragorn_barahir',n:['Un éclat dans les roseaux','A Gleam in the Reeds','Un bagliore tra le canne'],tx:['Piochez 3 cartes et prenez le jeton Œil.','Draw 3 cards and take the Eye token.','Pesca 3 carte e prendi il segnalino Occhio.']},
  mirror:{loc:'lorien',c:'S',e:[{op:'recall'},{op:'draw',n:1}],v:5,a:'gal4',n:['Le Miroir de Galadriel','The Mirror of Galadriel','Lo Specchio di Galadriel'],tx:['Reprenez en main 1 carte de votre défausse, puis piochez 1 carte.','Take 1 card from your discard pile into your hand, then draw 1 card.','Riprendi in mano 1 carta dagli scarti, poi pesca 1 carta.']},

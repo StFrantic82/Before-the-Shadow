@@ -66,9 +66,9 @@ RECNAME.men=['Hommes des Bois','Woodmen','Uomini dei Boschi'];RECSYM.men='🪓';
 Object.assign(ARTMAP,{men1:['banner','hero'],men2:['bow','elf'],men3:['campfire','beo'],men4:['wanderer','elf'],men5:['axe','elf'],men6:['shield','dep'],men7:['lembas','elf'],men8:['chest','beo']});
 Object.assign(ENC,{
  beacon1:{sc:1,loc:'haut',c:'C',e:[{op:'defeat',n:2,range:1,adjOnly:1,only:'orc'}],v:5,a:'men3',n:["Le feu d'alarme",'The Alarm Beacon','Il fuoco d’allarme'],tx:['Vainquez 2 [[orc]] sur un lieu voisin.','Defeat 2 [[orc]] on a neighbouring location.','Sconfiggi 2 [[orc]] su un luogo vicino.']},
- goats1:{sc:1,loc:'haut',c:'S',e:[{op:'mv',n:4}],v:3,a:'aragorn_path',n:['Le sentier de chèvres','The Goat Track','Il sentiero delle capre'],tx:['Déplacez-vous de 4 pas.','Move 4 steps.','Muoviti di 4 passi.']},
+ goats1:{sc:1,loc:'haut',c:'S',e:[{op:'mv',n:4}],v:3,a:'aragorn_path',n:['Le sentier de chèvres','The Goat Track','Il sentiero delle capre'],tx:['[[mv4]].','[[mv4]].','[[mv4]].']},
  eagles1:{sc:1,loc:'aire',c:'I',e:[{op:'tele'}],v:3,a:'gandalf_gwaihir',n:['Le vol des Aigles','Flight of the Eagles','Il volo delle Aquile'],tx:["Placez votre héros sur n'importe quel lieu, sauf Goblinville.",'Place your hero on any location except Goblin-town.','Metti il tuo eroe su un luogo qualsiasi, tranne la Città dei Goblin.']},
- honey1:{sc:1,loc:'carrock',c:'S',e:[{op:'heal',n:3}],v:3,a:'beo7',n:['Le miel sauvage','Wild Honey','Il miele selvatico'],tx:['+3 Vie.','+3 Life.','+3 Vita.']},
+ honey1:{sc:1,loc:'carrock',c:'S',e:[{op:'heal',n:3}],v:3,a:'beo7',n:['Le miel sauvage','Wild Honey','Il miele selvatico'],tx:['+3 ❤.','+3 ❤.','+3 ❤.']},
  traders1:{sc:1,loc:'gue',c:'I',e:[{op:'trim'},{op:'draw',n:1}],v:5,a:'aragorn_friends',n:['Marchands du Vieux Gué','Traders at the Old Ford','Mercanti del Vecchio Guado'],tx:ENC.traders.tx},
  ferry1:{sc:1,loc:'gue',c:'I',e:[{op:'river'},{op:'draw',n:1}],v:4,a:'elf8',n:['Le passeur du Gué','The Ferryman','Il traghettatore'],tx:["Allez sur n'importe quel autre lieu [[riviere]], puis piochez 1 carte.",'Go to any other [[riviere]] location, then draw 1 card.','Vai in qualsiasi altro luogo [[riviere]], poi pesca 1 carta.']},
  feast1:{sc:1,loc:'beorn',c:'I',e:[{op:'heal',n:9},{op:'draw',n:1}],v:4,a:'beo6',n:ENC.feast.n,tx:ENC.feast.tx},
