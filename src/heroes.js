@@ -7,7 +7,7 @@ Object.assign(HEROES,{
 
 // prise en main, de 1 à 3
 {const d={aragorn:1,legolas:1,gimli:2,eowyn:2,boromir:2,bilbo:2,gandalf:3,galadriel:3,saruman:3};for(const h in d)HEROES[h].dif=d[h];for(const h of['gimli','galadriel']){const x=HEROES[h];delete HEROES[h];HEROES[h]=x;x.ext=1}{const x=HEROES.saruman;delete HEROES.saruman;HEROES.saruman=x;x.ext=2}HEROES.aragorn.lots=[6,5,4];HEROES.eowyn.lots=[4,4,3,3]}
-const extTx=h=>HEROES[h].ext===1?T().ext:['extension','expansion','espansione'][LI()];
+const extTx=h=>HEROES[h].ext===1?T().ext:['extension Rohan','Rohan expansion','espansione Rohan'][LI()];
 const difTx=h=>'●'.repeat(HEROES[h].dif)+'○'.repeat(3-HEROES[h].dif);
 Object.assign(DECKS,{
  saruman:[
