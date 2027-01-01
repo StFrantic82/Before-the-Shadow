@@ -29,7 +29,7 @@ const S2VIA=/*V2*/{"thranduil-esgaroth": [404, 158, 433, 158, 570, 148, 600, 148
 const S2EDGES=['thranduil-esgaroth','thranduil-monts','thranduil-route','esgaroth-lisiere','monts-lisiere','route-monts','monts-etroits','route-etroits','etroits-dolguldur','dolguldur-celebrant','celebrant-emyn','celebrant-brunes','lisiere-brunes','brunes-emyn','brunes-marais','emyn-marais'];
 const S3EDGES=['annuminas-fornost','fornost-carndum','carndum-etten','fornost-bree','bree-amonsul','fornost-amonsul','amonsul-etten','amonsul-pont','etten-pont','pont-fondcombe','etten-fondcombe','bree-galgals','annuminas-galgals','galgals-tharbad','bree-tharbad','tharbad-pont'];
 // réglages
-const S2MOVES=3,S3MOVES=5,HUNTSTEP=1,HUNTF=4,ARCEND=6,ARCLOST=5,ARCMAX=2,CAPTC='IS?',TRACKC='S??',SEEKC='S?';
+const S2MOVES=4,S3MOVES=6,HUNTSTEP=1,HUNTF=6,ARCEND=8,ARCLOST=5,ARCMAX=2,CAPTC='IS?',TRACKC='S??',SEEKC='S?';
 // Gollum (marqueur 1) est caché au sud, parmi les marqueurs 1 à 4
 const S2SOUTH=['celebrant','brunes','emyn','marais'];
 const ARCH0={fornost:4,annuminas:3,amonsul:2,galgals:2,tharbad:1},ARCT=n=>Math.ceil(n/4)-1; // 1-4 Annales, 5-8 Cartes, 9-12 Généalogies
@@ -106,7 +106,7 @@ REC.lac=[
  ['lac8',c('Smoked Fish','item',1,'S',[{op:'heal',n:3}],{cost:1,gl:1})]];
 REC.riv=[
  ['riv1',c('Glorfindel','char',2,'CC',[{op:'gain',g:{C:2}},big(2)],{cost:5,gl:3})],
- ['riv2',c('Elrond Half-elven','char',1,'SS',[{op:'face',act:'discard',n:2}],{cost:4,gl:2})],
+ ['riv2',c('Erestor, Chief Counsellor','char',1,'SS',[{op:'face',act:'discard',n:2}],{cost:4,gl:2})],
  ['riv3',c('Erestor’s Lore','event',1,'S',[{op:'thrDisc',n:2}],{cost:3,gl:2})],
  ['riv4',c('Noldor Blade','item',1,'C',[big(4)],{cost:3,gl:1})],
  ['riv5',c('Elven Riders','char',3,'C',[{op:'mv',n:4,if:['sauvage','passage']}],{cost:2,gl:1})],
@@ -124,7 +124,7 @@ REC.dun=[
  ['dun8',c('At the Prancing Pony','event',1,'I',[{op:'gain',g:{I:2},if:['colonie']},{op:'draw',n:1,if:['colonie']}],{cost:1,gl:1})]];
 for(const d of['lac','riv','dun'])for(const[k,x]of REC[d]){x.d=d;CARDS[k]=x}
 Object.assign(RECNAME,{lac:['Hommes du Lac','Men of the Lake','Uomini del Lago'],riv:['Fondcombe','Rivendell','Gran Burrone'],dun:['Dúnedain du Nord','Dúnedain of the North','Dúnedain del Nord']});
-Object.assign(RECSYM,{lac:'🐟',riv:'🏠',dun:'✶'});
+Object.assign(RECSYM,{lac:'🐟',riv:'🏠',dun:'🧭'});
 Object.assign(ARTMAP,{lac1:['banner','hero'],lac2:['bow','dep'],lac3:['bow','elf'],lac4:['chest','beo'],lac5:['boat','elf'],lac6:['shield','dep'],lac7:['chest','hero'],lac8:['lembas','beo'],riv1:['sword','gal'],riv2:['star','gal'],riv3:['scroll','gal'],riv4:['sword','dep'],riv5:['wanderer','elf'],riv6:['hall','gal'],riv7:['lembas','gal'],riv8:['star','hero'],dun1:['star','hero'],dun2:['wanderer','elf'],dun3:['shield','hero'],dun4:['sword','hero'],dun5:['wanderer','dep'],dun6:['cloak','elf'],dun7:['road','dep'],dun8:['inn','beo']});
 /* ---------- Rencontres ---------- */
 const TXE={mv4:['Déplacez-vous de 4 pas.','Move 4 steps.','Muoviti di 4 passi.'],mv5:['Déplacez-vous de 5 pas.','Move 5 steps.','Muoviti di 5 passi.'],def2:ENC.hunters2.tx,def3:['Vainquez 3 ennemis, sur votre lieu ou un lieu voisin.','Defeat 3 enemies on your location or a neighbouring one.','Sconfiggi 3 nemici, sul tuo luogo o su uno vicino.'],draw2:ENC.caravan.tx,cel:ENC.cellars.tx,mir:ENC.mirror.tx,trd:ENC.traders.tx,rad:ENC.radagast.tx,feast:ENC.feast.tx,ferry:ENC.ferry1.tx,cave:ENC.cave.tx,gleam:ENC.gleam.tx,gleam1:ENC.gleam1.tx,

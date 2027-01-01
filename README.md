@@ -6,7 +6,7 @@ Un jeu de **Simone Luciani & Matthieu Verdier** · 2 à 4 joueurs · 14 ans et +
 
 Prototype jouable d'un jeu de société de deckbuilding et d'aventure en Terre du Milieu, entre 2951 et 3018 du Troisième Âge. Le Conseil Blanc envoie ses héros contenir l'Ombre, mais chacun brigue la gloire.
 
-**Scénarios jouables :** 1. Les Orques des Monts Brumeux (★☆☆☆☆), une course entre héros sans défaite possible, idéale pour apprendre ; 2. La Traque de Gollum (★★☆☆☆), retrouver Gollum et le livrer à Thranduil avant les Chasseurs ; 3. Les Archives de Fornost (★★★☆☆), sauver 6 archives avant que l'ombre d'Angmar n'en détruise 5 ; 4. Assaut sur Dol Guldur (★★★★☆), contenir le Rituel du Nécromancien et mener l'Assaut du Conseil Blanc. Vous jouez un héros contre 1 à 3 héros menés par l'IA, ou en ligne.
+**Scénarios jouables :** 1. Les Orques des Monts Brumeux (★☆☆☆☆), une course entre héros sans défaite possible, idéale pour apprendre ; 2. La Traque de Gollum (★★☆☆☆), retrouver Gollum et le livrer à Thranduil avant les Chasseurs ; 3. Les Archives de Fornost (★★★☆☆), sauver 8 archives avant que l'ombre d'Angmar n'en détruise 5 ; 4. Assaut sur Dol Guldur (★★★★☆), contenir le Rituel du Nécromancien et mener l'Assaut du Conseil Blanc. Vous jouez un héros contre 1 à 3 héros menés par l'IA, ou en ligne.
 
 ## Jouer
 
@@ -22,7 +22,8 @@ Ouvre `index.html` dans un navigateur, ou utilise le lien GitHub Pages ci-dessus
 - **Héros** : Aragorn, Gandalf, Legolas, Éowyn (boîte de base) et Gimli (extension Moria). Decks de 12 cartes (Personnages, Objets, Événements), plateau du héros, piste de trophées, missions personnelles et mission secrète.
 - **Icônes** : ⚔️ Combat, 👑 Influence, 📜 Sagesse, 🌿 Vigilance (passive), 💍 Anneau (n'importe quelle icône).
 - **Decks Alliés** : Béornides, Elfes sylvains, Galadhrim (8 cartes chacun, coût en Influence, chaque carte rapporte 1 à 3 gloire).
-- **Deck Ombre** : 6 cartes communes à tous les scénarios + 26 cartes propres au scénario (17 illustrations : Ennemis et Traîtrises en double) + ses Mouvements de l'Ombre.
+- **Héros** : boîte de base Aragorn ●○○, Legolas ●○○, Éowyn ●●○, Boromir ●●○, Bilbo ●●○, Gandalf ●●● ; extension Moria Gimli ●●○ et Galadriel ●●●. Chaque deck compte 12 cartes, dont 1 carte qui reste en jeu.
+- **Deck Ombre** : 6 cartes communes à tous les scénarios + 26 cartes propres au scénario (17 illustrations : Ennemis et Traîtrises en double) + ses Mouvements de l'Ombre, les mêmes à 2, 3 et 4 joueurs.
 - **Cartes Rencontre** : 12 occasions uniques (44 × 68 mm). 3 sont révélées, chacune sur l'emplacement de son lieu ; le héros qui en résout une la glisse sous son plateau (1, 2, 4 ou 6 gloire) et la suivante est révélée.
 - **Ennemis** : orques (cubes rouges), araignées (cubes noirs), Nazgûl, Troll des collines, Capitaine de Dol Guldur.
 - **Fin de partie** : défaite collective si le Rituel s'achève ; sinon décompte de gloire (plateau, trophées, Nazgûl, chef, cartes recrutées, mission secrète, moins la Corruption).
