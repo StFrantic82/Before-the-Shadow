@@ -40,9 +40,11 @@ function renderMap(){const p=P(),human=!p.ai;
   for(let i=0;i<mx;i++){const y=bot-(i+1)*st+3,on=i<G.rit,last=i===mx-1;s+=`<rect x="${x}" y="${y}" width="${w}" height="${st-6}" rx="5" fill="${on?'#7a1f6b':'#fffaf0'}" stroke="${last?'#b0302a':'#8b6a3e'}" stroke-width="${last?3:1.5}"/><text x="${x+w/2}" y="${y+(st-6)/2+4}" text-anchor="middle" font-size="12" font-weight="700" fill="${on?'#fff':'#5a3d1e'}">${last?'☠':i+1}</text>`}
   s+='</g>'}
  s+='</svg>';
- $('map').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${T().map}</h3><span class="note">${T().mapNote}</span></div>`+s+recRow();
+ $('map').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${T().map}</h3><span class="note">${T().mapNote}</span></div>`+`<div class="mapwrap">${s}${recSlots()}</div>`;
  $('map').querySelectorAll('.loc').forEach(g=>{const go=()=>{const l=g.dataset.l;if(reach.includes(l)&&l!==P().loc)travel(l);else if(!isDot(l)){G.sel=l;renderHere()}};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
 
+const RSLOT={beorn:{x:300,y:2,o:'top left'},thranduil:{x:808,y:158,o:'top right'},lorien:{x:22,y:380,o:'bottom left'}};
+function recSlots(){const X=T();return Object.keys(RECLOC).map(l=>{const d=RECLOC[l],deck=G.rec[d],S=RSLOT[l];return `<div class="mslot" style="left:${S.x/10}%;top:${S.y/6.5}%;--o:${S.o}" title="${esc(RECNAME[d][LI()]+' · '+LN(l)+' · '+deck.length+' '+X.cardsW)}"><div class="mh">${RECSYM[d]} ${deck.length}</div>${deck.length?cardHTML(deck[0],''):'<div class="mempty">—</div>'}</div>`}).join('')}
 function recRow(){const X=T();return `<div class="recrow">${Object.keys(RECLOC).map(l=>{const d=RECLOC[l],deck=G.rec[d];return `<div class="recslot"><div class="rech">${RECSYM[d]} <b>${esc(RECNAME[d][LI()])}</b><br><span class="note">${esc(LN(l))} · ${deck.length} ${esc(X.cardsW)}</span></div>${deck.length?cardHTML(deck[0],''):`<p class="note">—</p>`}</div>`}).join('')}</div>`}
 function locInfo(l){const X=T(),out=[];const c=cubesAt(l);
  if(c.r)out.push(`<p>🟥 ${c.r} ${esc(X.orcsW)}</p>`);if(c.b)out.push(`<p>⬛ ${c.b} ${esc(X.blkW)}</p>`);
