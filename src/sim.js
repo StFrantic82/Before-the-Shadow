@@ -3,7 +3,7 @@ const fs=require('fs'),d=__dirname+'/';const N=+process.argv[2]||100;
 const rd=f=>fs.readFileSync(d+f,'utf8');
 let Q=[];const st=(f)=>{Q.push(f);return 1};
 const src=['text.js','reuse.js','data.js','engine.js'].map(rd).join('\n');
-const pre=`const NET={on:false};const drives=()=>true,mine=()=>false,location={hash:'#fast'},localStorage={getItem:()=>null,setItem(){}};const document={getElementById:()=>({classList:{contains:()=>false}})};let tutoPending=false;let clearTimeout=()=>{};
+const pre=`const glo=()=>'',foot=()=>'',fxBox=()=>'';const NET={on:false};const drives=()=>true,mine=()=>false,location={hash:'#fast'},localStorage={getItem:()=>null,setItem(){}};const document={getElementById:()=>({classList:{contains:()=>false}})};let tutoPending=false;let clearTimeout=()=>{};
 function briefing(){beginTurn()}function recStat(){}
 function render(){if(G&&!G.over)scheduleAI()}
 function modal(t,h,opts){let b=opts[0];for(const o of opts)if((o.s??-1e9)>(b.s??-1e9))b=o;setTimeout(()=>b.f())}

@@ -4,7 +4,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 let UID=1;const mk=key=>({u:UID++,k:key});
 let G=null,aiTimer=null;const AIDELAY=location.hash==='#fast'?5:550;
 const P=()=>G.players[G.cur];
-const log=(k,o)=>{const s=T().L[k];G.log.unshift(s?fmt(s,o):k);if(G.log.length>160)G.log.pop()};
+const log=(k,o)=>{const s=T().L[k];G.log.unshift(plain(s?fmt(s,o):k));if(G.log.length>160)G.log.pop()};
 const bfs=(from,pred)=>{const seen={[from]:null},q=[from];while(q.length){const a=q.shift();if(pred(a))return{loc:a,prev:seen};for(const b of ADJ[a])if(!(b in seen)){seen[b]=a;q.push(b)}}return null};
 const pathTo=(a,b)=>{const r=bfs(a,x=>x===b);if(!r)return[a];const out=[b];let c=b;while(r.prev[c]!==null){c=r.prev[c];out.unshift(c)}return out};
 const dist=(a,b)=>pathTo(a,b).length-1;
@@ -31,7 +31,7 @@ function newGame(seats){
  const np=seats.length,moves={2:5,3:3,4:2}[np];
  const sh=[];for(const k in SH){if(k==='move')continue;for(let i=0;i<(SH[k].x||1);i++)sh.push(k)}for(let i=0;i<moves;i++)sh.push('move');
  const sec=shuffle(SECRETS.map(s=>s.k));
- G={lang:LANG,v:7,ev:[],evq:[],players:seats.map((s,i)=>({name:s.name||HEROES[s.hero].n,hero:s.hero,ai:s.ai,col:s.col??i,loc:'gue',hp:HEROES[s.hero].hp,deck:starter(s.hero),hand:[],discard:[],played:[],gone:[],face:[],stars:0,cu:{voy:0,end:0,her:0},mk:{},tr:{voy:0,end:0,her:0},per:0,trophies:0,naz:0,chief:0,troll:0,thrDone:0,recDone:0,ritDone:0,steps:0,seen:['gue'],secret:sec[i],nazDone:0,decisive:0})),
+ G={lang:LANG,v:8,ev:[],evq:[],players:seats.map((s,i)=>({name:s.name||HEROES[s.hero].n,hero:s.hero,ai:s.ai,col:s.col??i,loc:'gue',hp:HEROES[s.hero].hp,deck:starter(s.hero),hand:[],discard:[],played:[],gone:[],face:[],stars:0,cu:{voy:0,end:0,her:0},mk:{},tr:{voy:0,end:0,her:0},per:0,trophies:0,enc:[],naz:0,chief:0,troll:0,thrDone:0,recDone:0,ritDone:0,steps:0,seen:['gue'],secret:sec[i],nazDone:0,decisive:0})),
   cur:0,round:1,shadow:shuffle(sh),shDiscard:[],cubes:{etroits:{r:2,b:0},route:{r:1,b:0}},naz:[],chief:null,trolls:[],threats:[],thrRes:[],enc:shuffle(Object.keys(ENC)),encOn:[],eye:0,corrupt:['dolguldur','etroits'],rit:0,moves:0,open:false,step:0,blocks:{},
   rec:{beo:shuffle(REC.beo.map(x=>mk(x[0]))),elf:shuffle(REC.elf.map(x=>mk(x[0]))),gal:shuffle(REC.gal.map(x=>mk(x[0])))},log:[],turn:null,phase:'shadow',over:null};
  refillEnc();
@@ -48,7 +48,8 @@ function beginTurn(){const p=P();G.turn=freshTurn();G.phase='shadow';G.sel=null;
 function revealNext(){if(G.over)return render();if(G.evq.length)return ritEvent(G.evq.shift(),revealNext);const p=P();if(!p.face.length){G.phase='main';return render()}
  const k=p.face.shift();render();resolveShadow(k,()=>{checkEnd();if(G.over)return render();revealNext()})}
 function vig(p){return(hasB(p,'vig')?1:0)+p.hand.reduce((s,c)=>s+CARDS[c.k].i.filter(x=>x==='V'||x==='R').length,0)}
-function shadowCardHTML(k){const S=SH[k],X=T();return `<div class="shcard ty-${S.t}"><div class="art sart">${art(SHART[k]||'sh_move',SN(k))}</div><div class="tt">${esc(SN(k))}</div><div class="ty">${esc(SHT[S.t][LI()])}${S.sc?' · 👁':''}</div><p>${shText(k)}</p></div>`}
+const SHCOL={mov:'#7a1f6b',tre:'#2b2418',thr:'#8a5f14',ene:'#8e2a2a'};
+function shadowCardHTML(k){const S=SH[k];return `<div class="shcard ty-${S.t}"><div class="art sart">${art(SHART[k]||'sh_move',SN(k))}</div>${glo(S.gl||0)}<div class="tt">${esc(SN(k))}</div>${fxBox(shText(k),'p')}${foot(SHT[S.t][LI()],S.sc?'eye':'moon',SHCOL[S.t])}</div>`}
 function resolveShadow(k,done){const p=P(),S=SH[k],X=T(),title=SHT[S.t][LI()];
  const fin=()=>{if(S.t!=='thr'&&k!=='troll')G.shDiscard.push(k);done()};
  const show=(extra,opts)=>modal(title,shadowCardHTML(k)+emo(extra||''),opts||[{l:X.ok,f:fin}]);
@@ -82,8 +83,8 @@ function applyEne(k){const p=P();
  if(k==='scouts'){addCubes(p.loc,'r',1);for(const a of neighLocs(p.loc))addCubes(a,'r',1)}
  if(k==='rider'){if(G.naz.length<nazMax()){G.naz.push('dolguldur');log('nazIn')}}
  if(k==='troll'){const l='monts';G.trolls.push(l);G.trollHp=G.trollHp||{};G.trollHp[l]=5;log('trollIn',{l:LN(l)})}}
-// Rencontres visibles : 1 par joueur + 1 ; un lieu ne porte qu'une petite carte (Menace ou Rencontre)
-const encMax=()=>G.players.length+1;
+// 3 Rencontres visibles ; un lieu ne porte qu'une petite carte (Ombre ou Rencontre) ; emplacement occupé : la Rencontre repasse sous sa pioche
+const encMax=()=>3;
 function refillEnc(){let n=G.enc.length;while(n-->0&&G.encOn.length<encMax()){const k=G.enc.shift(),l=ENC[k].loc;if(G.threats.some(t=>t.loc===l)||G.encOn.some(x=>ENC[x].loc===l))G.enc.push(k);else G.encOn.push(k)}}
 function addCubes(l,col,n){if(!l||l==='dolguldur'&&col==='b')return;const c=G.cubes[l]||(G.cubes[l]={r:0,b:0});c[col]+=n;log(col==='r'?'orcsAt':'spidersAt',{n,l:LN(l)});
  if(c.r>=6){c.r=0;ritUp();if(!G.corrupt.includes(l)&&!isDot(l))G.corrupt.push(l);log('overrun',{l:LN(l)});checkEnd()}}
@@ -249,7 +250,7 @@ function optionsAt(l,p){const X=T(),O=[],t=G.turn||freshTurn();const cor=G.corru
  if(l==='dolguldur')O.push({key:'rit',lab:X.ritA,sub:X.ritS,cost:['S','S','C','?'],no:!canRit(),v:canRit()?9:0,once:1,fn:()=>{G.shDiscard.splice(G.shDiscard.indexOf('move'),1);p.ritDone++;log('ritDown',{p:PN(p)});gainDeed(1,render)}});
  if(l==='rhosgobel'&&!thrIn('rhos')&&!cor)O.push({key:'rad',lab:X.radA,sub:X.radS,cost:['S','S'],v:4,once:1,fn:()=>{p.ritDone++;runSteps([{op:'top',n:3}],render)}});
  // Rencontre
- if(!scen&&!cor)for(const k of G.encOn)if(ENC[k].loc===l)O.push({key:'enc:'+k,lab:ENC[k].n[LI()],sub:ENC[k].tx[LI()],cost:ENC[k].c.split(''),v:ENC[k].v+(k==='feast'&&p.hp<=2?5:0),fn:()=>{G.encOn=G.encOn.filter(x=>x!==k);log('encL',{p:PN(p),n:ENC[k].n[LI()]});runSteps(ENC[k].e.slice(),()=>{refillEnc();render()})}});
+ if(!scen&&!cor)for(const k of G.encOn)if(ENC[k].loc===l)O.push({key:'enc:'+k,lab:ENC[k].n[LI()],sub:ENC[k].tx[LI()],cost:ENC[k].c.split(''),v:ENC[k].v+(k==='feast'&&p.hp<=2?5:0),fn:()=>{G.encOn=G.encOn.filter(x=>x!==k);p.enc.push(k);log('encL',{p:PN(p),n:ENC[k].n[LI()]});runSteps(ENC[k].e.slice(),()=>{refillEnc();render()})}});
  if(G.open&&G.step<3){const ok=G.step===0?isFort(l)&&!cor:l==='dolguldur'&&(G.step===1?!cubesAt(l).r:G.chiefDown);
   if(ok)O.push({key:'st'+(G.step+1),lab:X['st'+(G.step+1)],sub:X['stS'+(G.step+1)]+' · '+X.shared,cost:STEPCOST[G.step].split(''),v:10+(G.step===2?10:0),fn:()=>doStep(p)})}
  return O}
