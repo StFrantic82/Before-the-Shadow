@@ -27,7 +27,7 @@ const TROLLK=()=>SC===1?'grand':'troll';
 const CORMAX=24;
 const addCor=(p,why)=>{if(G&&G.players.reduce((s,q)=>s+corruptCount(q),0)>=CORMAX)return;p.discard.push(mk('cor'));if(G){G.corSrc=G.corSrc||{};G.corSrc[why||'?']=(G.corSrc[why||'?']||0)+1}};
 // seul réglage selon le nombre de joueurs : m Mouvements de l'Ombre
-const BAL={2:{m:5},3:{m:3},4:{m:3}},S1MOVES=4;
+const BAL={2:{m:4},3:{m:3},4:{m:3}},S1MOVES=4;
 const ritMax=()=>11;
 const thrNeed=()=>4;
 const nazMax=()=>SC===1?0:3;
