@@ -105,11 +105,11 @@ const fill=(o,s)=>{if(Array.isArray(o)){o.length=0;o.push(...s)}else{for(const k
 const copy=o=>Array.isArray(o)?[...o]:{...o};
 // seuls les lieux où une Menace peut se poser ont un emplacement imprimé
 const thrAt=n=>Object.keys(SH).filter(k=>SH[k].sc===n&&SH[k].t==='thr').map(k=>SH[k].where);
-function setScen(n){n=[1,2,3].includes(n)?n:4;const tab=SCTAB();if(!SNAP[4]){SNAP[4]={};for(const k in tab)SNAP[4][k]=copy(tab[k])}
+function setScen(n){n=[1,2,3,5].includes(n)?n:4;const tab=SCTAB();if(!SNAP[4]){SNAP[4]={};for(const k in tab)SNAP[4][k]=copy(tab[k])}
  if(n===SC)return;SC=n;
  if(SNAP[n]){for(const k in tab)fill(tab[k],SNAP[n][k]);return}
  if(n>1){const D=SCD[n],L={};for(const k in D.locs){const o=D.locs[k];L[k]={...o,z:'vallee',cat:o.t==='forteresse'?'fort':o.t==='foyer'?'ombre':'base'}}
-  fill(LOCS,L);fill(VIA,D.via);fill(EDGES,(n===2?S2EDGES:S3EDGES).filter(k=>D.via[k]).map(k=>k.split('-')));fill(RECLOC,D.rec);buildDots();
+  fill(LOCS,L);fill(VIA,D.via);fill(EDGES,(D.edges||(n===2?S2EDGES:S3EDGES)).filter(k=>D.via[k]).map(k=>k.split('-')));fill(RECLOC,D.rec);buildDots();
   if(tab.RSLOT){fill(RSLOT,D.rs);fill(THSLOT,Object.fromEntries(Object.keys(D.locs).filter(k=>thrAt(n).includes(k)).map(k=>[k,[D.locs[k].x+(D.left.includes(k)?-92:34),D.locs[k].y-68]])));fill(ASS,D.ass)}
   SNAP[n]={};for(const k in tab)SNAP[n][k]=copy(tab[k]);return}
  const L={};for(const k in S1LOCS){const o=S1LOCS[k];L[k]={...o,z:'vallee',cat:o.t==='forteresse'?'fort':o.t==='foyer'?'ombre':'base'}}

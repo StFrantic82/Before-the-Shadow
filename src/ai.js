@@ -78,6 +78,7 @@ function unknown(me){const o=G.players.filter(p=>p!==me),known=me.deck.filter(c=
  for(const q of o){const h=q.hand.length,a=shuffle([...q.hand,...q.deck]);q.hand=a.splice(0,h);q.deck=a}
  shuffle(G.enc);for(const d in G.rec){const r=G.rec[d];if(r.length>2)G.rec[d]=[r[0],...shuffle(r.slice(1))]}
  const ns=shuffle(G.lairs.map(x=>x.n));G.lairs.forEach((x,i)=>{x.n=ns[i]});
+ if(SC===5){const k=Object.keys(G.arch),v=shuffle(k.flatMap(l=>G.arch[l]));for(const l of k)G.arch[l]=v.splice(0,G.arch[l].length)}
  if(G.mrk&&SC===2){for(const g of[S2SOUTH,Object.keys(G.mrk).filter(l=>!S2SOUTH.includes(l))]){const k=g.filter(l=>G.mrk[l]!=null),v=shuffle(k.map(l=>G.mrk[l]));k.forEach((l,i)=>{G.mrk[l]=v[i]})}}
  const ss=shuffle(SECRETS.map(s=>s.k).filter(k=>k!==me.secret));o.forEach((q,i)=>{q.secret=ss[i]})}
 /* ---------- juger une position ---------- */
@@ -95,12 +96,13 @@ function feat(me){const i0=G.players.indexOf(me),o=G.players.filter(q=>q!==me),s
  if(SC===4){g[0]=G.rit/12;g[1]=G.open?1:0;g[2]=G.step/3;g[3]=G.open?(G.chiefHp||0)/8:1;g[4]=G.chiefDown?1:0;g[5]=me.steps/3;g[6]=(G.rit/12)**3;g[7]=dist(me.loc,'dolguldur')/10;g[8]=me.chief}
  if(SC===2){const me_='p'+i0,c=/^p\d$/.test(G.gol||'');g[0]=G.gol?0:1;g[1]=G.gol===me_?1:0;g[2]=c&&G.gol!==me_?1:0;g[3]=G.gol==='h'?1:0;g[4]=G.gol==='done'?1:0;g[5]=Object.keys(G.mrk).length/8;const gl=golLoc();g[6]=gl?dist(me.loc,gl)/10:0;g[7]=G.hunt&&gl?dist(G.hunt,gl)/10:0;g[8]=G.hunt?1:0;g[9]=gl&&c?dist(gl,'thranduil')/12:1;g[10]=G.gol==='h'?dist(G.hunt,FOY())/10:1;g[11]=me.decisive?1:0}
  if(SC===3){g[0]=delivered()/8;g[1]=G.lost.length/5;g[2]=me.arch.length/3;g[3]=me.deliv.length/4;g[4]=arcSets(me);g[5]=me.arch.length?dist(me.loc,'fondcombe')/12:0;g[6]=Object.values(G.arch).reduce((a,x)=>a+x.length,0)/12;g[7]=bare().length/5;g[8]=(G.lost.length/5)**3;g[9]=o.reduce((a,q)=>a+q.arch.length,0)/4}
+ if(SC===5){const od=Object.keys(G.cubes).filter(l=>G.cubes[l].r).map(l=>dist(l,COLL));g[0]=delivered()/6;g[1]=G.lost.length/4;g[2]=me.arch.length/3;g[3]=me.deliv.length/4;g[4]=trVal(me)/8;g[5]=me.arch.length?dist(me.loc,COLL)/12:0;g[6]=Object.values(G.arch).reduce((a,x)=>a+x.length,0)/12;g[7]=od.length?Math.min(...od)/8:1;g[8]=(G.lost.length/4)**3;g[9]=o.reduce((a,q)=>a+q.arch.length,0)/4;g[10]=me.arch.reduce((a,n)=>a+TRV(n),0)/6}
  if(SC===1){g[0]=G.lairs.length/6;g[1]=s.lair/5;g[2]=s.maj/8;g[3]=Math.max(...G.players.map(q=>q.stars))/7;g[4]=me.stars/7;g[5]=Math.min(...Object.values(G.rec).map(r=>r.length))/8;g[6]=me.lairs.length/3}
- return[...f,...g,...HKS.map(h=>h===me.hero?1:0)]}
+ return[...f,...g,...Array.from({length:24},(_,i)=>HKS[i]===me.hero?1:0)]} // 24 places : de la marge pour les héros à venir
 // utilité d'une fin de partie : perdre tous ensemble = 0 ; gagner compte plus que l'écart de gloire
 function utility(i){if(G.over&&G.over.lost)return 0;const R=ranking(),me=R.find(r=>r.i===i),b=R.find(r=>r.i!==i);return .3+.5*(R[0].i===i?1:0)+.2*Math.min(1,Math.max(0,(me.s.total-b.s.total+12)/24))}
 function judge(i){if(G.over)return utility(i);const N=typeof NETW!=='undefined'&&NETW[SC],p=G.players[i];if(!N)return(pubScore(p)+score(p).sec+p.stars*.8+p.hp*.3)/60;
- const x=feat(p);let a=x;for(let k=0;k<N.length;k++){const{w,b}=N[k],o=new Array(b.length);for(let j=0;j<b.length;j++){let s=b[j];const r=w[j];for(let q=0;q<a.length;q++)s+=r[q]*a[q];o[j]=k<N.length-1?(s>0?s:0):s}a=o}return a[0]}
+ const x=feat(p);let a=x;for(let k=0;k<N.length;k++){const{w,b}=N[k],o=new Array(b.length);for(let j=0;j<b.length;j++){let s=b[j];const r=w[j];for(let q=0;q<r.length;q++)s+=r[q]*a[q];o[j]=k<N.length-1?(s>0?s:0):s}a=o}return a[0]}
 /* ---------- chercher le meilleur tour ---------- */
 function simTurn(snap,z,left=1){const me=JSON.parse(snap);G=me;const i=G.cur;unknown(P());NZ=mkNZ(z);SIMQ=[];SIMQ.left=left;let k=0;
  while(!SIMQ.end&&!G.over&&k++<500){const f=SIMQ.shift();if(f){f();continue}if(G.phase==='main')aiAct();else break}

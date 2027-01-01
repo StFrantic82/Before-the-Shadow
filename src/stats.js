@@ -1,7 +1,7 @@
 /* ================= statistiques : parties enregistrées, simulations entre IA, analyse des decks héros ================= */
-const GLK=['epr','leg','cards','tro','naz','chief','troll','lair','enc','sec','maj','mrk','sets','cor'];
+const GLK=['epr','leg','cards','tro','naz','chief','troll','lair','enc','sec','maj','mrk','sets','trs','cor'];
 // styles de jeu : la source de gloire où le héros dépasse le plus la moyenne du scénario
-const STY={rec:s=>s.cards,hunt:s=>s.tro+s.naz+s.chief+s.troll+s.lair,deed:s=>s.epr+s.leg,trav:s=>s.enc+s.sec,lead:s=>s.maj+s.mrk+s.sets};
+const STY={rec:s=>s.cards,hunt:s=>s.tro+s.naz+s.chief+s.troll+s.lair,deed:s=>s.epr+s.leg,trav:s=>s.enc+s.sec,lead:s=>s.maj+s.mrk+s.sets+(s.trs||0)};
 const gv=s=>Object.fromEntries(GLK.map(k=>[k,(s&&s[k])||0]));
 const styMean=sc=>typeof REFS!=='undefined'&&REFS[sc]&&REFS[sc].b;
 function styleOf(sc,s){const v=gv(s),B=styMean(sc);let best='deed',m=-99;for(const k in STY){if(k==='lead'&&sc===4)continue;const x=STY[k](v),b=B&&B[k]||[4,3];const z=(x-b[0])/Math.max(.8,b[1]);if(z>m){m=z;best=k}}return best}

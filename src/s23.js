@@ -29,7 +29,7 @@ const S2VIA=/*V2*/{"thranduil-esgaroth": [404, 158, 433, 158, 570, 148, 600, 148
 const S2EDGES=['thranduil-esgaroth','thranduil-monts','thranduil-route','esgaroth-lisiere','monts-lisiere','route-monts','monts-etroits','route-etroits','etroits-dolguldur','dolguldur-celebrant','celebrant-emyn','celebrant-brunes','lisiere-brunes','brunes-emyn','brunes-marais','emyn-marais'];
 const S3EDGES=['annuminas-fornost','fornost-carndum','carndum-etten','fornost-bree','bree-amonsul','fornost-amonsul','amonsul-etten','amonsul-pont','etten-pont','pont-fondcombe','etten-fondcombe','bree-galgals','annuminas-galgals','galgals-tharbad','bree-tharbad','tharbad-pont'];
 // réglages
-const S2MOVES=4,S3MOVES=8,HUNTSTEP=1,HUNTF=6,ARCEND=8,ARCLOST=4,ARCMAX=2,CAPTC='CCI?',TRACKC='???',SEEKC='???';
+const S2MOVES=4,S3MOVES=9,HUNTSTEP=1,HUNTF=6,ARCEND=8,ARCLOST=4,ARCMAX=2,CAPTC='CCI?',TRACKC='????',SEEKC='???';
 // Gollum (marqueur 1) est caché au sud, parmi les marqueurs 1 à 4
 const S2SOUTH=['celebrant','brunes','emyn','marais'];
 const ARCH0={fornost:4,annuminas:3,amonsul:2,galgals:2,tharbad:1},ARCT=n=>Math.ceil(n/4)-1; // 1-4 Annales, 5-8 Cartes, 9-12 Généalogies
@@ -107,4 +107,4 @@ Object.assign(RECNAME,{lac:['Hommes du Lac','Men of the Lake','Uomini del Lago']
 Object.assign(RECSYM,{lac:'🐟',riv:'🏠',dun:'🧭'});
 Object.assign(ARTMAP,{lac1:['banner','hero'],lac2:['bow','dep'],lac3:['bow','elf'],lac4:['chest','beo'],lac5:['boat','elf'],lac6:['shield','dep'],lac7:['chest','hero'],lac8:['lembas','beo'],riv1:['sword','gal'],riv2:['star','gal'],riv3:['scroll','gal'],riv4:['sword','dep'],riv5:['wanderer','elf'],riv6:['hall','gal'],riv7:['lembas','gal'],riv8:['star','hero'],dun1:['star','hero'],dun2:['wanderer','elf'],dun3:['shield','hero'],dun4:['sword','hero'],dun5:['wanderer','dep'],dun6:['cloak','elf'],dun7:['road','dep'],dun8:['inn','beo']});
 genTx(Object.keys(SH).filter(k=>SH[k].sc===2||SH[k].sc===3));
-const SYMK=sc=>({1:'peak',2:'step',3:'tower',4:'eye'})[sc]||'moon';
+const SYMK=sc=>({1:'peak',2:'step',3:'tower',4:'eye',5:'gate'})[sc]||'moon';

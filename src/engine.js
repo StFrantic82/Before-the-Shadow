@@ -30,7 +30,7 @@ const FOY=()=>Object.keys(LOCS).find(l=>LOCS[l].t==='foyer');
 const CORMAX=24;
 const addCor=(p,why)=>{if(G&&G.players.reduce((s,q)=>s+corruptCount(q),0)>=CORMAX)return;p.discard.push(mk('cor'));if(G){G.corSrc=G.corSrc||{};G.corSrc[why||'?']=(G.corSrc[why||'?']||0)+1}};
 // m Mouvements de l'Ombre, les mêmes à 2, 3 et 4 joueurs
-const BAL={2:{m:8},3:{m:8},4:{m:8}},S1MOVES=4;
+const BAL={2:{m:7},3:{m:7},4:{m:7}},S1MOVES=4;
 const ritMax=()=>12;
 const thrNeed=()=>4;
 const nazMax=()=>SC===1?0:SCD[SC]?SCD[SC].naz:3;
@@ -46,7 +46,8 @@ function newGame(seats){if(!SIMQ)aiWait=0;
  if(SC===1){const v=shuffle([1,2,3,4,5,6]);G.cubes={};G.corrupt=[];G.lairs=LAIRS.map((l,i)=>({l,n:v[i]}));for(const l of LAIRS)G.cubes[l]={r:1,b:0}}
  if(SCD[SC]){const D=SCD[SC];G.cubes=JSON.parse(JSON.stringify(D.cubes));G.corrupt=[...D.corrupt];
   if(SC===2){const v=[...shuffle([1,2,3,4]),...shuffle([5,6,7,8])];G.mrk={};[...S2SOUTH,'route','etroits','monts','lisiere'].forEach((l,i)=>G.mrk[l]=v[i]);G.hunt='dolguldur';G.gol=null}
-  if(SC===3){const v=shuffle([...Array(12)].map((_,i)=>i+1));G.arch={};for(const l in ARCH0)G.arch[l]=v.splice(0,ARCH0[l]).sort((a,b)=>a-b);G.lost=[]}}
+  if(SC===3){const v=shuffle([...Array(12)].map((_,i)=>i+1));G.arch={};for(const l in ARCH0)G.arch[l]=v.splice(0,ARCH0[l]).sort((a,b)=>a-b);G.lost=[]}
+  if(SC===5){const v=shuffle([...Array(12)].map((_,i)=>i+1));G.arch={};for(const l in DIG0)G.arch[l]=v.splice(0,DIG0[l]);G.lost=[]}}
  refillEnc();
  for(const p of G.players)gearInit(p);
  for(const p of G.players)draw(p,handSize(p));
@@ -82,12 +83,14 @@ function resolveShadow(k,done,kept){const p=P(),S=SH[k],X=T(),title=SHT[S.t][LI(
  if(S.t==='ene'){echo=echoes(k);applyEne(k);return show()}
  fin()}
 // une carte dont l'effet ne peut pas s'appliquer gagne Écho
-const echoes=k=>{const p=P(),f=fxOf(k);return!!SH[k].echo||f==='chase'&&!G.hunt||f==='slip'&&!LOCS[G.gol]||f==='burn'&&!p.arch.length||f==='blight'&&!bare().length||f==='rider'&&G.naz.length>=nazMax()||f==='call'&&!p.hand.some(c=>CARDS[c.k].i.includes('R'))||f==='plunder'&&!Object.values(p.mk).some(n=>n>0)};
+const echoes=k=>{const p=P(),f=fxOf(k);return!!SH[k].echo||f==='chase'&&!G.hunt||f==='slip'&&!LOCS[G.gol]||f==='burn'&&!p.arch.length||f==='steal'&&!p.arch.length||f==='drums'&&!Object.values(G.cubes).some(c=>c.r)||f==='blight'&&!bare().length||f==='rider'&&G.naz.length>=nazMax()||f==='call'&&!p.hand.some(c=>CARDS[c.k].i.includes('R'))||f==='plunder'&&!Object.values(p.mk).some(n=>n>0)};
 function applyTre(k0,done){const p=P(),X=T(),k=fxOf(k0),zt=SH[k0].ty||'foret';
  if(k==='chase'){huntStep(0);return done()}
  if(k==='slip'){if(G.gol&&G.cubes&&LOCS[G.gol]){const d=x=>Math.min(...G.players.map(q=>dist(x,q.loc)));const o=neighLocs(G.gol).filter(x=>!isDot(x)&&x!==FOY()).sort((a,b)=>d(b)-d(a));if(o.length){G.gol=o[0];log('slipL',{l:LN(o[0])})}}return done()}
  if(k==='blight'){if(bare().length)blight();return done()}
  if(k==='burn'){const n=p.arch.pop();if(n){G.lost.push(n);log('burnL',{n:arcN(n)})}return done()}
+ if(k==='steal'){const n=p.arch.pop();if(n){G.arch.mines=shuffle([...G.arch.mines,n]);log('stealL',{p:PN(p),n:trN(n)})}return done()}
+ if(k==='drums'){march5();return done()}
  if(k==='deep'){for(const r of G.lairs)addCubes(r.l,'r',1);return done()}
  if(k==='plunder'){const m=Object.entries(p.mk).sort((a,b)=>b[1]-a[1]||enemyCount(a[0])-enemyCount(b[0]))[0];if(m)addCubes(m[0],'r',2);return done()}
  if(k==='ambush'){if(!p.hand.length)return done();return pickHand(X.ambushT,p.hand,c=>{p.hand=p.hand.filter(x=>x!==c);p.discard.push(c);log('discards',{p:PN(p),c:CN(c.k)});done()})}
@@ -135,6 +138,7 @@ function shadowMove(){G.moves++;ritUp();log('move',{n:G.moves,r:G.rit});
  if(SC!==1)for(const l in G.cubes)if(G.cubes[l].r)G.cubes[l].r++;
  for(const t of G.threats.filter(t=>fxOf(t.k)==='tracks'))addCubes(t.loc,SH[t.k].col||'r',1);
  for(const l in G.cubes)if(G.cubes[l].r>=6){G.cubes[l].r=0;ritUp();if(!G.corrupt.includes(l)&&!isDot(l))G.corrupt.push(l);log('overrun',{l:LN(l)})}
+ if(SC===5){march5();addCubes('profondeurs','r',1);loss5();return checkEnd()}
  // les orques avancent d'un pas vers le héros le plus proche
  const near=l=>G.players.map(q=>q.loc).sort((a,b)=>dist(l,a)-dist(l,b))[0];
  const nc={};for(const l in G.cubes){const c=G.cubes[l];if(c.b){let to=l;if(SC===1){const h=near(l);to=stepToward(stepToward(l,h),h)}(nc[to]||(nc[to]={r:0,b:0})).b+=c.b}if(!c.r)continue;
@@ -169,11 +173,11 @@ function blight(){if(SC!==3||G.over)return;const o=shuffle(bare()).sort((a,b)=>(
  const l=o.length?o[0]:Object.keys(G.arch).sort((a,b)=>G.arch[b].length-G.arch[a].length)[0];if(o.length){G.corrupt.push(l);log('corSpread',{l:LN(l)})}if((G.arch[l]||[]).length){const n=G.arch[l].pop();G.lost.push(n);log('burnL',{n:arcN(n)})}checkEnd()}
 // scénario 1 : lieu envahi, Repaires, fin de partie
 function overrun1(l){G.cubes[l].r=0;if(!G.corrupt.includes(l)&&!isDot(l))G.corrupt.push(l);log('overrun',{l:LN(l)})}
-function checkLast(){if(SC===4||!G||G.last||G.over)return;if(SCD[SC]){if(SC===2?G.gol==='done':delivered()>=ARCEND){G.last=1;log('lastL',{t:T().ends[0]})}return}const i=G.players.some(p=>p.stars>=S1CUB)?0:!G.lairs.length?1:Object.values(G.rec).some(d=>!d.length)?2:-1;if(i>=0){G.last=i+1;log('lastL',{t:T().ends[i]})}}
+function checkLast(){if(SC===4||!G||G.last||G.over)return;if(SCD[SC]){if(SC===2?G.gol==='done':delivered()>=(SC===5?S5END:ARCEND)){G.last=1;log('lastL',{t:T().ends[0]})}return}const i=G.players.some(p=>p.stars>=S1CUB)?0:!G.lairs.length?1:Object.values(G.rec).some(d=>!d.length)?2:-1;if(i>=0){G.last=i+1;log('lastL',{t:T().ends[i]})}}
 // majorité : 2 gloire par lieu sans ennemi ni Corruption où l'on a le plus de cubes, 1 en cas d'égalité
 function majority(p){let s=0;for(const l in LOCS){const n=p.mk[l]||0;if(!n||foesAt(l)||G.corrupt.includes(l))continue;const o=Math.max(0,...G.players.filter(q=>q!==p).map(q=>q.mk[l]||0));s+=n>o?2:n===o?1:0}return s}
 function openAssault(){if(G.open||SC!==4)return;G.open=true;G.chief='dolguldur';G.chiefHp=8;log('assault')}
-function checkEnd(){if(G.over)return;if(SC===3&&G.lost.length>=ARCLOST){G.over={lost:true};log('lost');return}if(SC!==4)return;if(G.rit>=ritMax()){G.over={lost:true};log('lost')}}
+function checkEnd(){if(G.over)return;if(SC===3&&G.lost.length>=ARCLOST||SC===5&&G.lost.length>=S5LOST){G.over={lost:true};log('lost');return}if(SC!==4)return;if(G.rit>=ritMax()){G.over={lost:true};log('lost')}}
 
 /* ---------- jouer une carte ---------- */
 const CN=k=>CARDS[k].n;
@@ -313,6 +317,8 @@ function optionsAt(l,p){const X=T(),O=[],t=G.turn||freshTurn();const cor=G.corru
   if(G.gol===me&&l==='thranduil'&&!cor)O.push({key:'deliv',lab:X.delivA,sub:X.delivS,cost:[],v:60,fn:()=>{G.gol='done';p.decisive=1;log('delivL',{p:PN(p)});gainDeed(3,()=>{checkLast();render()})}})}
  if(SC===3&&!scen){if(!cor&&(G.arch[l]||[]).length&&p.arch.length<ARCMAX)O.push({key:'seek',lab:X.seekA,sub:fmt(X.seekS,{n:G.arch[l].length}),cost:SEEKC.split(''),v:10,fn:()=>{const ts=[...new Set(G.arch[l].map(ARCT))],has=t=>[...p.deliv,...p.arch].filter(n=>ARCT(n)===t).length;modal(X.seekA,'',ts.map(t=>({l:`${X.arcT[t]}`,s:-has(t),f:()=>{const n=G.arch[l].find(x=>ARCT(x)===t);G.arch[l]=G.arch[l].filter(x=>x!==n);p.arch.push(n);log('seekL',{p:PN(p),n:arcN(n)});render()}})))}});
   if(l==='fondcombe'&&p.arch.length)O.push({key:'hand',lab:X.handA,sub:fmt(X.handS,{n:dn(p.arch.length)}),cost:[],v:12+8*p.arch.length,fn:()=>{const k=p.arch.length;p.deliv.push(...p.arch);p.arch=[];log('handL',{p:PN(p),n:k});gainDeed(k,()=>{checkLast();render()})}})}
+ if(SC===5&&!scen&&!cor){if((G.arch[l]||[]).length&&p.arch.length<S5MAX)O.push({key:'dig',lab:X.digA,sub:fmt(X.digS,{n:G.arch[l].length}),cost:DIGC.split(''),v:11,fn:()=>dig5(l)});
+  if(l===COLL&&p.arch.length)O.push({key:'hand',lab:X.handA,sub:fmt(X.handS,{n:dn(p.arch.length)}),cost:[],v:12+8*p.arch.length,fn:()=>{const k=p.arch.length;p.deliv.push(...p.arch);p.arch=[];log('handL',{p:PN(p),n:k});gainDeed(k,()=>{checkLast();render()})}})}
  // Rencontre
  if(!scen&&!cor)for(const k of G.encOn)if(hasT(l,ENC[k].ty))O.push({key:'enc:'+k,lab:ENC[k].n[LI()],sub:ENC[k].tx[LI()],cost:ENC[k].c.split('').slice(t.encDisc||0),v:ENC[k].v+1+(k==='pony3'&&p.hp<=2?5:0)+(p.hero==='bilbo'?3:0),fn:()=>{t.encDisc=0;encDo(k,render)}});
  if(G.open&&G.step<3){const ok=G.step===0?isFort(l)&&!cor:l==='dolguldur'&&(G.step===1?!cubesAt(l).r:G.chiefDown);
@@ -357,7 +363,7 @@ function endTurn(){if(G.phase!=='main'||G.over)return;checkLast();const p=P(),t=
  if(t.drawEnd&&hasT(p.loc,'passage'))draw(p,1);
  // blessures
  const l=p.loc,c=cubesAt(l);let w=(c.r?1:0)+(c.b?1:0)+(p.hero==='eowyn'&&!p.side?0:G.naz.filter(x=>x===l).length)+(G.hunt===l?1:0)+(G.chief===l?2:0)+G.trolls.filter(x=>x===l).length*2;
- const spiders=c.b>0&&(SC===4||SC===2);if(SC===3&&c.b>0&&vig(p)<1){addCor(p,'wight');log('takeCor',{p:PN(p)})}
+ const spiders=c.b>0&&(SC===4||SC===2||SC===5);if(SC===3&&c.b>0&&vig(p)<1){addCor(p,'wight');log('takeCor',{p:PN(p)})}
  if(t.noWound)w=0;w=Math.max(0,w-t.ignW);const v=vig(p);const parried=Math.min(w,v);w-=parried;if(parried)log('parry',{p:PN(p),n:parried});
  if(w){if(t.minLife&&p.hp-w<1)w=Math.max(0,p.hp-1);wound(p,w)}
  if(spiders&&v<1&&p.hand.length){const cc=p.hand.sort((a,b)=>cardVal(a)-cardVal(b))[0];p.hand=p.hand.filter(x=>x!==cc);p.discard.push(cc);log('discards',{p:PN(p),c:CN(cc.k)})}
@@ -383,9 +389,9 @@ function score(p){const L=HEROES[p.hero].lots;const epr=p.tr.voy>=3?scoreCap(p,E
  let tro=0,left=p.trophies;L.forEach((n,i)=>{if(left>=n){tro+=i+1;left-=n}else left=-1});
  const own=ownAll(p);const cards=own.reduce((s,c)=>s+(CARDS[c.k].gl||0),0);
  const S=SECRETS.find(s=>s.k===p.secret);const sec=S&&S.ok(p)?S.g:0;const cor=corruptCount(p);
- const lair=(p.lairs||[]).reduce((s,n)=>s+LAIRG(n),0),maj=SC===1?majority(p):0,mrk=(p.mrk||[]).length,sets=SC===3?3*arcSets(p):0;
+ const lair=(p.lairs||[]).reduce((s,n)=>s+LAIRG(n),0),maj=SC===1?majority(p):0,mrk=(p.mrk||[]).length,sets=SC===3?3*arcSets(p):0,trs=SC===5?trVal(p):0;
  const enc=encGl(p.enc.length);
- const total=epr+leg+tro+p.naz*2+p.chief*3+p.troll*2+cards+sec+enc+lair+maj+mrk+sets-cor;
- return{enc,lair,maj,mrk,sets,epr,leg,tro,naz:p.naz*2,chief:p.chief*3,troll:p.troll*2,cards,sec,cor,total}}
+ const total=epr+leg+tro+p.naz*2+p.chief*3+p.troll*2+cards+sec+enc+lair+maj+mrk+sets+trs-cor;
+ return{enc,lair,maj,mrk,sets,trs,epr,leg,tro,naz:p.naz*2,chief:p.chief*3,troll:p.troll*2,cards,sec,cor,total}}
 function ranking(){return G.players.map((p,i)=>({p,i,s:score(p)})).sort((a,b)=>b.s.total-a.s.total||corruptCount(a.p)-corruptCount(b.p)||b.p.decisive-a.p.decisive)}
 

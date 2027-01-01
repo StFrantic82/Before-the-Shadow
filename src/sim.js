@@ -1,7 +1,7 @@
 // statistiques de référence : node ref.js SC NP N NIVEAU X SORTIE
 const fs=require('fs'),d=process.env.DIR||__dirname+'/';const[,,sc,np,n,lv,x,out]=process.argv;
 const rd=f=>fs.readFileSync(d+f,'utf8');
-const src=['text.js','reuse.js','data.js','scen.js','s23.js','s23t.js','heroes.js','deckval.js','names.js','engine.js','ai.js','netw.js','refs.js','stats.js'].map(rd).join('\n');
+const src=['text.js','reuse.js','data.js','scen.js','s23.js','s23t.js','s5.js','heroes.js','deckval.js','names.js','engine.js','ai.js','netw.js','refs.js','stats.js'].map(rd).join('\n');
 const pre=`const tsz=()=>1,ART={},glo=()=>'',foot=()=>'',fxBox=()=>'';const NET={on:false};const drives=()=>true,mine=()=>false,location={hash:'#fast'},localStorage={getItem:()=>null,setItem(){}};const document={getElementById:()=>({classList:{contains:()=>false}})};let tutoPending=false;const esc=s=>s,emo=s=>s,boot=()=>'';
 function briefing(cb=beginTurn){SIMQ.push(cb)}function recStat(){}function render(){}
 function modal(t,h,opts){const b=aiPick(opts);SIMQ.push(()=>b.f())}

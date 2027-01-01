@@ -13,7 +13,7 @@ def overlap():
             if ox>0 and oy>0:print('chevauche',a[4:],b[4:],round(ox),round(oy))
 def anchors(l):
     o=L[l];x,y,w=o['x'],o['y'],o['w'];out=[((x,y-29),(0,-1))]
-    sl=d['TH'][l][0]<x
+    sl=l in d['TH'] and d['TH'][l][0]<x
     if not o['fort']:
         out.append(((x+29,y),(1,0)) if sl else ((x-29,y),(-1,0)))
         out.append(((x+21,y-20),(.7,-.7)) if sl else ((x-21,y-20),(-.7,-.7)))

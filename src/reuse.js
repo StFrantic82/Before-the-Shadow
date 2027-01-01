@@ -176,9 +176,9 @@ function mapBG(){const BK=LANG+SC,S1=SC===1;if(BGC[BK])return BGC[BK];
  <rect width="1000" height="650" fill="#e6d4a6"/>
  <rect width="1000" height="650" filter="url(#blot)"/>
  <rect width="1000" height="650" filter="url(#paper)" opacity=".5"/>
-${SC===2||SC===3?'':`<path d="${S1?"M905 18C940 14 970 14 985 18L988 640C880 650 780 650 700 645C650 620 650 540 675 470C700 420 760 400 775 300C790 250 812 240 805 225C780 180 770 110 790 90C820 50 860 24 905 18Z":"M278 44C440 18 800 26 985 42L990 640C800 652 500 650 272 630C240 560 300 480 275 400C248 320 302 250 280 180C265 120 292 70 278 44Z"}" fill="#9aa06a" fill-opacity=".38" stroke="#4a3a1e" stroke-width="1.2" stroke-dasharray="4 3"/>`}
- ${SC===2||SC===3?'':S1?`<circle cx="150" cy="300" r="105" fill="url(#dgs)"/>`:`<circle cx="380" cy="580" r="110" fill="url(#dgs)"/>`}`;
- if(SC===2||SC===3)return BGC[BK]=terrain(g,{rnd,inPoly,nearBox,nearEdge});
+${SCD[SC]?'':`<path d="${S1?"M905 18C940 14 970 14 985 18L988 640C880 650 780 650 700 645C650 620 650 540 675 470C700 420 760 400 775 300C790 250 812 240 805 225C780 180 770 110 790 90C820 50 860 24 905 18Z":"M278 44C440 18 800 26 985 42L990 640C800 652 500 650 272 630C240 560 300 480 275 400C248 320 302 250 280 180C265 120 292 70 278 44Z"}" fill="#9aa06a" fill-opacity=".38" stroke="#4a3a1e" stroke-width="1.2" stroke-dasharray="4 3"/>`}
+ ${SCD[SC]?'':S1?`<circle cx="150" cy="300" r="105" fill="url(#dgs)"/>`:`<circle cx="380" cy="580" r="110" fill="url(#dgs)"/>`}`;
+ if(SCD[SC])return BGC[BK]=terrain(g,{rnd,inPoly,nearBox,nearEdge});
  // Anduin
  g+=`<path d="${RIV}" fill="none" stroke="#4f7f9c" stroke-width="11" stroke-linecap="round" opacity=".75"/><path d="${RIV}" fill="none" stroke="#a9c9d6" stroke-width="5" stroke-linecap="round" opacity=".8"/>`;
  // Monts Brumeux
