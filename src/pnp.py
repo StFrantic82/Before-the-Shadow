@@ -13,7 +13,7 @@ window.__pnp=lang=>{LANG=lang;const X=PX(),S=T(),i=LI(),t=(a,b,c)=>[a,b,c][i];
  #pnp .grid{position:absolute;left:21mm;top:14mm;display:grid;grid-template-columns:repeat(3,56mm);grid-auto-rows:87mm}
  #pnp .cell{width:56mm;height:87mm;outline:.2mm solid #999;overflow:hidden;background:#fffaf0}
  #pnp .cell>*{zoom:1.32}#pnp .grid.mini{left:17mm;top:12.5mm;grid-template-columns:repeat(4,44mm);grid-auto-rows:68mm}#pnp .mini .cell{width:44mm;height:68mm}#pnp .mini .cell>*{zoom:1.04}#pnp .cell .card,#pnp .cell .shcard,#pnp .cell .mcard{width:160px;height:249px;border-radius:0;box-shadow:none}
- #pnp .hbp{position:absolute;left:22mm;width:166mm}#pnp .hbp h2{font-size:15pt;margin:0 0 1mm}#pnp .hbp small{font-size:10pt}#pnp .hbp .pboard{zoom:.95;margin:0;max-width:none;width:660px}
+ #pnp .hbp{position:absolute;left:26mm;width:158mm}#pnp .hbp h2{font-size:15pt;margin:0 0 1mm}#pnp .hbp small{font-size:10pt}#pnp .hbp .pboard{zoom:.9;margin:0;max-width:none;width:660px}
  #pnp .dc{background:#fff!important;border:.3mm solid #2b2418!important}#pnp .nch em{display:none}#pnp .pboard{--hc:#8b6a3e!important}#pnp .pboard *{opacity:1!important}
  #pnp .tk{display:flex;flex-wrap:wrap;gap:4mm;padding:0 14mm}#pnp .tk i{width:15mm;height:15mm;border-radius:50%;display:grid;place-items:center;font:700 13pt Cinzel,serif;color:#fff;border:.4mm solid #2b2418;font-style:normal}#pnp .tk i img{display:block}#pnp .tk i:has(img){grid-auto-flow:column;gap:0}#pnp .hrt{display:inline-flex;gap:3mm;vertical-align:middle;margin-left:8mm}#pnp .hrt i{width:12mm;height:12mm;border:.4mm solid #8e2a2a;border-radius:50%;display:grid;place-items:center;color:#8e2a2a;font-style:normal;font-size:16pt}`;
  const st=document.createElement('style');st.textContent=css;document.head.append(st);document.documentElement.dataset.theme='light';
@@ -27,7 +27,7 @@ window.__pnp=lang=>{LANG=lang;const X=PX(),S=T(),i=LI(),t=(a,b,c)=>[a,b,c][i];
   const sl=Object.values(RSLOT).map(s=>`<rect x="${s.x}" y="${s.y}" width="${s.sh?SHW:SLW}" height="${s.sh?SHH:SLH}" rx="4" fill="#f7f0de" fill-opacity=".8" stroke="#8b6a3e" stroke-width="1.5" stroke-dasharray="5 3"/>`).join('');
   const vb=sv.innerHTML+sl,W=190,H=247;let n=0;
   for(let r=0;r<2;r++)for(let c=0;c<4;c++){n++;pg(t('plateau central','main board','tabellone centrale')+` ${t('scénario','scenario','scenario')} ${sn}`+` · ${n}/8 · ${t('ligne','row','riga')} ${r+1}, ${t('colonne','column','colonna')} ${c+1}`,`<div style="position:absolute;left:10mm;top:25mm;width:${W}mm;height:${H}mm;overflow:hidden;outline:.2mm solid #999"><svg viewBox="0 0 1000 650" style="position:absolute;left:${-c*W}mm;top:${-r*H}mm;width:760mm;height:494mm;max-width:none">${vb}</svg></div>`)}
-  if(sn===4)for(let a=0;a<HK.length;a+=2)pg(t('plateaux de héros','hero boards','plance degli eroi'),HK.slice(a,a+2).map((k,z)=>{const q=G.players[0];q.hero=k;q.hp=HEROES[k].hp;q.trophies=0;return `<div class="hbp" style="top:${z?153:12}mm"><h2>${esc(HEROES[k].n)} <small>${esc(HEROES[k].ti[LI()])}</small></h2>${playerBoard(q,false)}</div>`}).join(''))
+  if(sn===4)for(let a=0;a<HK.length;a+=2)pg(t('plateaux de héros','hero boards','plance degli eroi'),HK.slice(a,a+2).map((k,z)=>{const q=G.players[0];q.hero=k;q.hp=HEROES[k].hp;q.trophies=0;return `<div class="hbp" style="top:${z?153:11}mm"><h2>${esc(HEROES[k].n)} <small>${esc(HEROES[k].ti[LI()])}</small></h2>${playerBoard(q,false)}</div>`}).join(''))
  })}
  // cartes
  const gr=cardGroups(),all=gr.filter(g=>g.c!==2&&g.c!==5).flatMap(g=>g.i.flatMap(x=>Array(x.n).fill(x.h)));
