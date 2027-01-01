@@ -30,7 +30,7 @@ const FOY=()=>Object.keys(LOCS).find(l=>LOCS[l].t==='foyer');
 const CORMAX=24;
 const addCor=(p,why)=>{if(G&&G.players.reduce((s,q)=>s+corruptCount(q),0)>=CORMAX)return;p.discard.push(mk('cor'));if(G){G.corSrc=G.corSrc||{};G.corSrc[why||'?']=(G.corSrc[why||'?']||0)+1}};
 // m Mouvements de l'Ombre, les mêmes à 2, 3 et 4 joueurs
-const BAL={2:{m:6},3:{m:6},4:{m:6}},S1MOVES=4;
+const BAL={2:{m:8},3:{m:8},4:{m:8}},S1MOVES=4;
 const ritMax=()=>12;
 const thrNeed=()=>4;
 const nazMax=()=>SC===1?0:SCD[SC]?SCD[SC].naz:3;
@@ -70,7 +70,7 @@ function resolveShadow(k,done,kept){const p=P(),S=SH[k],X=T(),title=SHT[S.t][LI(
  let echo=false; // Écho : révéler une autre carte Ombre après celle-ci
  const fin=()=>{if(S.t!=='thr'&&fxOf(k)!=='troll')G.shDiscard.push(k);if(echo){const n=drawShadow();if(n){log('echoL',{n:SN(k),m:SN(n)});return resolveShadow(n,done)}}done()};
  const show=(extra,opts)=>modal(title,SIMQ?'':shadowCardHTML(k)+emo(extra||''),opts||[{l:X.ok,f:fin}]);
- if(!kept&&hasP(p,'V1')){const c=p.perm.find(x=>CARDS[x.k].perm==='V1');return show('',[{l:HX().canB,s:S.t==='mov'||fxOf(k)==='troll'?2:0,f:()=>{p.perm=p.perm.filter(x=>x!==c);p.discard.push(c);hlog('cancel',{p:PN(p),n:SN(k)});G.shDiscard.push(k);done()}},{l:HX().res,s:1,f:()=>resolveShadow(k,done,1)}])}
+ if(!kept&&(p.perm||[]).some(x=>CARDS[x.k].out===null)){const c=p.perm.find(x=>CARDS[x.k].out===null);return show('',[{l:HX().canB,s:S.t==='mov'||fxOf(k)==='troll'?2:0,f:()=>{p.perm=p.perm.filter(x=>x!==c);p.discard.push(c);hlog('cancel',{p:PN(p),n:SN(k)});G.shDiscard.push(k);done()}},{l:HX().res,s:1,f:()=>resolveShadow(k,done,1)}])}
  if(S.t==='mov'){shadowMove();return show()}
  if(S.zone&&!hasT(p.loc,S.zone)){echo=true;return show(`<p class="note">${X.noEff}</p>`)}
  if(S.v){const v=vig(p);if(v>=S.v){log('vigOk',{p:PN(p),n:SN(k)});return show(`<p class="note">${fmt(X.vigOk,{v,n:S.v})}</p>`)}}
@@ -350,6 +350,8 @@ function endTurn(){if(G.phase!=='main'||G.over)return;checkLast();const p=P(),t=
  let rings=t.rings-(p.tr.end>=3?1:0);rings=Math.max(0,rings);if(rings>=2&&G.eye!==G.cur){G.eye=G.cur;log('eyeL',{p:PN(p)})}
  if(rings>=2){addCor(p,'promise');log('promise',{p:PN(p)})}
  log('endT',{p:PN(p),r:rings,n:rings<=1?1:rings<=3?2:3});
+ if(p.hero==='treebeard'&&!t.spent&&p.loc===t.loc0)addWrath(p,1);
+ if(p.cou)p.played=p.played.filter(c=>!(CARDS[c.k].ty==='char'&&p.cou.length<3&&p.cou.push(c)));
  p.discard.push(...p.played);p.played=[];
  draw(p,handSize(p)-p.hand.length);
  if(t.drawEnd&&hasT(p.loc,'passage'))draw(p,1);
@@ -379,7 +381,7 @@ function finishTurn(){const p=P(),{rings,give,more=0}=G.pend||{rings:0,give:null
 const ENCGL=[1,2,4,6],encGl=n=>n?ENCGL[Math.min(n,4)-1]:0;
 function score(p){const L=HEROES[p.hero].lots;const epr=p.tr.voy>=3?scoreCap(p,EPR[p.hero][2]):0,leg=p.tr.her>=3?scoreCap(p,LEGS[p.hero]):0;
  let tro=0,left=p.trophies;L.forEach((n,i)=>{if(left>=n){tro+=i+1;left-=n}else left=-1});
- const own=[...p.hand,...p.deck,...p.discard,...p.played,...(p.perm||[])];const cards=own.reduce((s,c)=>s+(CARDS[c.k].gl||0),0);
+ const own=ownAll(p);const cards=own.reduce((s,c)=>s+(CARDS[c.k].gl||0),0);
  const S=SECRETS.find(s=>s.k===p.secret);const sec=S&&S.ok(p)?S.g:0;const cor=corruptCount(p);
  const lair=(p.lairs||[]).reduce((s,n)=>s+LAIRG(n),0),maj=SC===1?majority(p):0,mrk=(p.mrk||[]).length,sets=SC===3?3*arcSets(p):0;
  const enc=encGl(p.enc.length);

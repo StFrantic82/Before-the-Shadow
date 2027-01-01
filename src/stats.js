@@ -8,7 +8,7 @@ function styleOf(sc,s){const v=gv(s),B=styMean(sc);let best='deed',m=-99;for(con
 // cartes jouées pendant la partie : [mouvement, icônes, effet]
 function tel(p,k,mode){if(!G.tel)return;const u=G.tel[G.players.indexOf(p)];if(!u)return;(u[k]=u[k]||[0,0,0])['mie'.indexOf(mode)]++}
 function mkRec(){const R=ranking(),lost=!!G.over.lost;return{d:Date.now(),sc:G.sc,r:G.round,lost,w:lost?-1:R[0].i,p:G.players.map((p,i)=>{const s=R.find(x=>x.i===i).s,q={};for(const k of GLK)if(s[k])q[k]=s[k];
- const own=[...p.hand,...p.deck,...p.discard,...p.played,...(p.perm||[])].map(c=>c.k).filter(k=>CARDS[k]&&!CARDS[k].hero&&k!=='cor');
+ const own=ownAll(p).map(c=>c.k).filter(k=>CARDS[k]&&!CARDS[k].hero&&k!=='cor');
  const o={h:p.hero,n:p.name,t:s.total,s:q,u:(G.tel||[])[i]||{},rc:[...new Set(own)]};if(p.ai)o.ai=1;if(p.abs)o.x=p.abs;return o})}}
 /* agrégats : même format pour vos parties, vos simulations et la référence */
 const H0=()=>({n:0,ok:0,w:0,g:0,bn:0,s:{},st:{},c:{},x:{}});

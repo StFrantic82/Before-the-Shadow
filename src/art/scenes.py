@@ -384,6 +384,19 @@ def M_lantern(c,P,n=1):
     for i,(x,y,k) in enumerate(((.5,.5,1.35),) if n==1 else ((.2,.4,.7),(.38,.56,.8),(.56,.36,.75),(.74,.54,.85),(.88,.34,.6))):
         x*=W;y*=H;c.glow(x,y,190*k,(255,206,104),.85);c.line([(x,y-76*k),(x,-10)],3,WDD,smooth=False);c.ring(x,y-88*k,13*k,4*k,GOD);c.poly([(x-38*k,y-52*k),(x,y-82*k),(x+38*k,y-52*k)],GOD);c.poly([(x-32*k,y-52*k),(x+32*k,y-52*k),(x+38*k,y+56*k),(x-38*k,y+56*k)],(255,226,140),tex=.05);c.poly([(x-42*k,y+56*k),(x+42*k,y+56*k),(x+34*k,y+72*k),(x-34*k,y+72*k)],GOD)
         for s in(-34,0,34):c.line([(x+s*.9*k,y-50*k),(x+s*1.06*k,y+56*k)],5*k,GOD,smooth=False)
+def M_dwarf(c,P,v=0):
+ # mineur nain : silhouette trapue, capuche, grande barbe, lanterne et pioche
+ x,y=W*.5,H*1.02;co=(94,66,44);ho=(150,84,40);be=(196,132,62);sk=(222,172,132)
+ shadow(c,x,H*.95,170)
+ c.line([(x+96,y+10),(x+128,H*.2)],11,WD,smooth=False);c.poly([(x+62,H*.25),(x+98,H*.155),(x+150,H*.14),(x+196,H*.24),(x+150,H*.2),(x+110,H*.215)],ST)
+ c.poly([(x-112,y+20),(x-104,H*.62),(x-66,H*.5),(x+66,H*.5),(x+104,H*.62),(x+112,y+20)],co,smooth=False)
+ c.poly([(x-58,H*.52),(x-64,H*.3),(x-36,H*.16),(x,H*.11),(x+36,H*.16),(x+64,H*.3),(x+58,H*.52)],ho,smooth=True)
+ c.ell(x,H*.345,39,38,sk);c.ell(x-15,H*.325,4.5,5.5,(30,22,20));c.ell(x+15,H*.325,4.5,5.5,(30,22,20))
+ c.poly([(x-29,H*.285),(x-7,H*.295),(x-8,H*.31),(x-28,H*.305)],be,smooth=False);c.poly([(x+29,H*.285),(x+7,H*.295),(x+8,H*.31),(x+28,H*.305)],be,smooth=False)
+ c.poly([(x-42,H*.37),(x-16,H*.395),(x,H*.385),(x+16,H*.395),(x+42,H*.37),(x+56,H*.6),(x+26,H*.76),(x,H*.86),(x-26,H*.76),(x-56,H*.6)],be,smooth=True)
+ c.ell(x,H*.365,12,11,(206,140,106))
+ c.ell(x+104,H*.63,20,18,sk)
+ c.glow(x-112,H*.66,110,(255,214,120),.7);c.line([(x-112,H*.52),(x-112,H*.6)],5,(50,40,34),smooth=False);c.poly([(x-132,H*.6),(x-92,H*.6),(x-96,H*.78),(x-128,H*.78)],(70,56,44),smooth=False);c.ell(x-112,H*.69,11,16,(255,222,130));c.ell(x-108,H*.53,19,17,sk)
 def M_pipe(c,P):
     x,y=W*.52,H*.64;c.line([(x-190,y-26),(x-90,y+6),(x+40,y+20)],13,WD);c.poly([(x+30,y-64),(x+114,y-64),(x+110,y+20),(x+84,y+46),(x+44,y+44),(x+26,y+14)],WDD,smooth=True,shade='h',sh=.6);c.ell(x+72,y-64,42,12,(240,120,50));c.glow(x+72,y-70,60,(255,160,70),.6)
     for i,(a,b,r) in enumerate(((74,-124,26),(30,-190,36),(-60,-236,46))):c.ring(x+a,y+b,r,8,mix(P[1],(255,255,255),.6),ry=r*.66,al=.75,blur=1.5)
@@ -603,4 +616,52 @@ def cutout(c,h,box,hgt,x,y,dark=0):
     X=int(x-a.shape[1]/2);Y=int(y);x0,y0=max(0,X),max(0,Y);x1,y1=min(W,X+a.shape[1]),min(H,Y+a.shape[0]);A_=np.zeros((H,W),np.float32);A_[y0:y1,x0:x1]=m[y0-Y:y1-Y,x0-X:x1-X];F=np.zeros((H,W,3),np.float32);F[y0:y1,x0:x1]=a[y0-Y:y1-Y,x0-X:x1-X]
     sh=np.roll(nd.gaussian_filter(A_,9),(6,10),(0,1))*.35;c.im*=(1-sh*(1-A_))[...,None];c.im=c.im*(1-A_[...,None])+F*A_[...,None]
 def M_burning(c,P):M_scroll(c,P,0);[flame(c,W*x,H*.84,h,0) for x,h in((.32,150),(.45,210),(.58,180),(.7,130))]
+def oak(c,x,y,h,bark,leaf,lean=0,limbs=5,bare=0):
+    w=h*.16;tx=x+lean
+    for k in range(6):
+        a=(k-2.5)*w*.75;c.line([(x+a*.3,y-h*.1),(x+a*.9,y-4),(x+a*1.7,y+12)],w*.28,lum(bark,.85))
+    c.poly([(x-w*.62,y+6),(x-w*.36,y-h*.22),(tx-w*.42,y-h*.52),(tx+w*.42,y-h*.52),(x+w*.36,y-h*.22),(x+w*.62,y+6)],bark,smooth=True,ang=90,shade='h',sh=.5)
+    for k in range(limbs):
+        a=math.radians(-160+140*k/(limbs-1));l=h*.44;c.line([(tx,y-h*.46),(tx+l*.5*math.cos(a),y-h*.52+l*.5*math.sin(a)),(tx+l*math.cos(a),y-h*.55+l*math.sin(a))],w*.3,bark)
+        if bare:
+            for d in(-.5,.5):c.line([(tx+l*.6*math.cos(a),y-h*.53+l*.6*math.sin(a)),(tx+l*1.05*math.cos(a+d*.7),y-h*.55+l*1.05*math.sin(a+d*.7))],w*.12,bark)
+        else:
+            for _ in range(3):
+                r=h*c.r.uniform(.13,.19);fan(c,tx+l*math.cos(a)+c.r.uniform(-r,r)*.8,y-h*.55+l*math.sin(a)+c.r.uniform(-.2,.9)*r,r,lum(leaf,c.r.uniform(.8,1.15)),lum(leaf,1.5),n=9,a0=-178,a1=-2)
+    for k in range(5):xx=tx+c.r.uniform(-.3,.3)*w;c.line([(xx,y-h*.45),(xx+c.r.uniform(-5,5),y-h*.25),(xx*.6+x*.4,y-h*.04)],2.4,lum(bark,.6),al=.6,edge=0)
+def M_oak(c,P,v=0):
+    shadow(c,rx=200);oak(c,W/2,H*.9,H*.84,[(112,84,54),(84,64,56),(120,100,72)][v%3],[(196,160,66),(168,92,70),(106,142,92)][v%3],lean=[30,-24,0][v%3])
+def M_huorns(c,P):
+    for x,y,h,k in((.12,.84,.62,.5),(.88,.84,.64,.5),(.3,.9,.76,.38),(.72,.9,.78,.38),(.5,.95,.9,.26)):oak(c,W*x,H*y,H*h,mix((70,60,56),P[1],k*.5),mix(P[2],(40,54,48),.6),lean=(.5-x)*90,bare=1)
+    c.fog(H*.84,50,P[1],.4)
+    for i in range(7):x=c.r.uniform(W*.1,W*.9);y=c.r.uniform(H*.42,H*.66);[c.ell(x+d,y,4.5,3.2,(236,216,120),edge=0) for d in(-8,8)]
+def M_moot(c,P):
+    c.glow(W/2,H*.6,240,P[4],.6)
+    for a in(-160,-128,-90,-52,-20):
+        t=math.radians(a);x=W/2+300*math.cos(t);y=H*.74+H*.2*(1+math.sin(t))*.7;oak(c,x,y,H*(.58+.1*(1+math.sin(t))),(104,82,58),[(120,140,70),(150,140,64),(92,120,78)][int(-a)%3],lean=(W/2-x)*.12)
+    c.ell(W/2,H*.9,150,20,mix(P[1],(255,255,255),.3),al=.5,blur=5,edge=0)
+def M_march(c,P):
+    for x,y,h in((.08,.8,.6),(.28,.84,.7),(.5,.88,.82),(.72,.84,.7),(.92,.8,.6)):oak(c,W*x,H*y,H*h,(44,34,32),(74,54,36),lean=46)
+    for i in range(9):x=W*(.04+i*.115);c.poly([(x,H+10),(x+6,H*.9-c.r.uniform(0,22)),(x+12,H+10)],(30,24,24),edge=0)
+    c.fog(H*.95,30,P[4],.45)
+def M_boulders(c,P):
+    for x,y,r,s in((.3,.3,48,-20),(.52,.5,70,16),(.74,.28,40,40),(.36,.78,56,8),(.68,.82,66,-12)):
+        X,Y=W*x,H*y
+        if y<.6:[c.line([(X-26-q*9,Y-r*1.1-q*16),(X-50-q*9,Y-r*1.9-q*18)],5,mix(P[1],(255,255,255),.4),al=.5,edge=0) for q in range(-1,2)]
+        c.poly([(X+r*1.05*math.cos(t*.785+s)*c.r.uniform(.86,1.08),Y+r*.9*math.sin(t*.785+s)*c.r.uniform(.86,1.08)) for t in range(8)],(134,126,118),ang=35,shade='v',sh=.6,tex=.2);c.line([(X-r*.4,Y-r*.3),(X,Y-r*.1),(X+r*.3,Y+r*.4)],3,(84,78,74),edge=0)
+    c.fog(H*.95,36,P[1],.55)
+def M_bowl(c,P):
+    x,y=W/2,H*.78;c.glow(x,y-90,230,(170,230,160),.8);c.ell(x,y+6,170,18,(0,0,0),blur=6,al=.35,edge=0)
+    c.poly([(x-150,y-110),(x-118,y-36),(x-52,y),(x+52,y),(x+118,y-36),(x+150,y-110)],(118,84,52),smooth=True,ang=0,shade='v',sh=.5);c.ell(x,y-112,150,30,(88,60,38));c.ell(x,y-110,134,23,(150,214,168));c.ell(x-30,y-114,50,7,(226,250,220),edge=0,al=.8)
+    for i in range(3):c.line([(x-60+i*60,y-130),(x-44+i*60,y-180),(x-66+i*60,y-226),(x-50+i*60,y-270)],5,(224,246,214),al=.45,blur=2,edge=0)
+def M_flood(c,P):
+    for d in range(5):
+        y=H*(.5+d*.11);col=mix((84,134,156),(214,232,234),.55-d*.1);pts=[(-20,H+20),(-20,y)]
+        for i in range(13):
+            x=i*W/12;pts.append((x,y-26*math.sin(i*1.7+d*1.3)-(36 if i%3==d%3 else 0)))
+        c.poly(pts+[(W+20,H+20)],col,smooth=False if 0 else True,ang=0,shade='v',sh=.5)
+        for i in range(8):x=c.r.uniform(0,W);c.line([(x,y+16),(x+34,y+4),(x+70,y+14)],4,(240,248,246),al=.75,edge=0)
+    for x,y,k in((.26,.62,1.0),(.52,.72,1.25),(.78,.64,1.0)):horse(c,W*x,H*y,k,(226,240,242))
+    for i in range(50):c.ell(c.r.uniform(0,W),c.r.uniform(H*.4,H*.75),3,3,(250,255,255),edge=0,al=.8)
+    c.fog(H*.82,26,(236,246,246),.7)
 MOT={k[2:]:v for k,v in globals().items() if k.startswith('M_')}

@@ -104,6 +104,6 @@ dun4:{i:'C',e:[G_({C:2},{if:['sauvage']})]},
 dun8:{i:'I',e:[{op:'draw',n:1,if:['colonie']}]}};
 for(const k in DV){const D=CARDS[k],v=DV[k];if(v.mx){D.mx=v.mx;D.m=v.mx.b;if(!v.e)D.e=[];if(v.i==null)D.i=[]}if(v.m!=null)D.m=v.m;if(v.i!=null)D.i=v.i.split('');if(v.e&&!D.perm)D.e=v.e}
 // pas donnés par la botte, ✱ compris
-function mvOf(k){const D=CARDS[k],x=D.mx,p=P();if(!x)return D.m;if(x.per)return Math.min(x.max,x.b+(x.per==='enc'?p.enc.length:G.turn?G.turn.rings:0));return locOk(p.loc,x.if)?x.n:x.b}
-const STX={per:{enc:['Rencontre sous votre plateau','Encounter under your board','Incontro sotto la tua plancia'],ring:['💍 utilisé ce tour','💍 used this turn','💍 usato in questo turno']}};
+function mvOf(k){const D=CARDS[k],x=D.mx,p=P();if(!x)return D.m;if(x.per)return Math.min(x.max,x.b+(x.per==='enc'?p.enc.length:x.per==='wrath'?p.axe||0:G.turn?G.turn.rings:0));return locOk(p.loc,x.if)?x.n:x.b}
+const STX={per:{wrath:['jeton Colère','Wrath token','segnalino Ira'],enc:['Rencontre sous votre plateau','Encounter under your board','Incontro sotto la tua plancia'],ring:['💍 utilisé ce tour','💍 used this turn','💍 usato in questo turno']}};
 function starTx(k){const x=CARDS[k].mx;if(!x)return'';const L=LI();return x.per?[`<b>✱</b> = ${x.b}, +1 par ${STX.per[x.per][0]} (max ${x.max}).`,`<b>✱</b> = ${x.b}, +1 per ${STX.per[x.per][1]} (max ${x.max}).`,`<b>✱</b> = ${x.b}, +1 per ${STX.per[x.per][2]} (max ${x.max}).`][L]:`<b>✱</b> = ${x.b}${FX[LANG].alt(x.n,condTxt(x.if))}.`}
