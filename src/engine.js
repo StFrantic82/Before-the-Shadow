@@ -49,7 +49,7 @@ function vig(p){return p.hand.reduce((s,c)=>s+CARDS[c.k].i.filter(x=>x==='V'||x=
 function shadowCardHTML(k){const S=SH[k],X=T();return `<div class="shcard ty-${S.t}"><div class="art sart">${art(SHART[k]||'sh_move',SN(k))}</div><div class="tt">${esc(SN(k))}</div><div class="ty">${esc(SHT[S.t][LI()])}${S.sor?' · '+esc(X.sorc):''}${S.sc?' · 👁':''}</div><p>${shText(k)}</p></div>`}
 function resolveShadow(k,done){const p=P(),S=SH[k],X=T(),title=SHT[S.t][LI()];
  const fin=()=>{if(S.t!=='thr'&&k!=='troll')G.shDiscard.push(k);done()};
- const show=(extra,opts)=>modal(title,shadowCardHTML(k)+(extra||''),opts||[{l:X.ok,f:fin}]);
+ const show=(extra,opts)=>modal(title,shadowCardHTML(k)+emo(extra||''),opts||[{l:X.ok,f:fin}]);
  if(S.t==='mov'){shadowMove();return show()}
  if(S.v){const v=vig(p);if(v>=S.v){log('vigOk',{p:PN(p),n:SN(k)});return show(`<p class="note">${fmt(X.vigOk,{v,n:S.v})}</p>`)}}
  if(S.sor){const sc=p.hand.filter(c=>CARDS[c.k].i.includes('S'));if(sc.length){const best=sc.sort((a,b)=>cardVal(a)-cardVal(b))[0];

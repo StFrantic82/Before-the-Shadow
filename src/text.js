@@ -109,7 +109,7 @@ const SHTX={
  tracks:["Sur le Passage le plus proche. Chaque Mouvement de l'Ombre y ajoute 1 orque. Résoudre sur ce lieu : ⚔️📜 + défausser 1 🌿 → 1 étoile.",'On the nearest passage. Each Shadow Move adds 1 orc there. Resolve there: ⚔️📜 + discard 1 🌿 → 1 star.',"Sul Passaggio più vicino. Ogni Movimento dell'Ombra vi aggiunge 1 orco. Risolvi lì: ⚔️📜 + scarta 1 🌿 → 1 stella."],
  spy:['Sur la Forteresse des Peuples libres la plus proche. Y recruter coûte 1 👑 de plus. Résoudre sur ce lieu : 👑👑⚔️ → 1 étoile.',"On the nearest Free Peoples' fortress. Recruiting there costs 1 more 👑. Resolve there: 👑👑⚔️ → 1 star.",'Sulla Fortezza dei Popoli Liberi più vicina. Reclutare lì costa 1 👑 in più. Risolvi lì: 👑👑⚔️ → 1 stella.'],
  rhos:['Sur Rhosgobel. Le contre-sort de Radagast est impossible. Résoudre sur ce lieu : 📜📜 + défausser 1 🌿 → 1 étoile.',"On Rhosgobel. Radagast's counter-spell is impossible. Resolve there: 📜📜 + discard 1 🌿 → 1 star.",'Su Rhosgobel. Il controincantesimo di Radagast è impossibile. Risolvi lì: 📜📜 + scarta 1 🌿 → 1 stella.']};
-const shText=k=>esc(SHTX[k]?SHTX[k][LI()]:'');
+const shText=k=>emo(esc(SHTX[k]?SHTX[k][LI()]:''));
 
 /* ---------- textes des effets de cartes (générés) ---------- */
 const FX={
@@ -152,5 +152,5 @@ function stepTxt(s){const F=FX[LANG];const alt=(a)=>s.if2?F.alt(a,condTxt(s.if2)
   default:return typeof F[s.op]==='function'?F[s.op](s.n):F[s.op]||''}}
 function fxText(k){const D=CARDS[k];if(!D.e.length)return'';const F=FX[LANG];const groups=[];
  for(const s of D.e){const key=JSON.stringify(s.if||null);const g=groups[groups.length-1];if(g&&g.key===key)g.steps.push(s);else groups.push({key,cond:s.if,steps:[s]})}
- return groups.map(g=>{let t=g.steps.map(stepTxt).filter(Boolean).join(F.and);if(g.cond)t=F.if(condTxt(g.cond))+t;return t.charAt(0).toUpperCase()+t.slice(1)+'.'}).join(' ')}
+ return emo(groups.map(g=>{let t=g.steps.map(stepTxt).filter(Boolean).join(F.and);if(g.cond)t=F.if(condTxt(g.cond))+t;return t.charAt(0).toUpperCase()+t.slice(1)+'.'}).join(' '))}
 const TFORT=['Forteresse des Peuples libres',"Free Peoples' fortress",'Fortezza dei Popoli Liberi'];

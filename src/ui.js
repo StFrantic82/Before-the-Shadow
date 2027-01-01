@@ -50,7 +50,7 @@ function renderHere(){const p=P(),l=G.sel&&G.sel!==p.loc?G.sel:p.loc,L=LOCS[l],X
  if(l!==p.loc){$('here').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${esc(LN(l))}</h3><button id="back">${X.back}</button></div><p class="note">${esc(typ)}${G.corrupt.includes(l)?' · '+esc(X.tip.corrupt):''}</p>${locInfo(l)||`<p class="note">${X.nothing}</p>`}`;$('back').onclick=()=>{G.sel=null;renderHere()};return}
  const A=G.phase==='main'?actions():[],human=!p.ai;
  $('here').innerHTML=`<h3>${X.here} : ${esc(LN(l))}</h3><p class="note">${esc(typ)}${!L.dot?' · '+esc(X.tip.cats[L.cat]):''}${G.corrupt.includes(l)&&!L.dot?`<br><b style="color:#7a3a8a">${esc(X.tip.corrupt)}</b>`:''}${foesAt(l)?`<br><b style="color:#8e2a2a">${esc(X.tip.blocked)}</b>`:''}</p>${locInfo(l)}
- <div>${A.length?A.map(a=>`<div class="act"><div><b>${esc(a.lab)}</b><small>${esc(a.sub)}</small><small>${X.cost} ${a.cost.length?a.cost.map(k=>k==='CS'?ic('C')+'/'+ic('S'):ic(k)).join(''):'0'}</small></div>${human?`<button data-a="${esc(a.key)}" ${a.ok?'class="pri"':'disabled'}>${X.pay}</button>`:''}</div>`).join(''):`<p class="note">${X.noAct}</p>`}</div>`;
+ <div>${A.length?A.map(a=>`<div class="act"><div><b>${emo(esc(a.lab))}</b><small>${emo(esc(a.sub))}</small><small>${X.cost} ${a.cost.length?a.cost.map(k=>k==='CS'?ic('C')+'/'+ic('S'):ic(k)).join(''):'0'}</small></div>${human?`<button data-a="${esc(a.key)}" ${a.ok?'class="pri"':'disabled'}>${X.pay}</button>`:''}</div>`).join(''):`<p class="note">${X.noAct}</p>`}</div>`;
  $('here').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>doAction(b.dataset.a))}
 function trackHTML(){const X=T(),mx=ritMax();
  let h=`<b style="margin-right:6px" data-tip="${esc(esc(X.scenTx))}">${esc(X.ritual)}</b>`+Array.from({length:mx},(_,i)=>`<span class="${i<G.rit?'on':''} ${i===mx-1?'m10':''}">${i+1}</span>`).join('');
@@ -74,7 +74,7 @@ function render(){if(!G)return;const X=T();
  const lots=H.lots;let acc=0;const lotHTML=lots.map((n,i)=>{acc+=n;return `<span class="${p.trophies>=acc?'on':''}">${n}→${i+1}</span>`}).join('');
  $('me').innerHTML=`<div class="who"><span class="dot" style="background:${H.col}"></span><div><h2>${esc(p.name)}${p.ai?`<span class="aibadge">${X.ai}</span>`:''}</h2><div class="note">${esc(H.n)}, ${esc(H.ti[LI()])} · ${p.stars} ${p.stars>1?X.stars:X.star} · <span data-tip="${esc(X.tip.life)}">${X.hpL} ${'♥'.repeat(Math.max(0,p.hp))}${'♡'.repeat(Math.max(0,H.hp-p.hp))}</span> · ${X.deckN} ${p.deck.length}, ${X.discard} ${p.discard.length} · ${X.cors} ${corruptCount(p)}</div></div></div>
  ${p.ai&&G.phase==='main'?`<p id="think">${X.think}</p>`:''}
- <div class="pool" style="margin-top:8px"><span data-tip="${esc(X.tip.move)}">${X.move} : ${mpLeft()}</span>${['C','I','S','R'].map(k=>`<span>${ic(k)} ${t.pool[k]+(k==='R'?t.pool.Rc:0)}</span>`).join('')}${t.rp.big?`<span>+${t.rp.big} ${ic('C')} Nazgûl/chef</span>`:''}${t.rp.orc?`<span>+${t.rp.orc} ${ic('C')} orques</span>`:''}${t.rp.adj?`<span>+${t.rp.adj} ${ic('C')} ↔</span>`:''}<span data-tip="${esc(X.tip.roles.V)}">${ic('V')} ${vig(p)}</span><span>💍 ${t.rings}</span></div>
+ <div class="pool" style="margin-top:8px"><span data-tip="${esc(X.tip.move)}">${X.move} : ${mpLeft()}</span>${['C','I','S','R'].map(k=>`<span>${ic(k)} ${t.pool[k]+(k==='R'?t.pool.Rc:0)}</span>`).join('')}${t.rp.big?`<span>+${t.rp.big} ${ic('C')} Nazgûl/chef</span>`:''}${t.rp.orc?`<span>+${t.rp.orc} ${ic('C')} orques</span>`:''}${t.rp.adj?`<span>+${t.rp.adj} ${ic('C')} ↔</span>`:''}<span data-tip="${esc(X.tip.roles.V)}">${ic('V')} ${vig(p)}</span><span data-tip="${esc(T().tip.roles.R)}">${ic("R",14)} → ${t.rings}</span></div>
  <details style="margin-top:8px" open><summary>${X.board}</summary><div class="prog">${['voy','end','her'].map(k=>`<b>${X.prog[k]}</b>`+PROGK[k].map((x,i)=>`<div class="${p.tr[k]>i?'on':''}">${esc(X.prog[x])} <i>(${i} ${X.gloryW})</i></div>`).join('')).join('')}</div>
  <p class="note">${X.trophies} : ${p.trophies} · <span class="lots">${lotHTML}</span><br>${X.perA} : ${PERSO[p.hero].map((m,i)=>`${i<p.per?'✓':'○'} ${esc(m.n[LI()])} (${esc(m.t==='fort'?TFORT[LI()]:TN(m.t))} · ${m.c.split('').map(k=>ic(k,13)).join('')})`).join(' → ')}<br>${X.secret} : ${human?`<b>${esc(S.n[LI()])}</b> (${S.g} ${X.gloryW}) · ${esc(S.tx[LI()])}`:X.secretHid}</p></details>
  ${human?`<div class="row" style="margin-top:10px"><button class="pri" id="end" ${G.phase!=='main'?'disabled':''}>${X.endTurn}</button></div>`:''}`;
@@ -84,13 +84,13 @@ function render(){if(!G)return;const X=T();
  const faceH=q=>q.face.length?`<h3 style="margin-top:10px">${X.faceDown} : ${q.face.length}</h3><div class="cards">${q.face.map(()=>'<div class="card back sh" aria-hidden="true"></div>').join('')}</div>`:'';
  if(!human){$('handbox').innerHTML=`<h3>${X.hidden}</h3><p class="note">${fmt(X.handOf,{p:esc(p.name),n:p.hand.length})}</p><div class="cards">${p.hand.map(()=>'<div class="card back" aria-hidden="true"></div>').join('')}</div>${p.played.length?`<h3 style="margin-top:10px">${X.played}</h3><div class="cards">${p.played.map(c=>cardHTML(c,'')).join('')}</div>`:''}${faceH(me)}<h3 style="margin-top:10px">${X.hand}</h3><div class="cards">${me.hand.map(c=>cardHTML(c,'')).join('')}</div>`;
   renderLog();showChrome();scheduleAI();return}
- $('handbox').innerHTML=`<h3>${X.hand} (${p.hand.length}/${handSize(p)})</h3><p class="note">${X.oneUse}</p>
+ $('handbox').innerHTML=`<h3>${X.hand} (${p.hand.length}/${handSize(p)})</h3><p class="note">${emo(X.oneUse)}</p>
  <div class="cards">${p.hand.map(c=>{const D=CARDS[c.k];return cardHTML(c,G.phase==='main'?`<div class="b"><button data-p="${c.u}" data-m="m" ${D.m?'':'disabled'}>${X.mvt} ${D.m}</button><button data-p="${c.u}" data-m="i" ${D.i.some(k=>k!=='V')?'':'disabled'}>${X.icons}</button>${D.e.length?`<button data-p="${c.u}" data-m="e">${X.effect}</button>`:''}</div>`:'')}).join('')}</div>
  ${p.played.length?`<h3 style="margin-top:10px">${X.played}</h3><div class="cards">${p.played.map(c=>cardHTML(c,'')).join('')}</div>`:''}${faceH(p)}`;
  $('handbox').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>play(+b.dataset.p,b.dataset.m));
  renderLog();showChrome();if(tutoPending&&G.phase==='main'){tutoPending=false;tuto(0)}scheduleAI()}
 function showChrome(){const X=T();$('helpbtn').hidden=false;$('homebtn').hidden=false;$('homebtn').textContent='⌂ '+X.home}
-function renderLog(){$('log').innerHTML=G.log.slice(0,80).map(x=>`<p>${esc(x)}</p>`).join('')}
+function renderLog(){$('log').innerHTML=G.log.slice(0,80).map(x=>`<p>${emo(esc(x))}</p>`).join('')}
 function modal(title,html,opts){
  if(G&&P()&&P().ai&&!G.over){let b=opts[0];for(const o of opts)if((o.s??-1e9)>(b.s??-1e9))b=o;setTimeout(()=>{if(G)b.f()},AIDELAY);return}
  const co=opts.map((o,i)=>[o,i]).filter(([o])=>o.c),bo=opts.map((o,i)=>[o,i]).filter(([o])=>!o.c);
@@ -122,7 +122,7 @@ let tutoPending=false;
 function tuto(i){const box=$('tuto'),steps=T().tuto;document.querySelectorAll('.tuhl').forEach(e=>e.classList.remove('tuhl'));
  if(i<0||i>=steps.length){box.hidden=true;scheduleAI();return}
  const[sel,ti,tx]=steps[i],X=T(),el=sel&&$(sel.slice(1));
- box.innerHTML=`<h3>${esc(ti)} <span class="note">${i+1}/${steps.length}</span></h3><p>${esc(tx)}</p><div class="row">${i>0?`<button id="tprev">${X.prev||'←'}</button>`:''}<button id="tquit">${X.quit||'×'}</button><button class="pri" id="tnext">${i<steps.length-1?(X.next||'→'):'OK'}</button></div>`;
+ box.innerHTML=`<h3>${esc(ti)} <span class="note">${i+1}/${steps.length}</span></h3><p>${emo(esc(tx))}</p><div class="row">${i>0?`<button id="tprev">${X.prev||'←'}</button>`:''}<button id="tquit">${X.quit||'×'}</button><button class="pri" id="tnext">${i<steps.length-1?(X.next||'→'):'OK'}</button></div>`;
  box.hidden=false;
  if(el){el.classList.add('tuhl');el.scrollIntoView({block:'nearest',behavior:'smooth'});
   setTimeout(()=>{const r=el.getBoundingClientRect(),bw=box.offsetWidth,bh=box.offsetHeight,W=innerWidth,H=innerHeight,cy=Math.min(Math.max(8,r.top+12),H-bh-8);let top,left;if(r.bottom+12+bh<=H-8){top=r.bottom+12;left=Math.min(Math.max(8,r.left),W-bw-8)}else if(r.top-bh-12>=8){top=r.top-bh-12;left=Math.min(Math.max(8,r.left),W-bw-8)}else if(r.right+12+bw<=W-8){left=r.right+12;top=cy}else if(r.left-bw-12>=8){left=r.left-bw-12;top=cy}else{top=8;left=Math.max(8,W-bw-8)}box.style.top=top+'px';box.style.left=left+'px'},350)}
@@ -139,7 +139,7 @@ const HK=Object.keys(HEROES);
 function seats(){const n=+$('np').value,X=T();
  $('seats').innerHTML=Array.from({length:n},(_,i)=>`<div class="row"><label for="h${i}">${i===0?X.you:X.ally+' '+i}</label><select id="h${i}">${HK.map((h,j)=>`<option value="${h}" ${j===i?'selected':''}>${HEROES[h].n}${HEROES[h].ext?' ('+X.ext+')':''}</option>`).join('')}</select>${i===0?`<input id="n0" placeholder="${X.name}" aria-label="${X.name}">`:`<span class="aibadge">${X.ai}</span>`}</div>`).join('')}
 function setupTexts(){const X=T();document.documentElement.lang=LANG;document.title=X.title;$('ttl').textContent=X.title;$('s_new').textContent=X.newGame;$('s_intro').textContent=X.intro;$('s_sub').textContent=X.sub;$('s_cred').innerHTML=X.cred;$('frontis').innerHTML=`<img src="${FRONT}" alt="${esc(X.title)}">`;$('s_np').textContent=X.np;$('start').textContent=X.start;$('tutostart').textContent=X.tutoB;$('helpbtn').title=X.tutoB;$('homebtn').textContent='⌂ '+X.home;$('resume').textContent=X.resume;$('s_rules').textContent=X.rulesT;$('s_log').textContent=X.log;
- $('rules').innerHTML=X.rules.map(r=>`<li>${esc(r)}</li>`).join('');
+ $('rules').innerHTML=X.rules.map(r=>`<li>${emo(esc(r))}</li>`).join('');
  $('flags').innerHTML=Object.keys(FLAGS).map(k=>`<button data-lg="${k}" aria-pressed="${k===LANG}">${FLAGS[k]}${LNAME[k]}</button>`).join('');
  $('flags').querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{LANG=b.dataset.lg;try{localStorage.setItem('dg-lang',LANG)}catch(e){}setupTexts();seats()})}
 $('np').onchange=seats;
