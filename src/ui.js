@@ -158,16 +158,20 @@ function tuto(i){const box=$('tuto'),steps=T().tuto;document.querySelectorAll('.
 /* ---------- présentation illustrée des règles ---------- */
 function locPic(t){if(t==='dot')return `<svg viewBox="-26 -26 52 52" width="46" height="46"><circle r="7" fill="#2b2418"/></svg>`;
  const dark=t==='foyer',col=TCOL[t];return `<svg viewBox="-27 -27 54 54" width="46" height="46"><path d="${SHAPE[t]}" fill="${dark?'#3a1e24':'#f7f0de'}" stroke="${col}" stroke-width="3.2"/><path d="${PICTO[t]}" fill="${dark?'#e8a0a0':'none'}" stroke="${dark?'#e8a0a0':col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+function sumGoal(){const S=T().sum;return `<div class="lv-goal">${[['bad','☠',S.lose],['good','♛',S.win]].map(([c,s,x])=>`<div class="lg ${c}"><span class="gsy">${s}</span><b>${esc(x[0])}</b><span>${esc(x[1])}</span><small>${esc(x[2])}</small></div>`).join('')}</div><p class="note">${esc(S.more)}</p>`}
+function sumActs(){const S=T().sum;return `<div class="tw"><table class="acts"><tr>${S.wh.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${S.acts.map(([n,w,c,r])=>`<tr><td><b>${esc(n)}</b></td><td>${esc(w)}</td><td class="c">${c.split('').map(k=>k==='B'?boot('',26):k==='?'?'<span class="any">?</span>':ic(k,22)).join('')}</td><td>${emo(esc(r))}</td></tr>`).join('')}</table></div>`}
+function sumGlory(){const S=T().sum;return `<table class="acts gl">${S.gl.map(([a,b])=>`<tr><td>${esc(a)}</td><td class="c"><b>${esc(b)}</b></td></tr>`).join('')}</table><p class="note">${esc(S.tie)}</p>`}
 function learnVis(k){const V=T().learnV,X=T();
  if(k==='scen')return scenVis();
- if(k==='goal'){const g=V.goal;return `<div class="lv-goal"><div class="lg bad"><div class="ritcol">${'<i></i>'.repeat(9)}<i class="sk">☠</i></div><b>${esc(g[0])}</b><span>→ ${esc(g[2])}</span></div><div class="vs">⚔</div><div class="lg good"><div class="steps"><i>I</i><i>II</i><i>III</i></div><b>${esc(g[1])}</b><span>→ ${esc(g[3])}</span></div></div>`}
+ if(k==='goal')return sumGoal();
+ if(k==='acts')return sumActs();
  if(k==='card')return `<div class="lv-card"><div class="cwrap">${cardHTML({k:'aragorn_sword',u:0},'')}<span class="bd b1">1</span><span class="bd b2">2</span><span class="bd b3">3</span></div><ol class="leg">${V.card.map((x,i)=>`<li><span class="bd">${i+1}</span>${esc(x)}</li>`).join('')}</ol></div>`;
  if(k==='icons')return `<div class="lv-rows">${V.icons.map(([c,n,d])=>`<div class="lr">${ic(c,44)}<div><b>${esc(n)}</b><span>${emo(esc(d))}</span></div></div>`).join('')}</div>`;
  if(k==='map')return `<div class="lv-rows two">${V.map.map(([t,n,d])=>`<div class="lr">${locPic(t)}<div><b>${esc(n)}</b><span>${esc(d)}</span></div></div>`).join('')}</div><div class="lv-foes"><span><i class="cube r"></i><i class="cube r"></i> ${esc(V.foes[0])}</span><span><i class="cube b"></i> ${esc(V.foes[1])}</span><span><i class="nz">N</i> ${esc(V.foes[2])}</span></div>`;
  if(k==='deed'){const q=G.players.find(x=>!x.ai)||P(),col=HEROES[q.hero].col,bx=(n,on,lab)=>`<div class="hbs ${on?'on':''}"><span>${esc(lab)}</span><div class="cbs">${on?'✓':cubI(col,15).repeat(n)}</div></div>`;return `<div class="lv-deed"><div class="hbt"><b>${X.prog.end}</b>${bx(2,0,X.prog.end2)}${bx(2,0,X.prog.end1)}${bx(0,1,X.prog.end0)}</div><div class="big">→ ${cubI(col,24)} →</div><div class="lloc">${locPic('sanctuaire')}<b>${esc(LN('rhosgobel'))}</b>${cubI(col,18)}</div></div>`}
  if(k==='end')return `<div class="lv-end">${V.end.map(([c,n,d],i)=>`<div class="st"><span class="num">${i+1}</span>${c==='discard'?'<span class="big">⤓</span>':c==='draw'?'<span class="big">⟳</span>':ic(c,40)}<b>${esc(n)}</b><span>${emo(esc(d))}</span></div>`).join('<span class="arr">›</span>')}</div>`;
  if(k==='shadow')return `<div class="lv-sh">${V.sh.map(([s,d])=>`<div><div class="shz">${shadowCardHTML(s)}</div><b>${esc(SHT[SH[s].t][LI()])}</b><span>${esc(d)}</span></div>`).join('')}</div>`;
- if(k==='glory')return `<div class="lv-rows">${V.glory.map(([s,n,d])=>`<div class="lr"><span class="gs">${s==='🟥'?'<i class="cube r"></i>':s==='N'?'<i class="nz">N</i>':esc(s)}</span><div><b>${esc(n)}</b><span>${esc(d)}</span></div></div>`).join('')}</div>`;
+ if(k==='glory')return sumGlory();
  return ''}
 function scenVis(){const S=T().learnV.scen,mx=ritMax();
  return `<div class="lv-scen"><div class="sc-rit"><b>${esc(T().ritual)}</b><div class="rrow">${Array.from({length:mx},(_,i)=>`<i class="${i<G.rit?'on':''}${RITEV.includes(i+1)?' evc':''}">${i===mx-1?'☠':i+1}</i>`).join('')}</div><span>${emo(esc(S.rit))} ${esc(T().evT)}</span><div class="evs">${RITEV.map(n=>`<div>${evI(n)}<div><b>${n}. ${esc(T().ev[n][0])}</b><small>${esc(T().ev[n][1])}</small></div></div>`).join('')}</div></div>
@@ -195,7 +199,7 @@ const HK=Object.keys(HEROES);
 function seats(){const n=+$('np').value,X=T();
  $('seats').innerHTML=Array.from({length:n},(_,i)=>`<div class="row"><label for="h${i}">${i===0?X.you:X.ally+' '+i}</label><select id="h${i}">${HK.map((h,j)=>`<option value="${h}" ${j===i?'selected':''}>${HEROES[h].n}${HEROES[h].ext?' ('+X.ext+')':''}</option>`).join('')}</select>${i===0?`<input id="n0" placeholder="${X.name}" aria-label="${X.name}">`:`<span class="aibadge">${X.ai}</span>`}</div>`).join('')}
 function setupTexts(){const X=T();document.documentElement.lang=LANG;document.title=X.title;$('ttl').textContent=X.title;$('s_new').textContent=X.newGame;$('s_intro').textContent=X.intro;$('s_sub').textContent=X.sub;$('s_cred').innerHTML=X.cred;$('frontis').innerHTML=`<img src="${FRONT}" alt="${esc(X.title)}">`;$('s_np').textContent=X.np;$('start').textContent=X.start;$('tutostart').textContent=X.tutoB;$('helpbtn').title=X.tutoB;$('homebtn').textContent='⌂ '+X.home;$('resume').textContent=X.resume;$('s_rules').textContent=X.rulesT;$('s_log').textContent=X.log;
- $('rules').innerHTML=X.rules.map(r=>`<li>${emo(esc(r))}</li>`).join('');
+ $('rules').innerHTML=[sumGoal(),sumActs(),learnVis('icons'),sumGlory()].map((x,i)=>`<li class="rb"><h4>${i+1}. ${esc(X.sum.h[i])}</h4>${x}</li>`).join('');
  $('flags').innerHTML=Object.keys(FLAGS).map(k=>`<button data-lg="${k}" aria-pressed="${k===LANG}">${FLAGS[k]}${LNAME[k]}</button>`).join('');
  $('flags').querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{LANG=b.dataset.lg;try{localStorage.setItem('dg-lang',LANG)}catch(e){}setupTexts();seats()})}
 $('np').onchange=seats;
