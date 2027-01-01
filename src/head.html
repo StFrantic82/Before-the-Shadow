@@ -169,6 +169,20 @@ details summary{cursor:pointer;font-weight:700}
 .tw{overflow-x:auto}.acts{border-collapse:collapse;width:100%;font-size:14px;line-height:1.3}.acts th{text-align:left;font-family:Cinzel,serif;font-size:13px;border-bottom:2px solid #8b6a3e;padding:4px 8px}.acts td{padding:6px 8px;border-bottom:1px solid #c9b07a;vertical-align:middle}.acts .c{white-space:nowrap}.acts.gl{max-width:460px;margin:0 auto}.acts.gl .c{text-align:right;font-family:Cinzel,serif}
 .lv-goal .gsy{font-size:34px;line-height:1}.lv-goal .bad .gsy{color:#7a1f6b}.lv-goal .good .gsy{color:#3f5a2c}.lv-goal b{font-family:Cinzel,serif;font-size:17px}.lv-goal small{font-size:13px;font-style:italic}
 @media (max-width:640px){.lv-goal{flex-direction:column}.lv-goal .lg{max-width:none}}
+.seg{display:flex;gap:6px}.seg button{min-width:52px;font:700 17px Cinzel,serif}.seg button[aria-pressed=true]{background:#8e2a2a;color:#fff6e0;border-color:#5a1414}
+.scw label{font-family:Cinzel,serif;font-size:14px;display:block;margin-bottom:6px}.scg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scb{display:flex;gap:9px;align-items:center;text-align:left;padding:8px 10px;position:relative;min-height:62px;line-height:1.2}.scb .sci{font-size:22px;width:28px;text-align:center;flex:none}.scb .scn{display:flex;flex-direction:column;gap:3px}.scb b{font-size:14px}.scb .stars{color:#b0302a;letter-spacing:1px;font-size:14px}.scb .stars i{font-style:normal;color:#c9b07a88}
+.scb[aria-pressed=true]{border:3px solid #8e2a2a;background:#fff8e6}.scb.soon{opacity:.62;cursor:default}.scb.soon em{position:absolute;right:6px;bottom:4px;font-size:10.5px;color:#6b4b27}
+.pboard{display:grid;grid-template-columns:104px 1fr 104px;gap:12px;margin-top:10px;padding:12px;border:3px solid var(--hc);border-radius:14px;background:linear-gradient(#f7ecd0,#ead9ae);box-shadow:inset 0 0 0 1px #2b1a0c44,0 2px 8px #0003}
+.pile{display:flex;flex-direction:column;align-items:center;gap:4px}.pile>b::first-letter{text-transform:uppercase}.pile>b{display:block;font-family:Cinzel,serif;font-size:13px}.pile>em{font-style:normal;font-weight:700}
+.pslot{width:100px;height:155.6px;border:2px dashed #8b6a3e;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;background:#fff3}.pslot .card.back{width:96px;height:151px}.pslot .sc{width:96px;height:150px;overflow:hidden;border-radius:6px}.pslot .sc .card{zoom:.6}
+.pslot .pop{display:none;position:absolute;right:calc(100% + 8px);top:-4px;z-index:40}.pslot .pop .card{box-shadow:0 10px 30px #0009}.pslot:hover .pop,.pslot:focus .pop{display:block}
+.pcore{min-width:0;display:flex;flex-direction:column;gap:8px}.pcore .hb{margin:0;flex:1}.hbs.scr{border-style:double;border-width:4px;border-color:#b8892a}.hbs.scr em{float:right;font-weight:700;color:#7a5410}.hbs.on.scr{background:#e2b33a44}
+.trz{border-top:1px dashed #8b6a3e;padding-top:6px}.trz>b{font-family:Cinzel,serif;font-size:13px}.trz>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.lot{display:inline-flex;align-items:center;gap:2px;border:1px solid #8b6a3e;border-radius:6px;padding:3px 6px;background:#fff4}.lot em{font-style:normal;font-weight:700;font-size:12px;margin-left:4px;color:#7a5410}.lot.on{background:#e2b33a66;border-color:#7a5410}.cube.no{background:none;border:1.5px dashed #8b6a3e;box-shadow:none}
+.akr{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;border-top:1px solid #8b6a3e66;padding-top:9px}.ak{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;text-align:center;opacity:.55;border-radius:8px;padding:3px}.ak b{font-family:Cinzel,serif;font-size:11.5px}.ak i{line-height:0}.ak.on{opacity:1;background:#e2b33a40;box-shadow:0 0 0 1.5px #b8892a}
+.acti{flex:none;vertical-align:middle}.act>div:not(.grp){flex:1}.act .grp{display:flex;flex-direction:column;gap:5px}.an{white-space:nowrap}.an .acti{margin-right:7px}.an b{white-space:normal}.hp{color:#b0302a}
+#turn .pool{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}#turn #end{margin-left:auto}
+@media (max-width:640px){.pboard{grid-template-columns:1fr 1fr}.pcore{grid-column:1/-1;order:3}.pile{order:1}.akr{grid-template-columns:repeat(3,1fr);order:4}.scg{grid-template-columns:1fr}.an{white-space:normal}}
 .lv-deed{display:flex;gap:22px;align-items:center;justify-content:center}.lv-deed .hbt{width:210px}.lv-deed .big{font-size:26px;white-space:nowrap}.lv-deed .lloc{display:flex;flex-direction:column;align-items:center;gap:5px}
 @media (max-width:640px){.evs{grid-template-columns:1fr}.lv-deed{flex-direction:column}}
 .lv-scen{display:flex;flex-direction:column;gap:14px}.lv-scen>div{border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
@@ -246,15 +260,15 @@ button.pri{background:radial-gradient(circle at 35% 30%,#b23a3a,#7a1f1f);border-
    <div class="page pleft">
     <div class="frontis" id="frontis"></div>
     <div class="btitle">Before the Shadow</div>
-    <div class="bsub" id="s_sub"></div><div class="bcred" id="s_cred"></div>
+    <div class="bsub" id="s_base"></div><div class="bcred" id="s_cred"></div>
     <div class="flourish">❦</div>
     <p id="s_intro"></p>
    </div>
    <div class="page pright box">
     <div class="flags" id="flags"></div>
     <h2 id="s_new"></h2>
-    <div class="row"><label for="np" id="s_np"></label>
-      <select id="np"><option selected>2</option><option>3</option><option>4</option></select></div>
+    <div class="row"><label id="s_np"></label><div class="seg" id="npb" role="group" aria-labelledby="s_np"></div><select id="np" hidden><option selected>2</option><option>3</option><option>4</option></select></div>
+    <div class="scw"><label id="s_sc"></label><div class="scg" id="scb" role="group" aria-labelledby="s_sc"></div></div>
     <div class="row" id="planrow" hidden><label for="plan" id="s_plan"></label><select id="plan"></select></div>
     <div id="seats" class="side"></div>
     <div class="row"><button class="pri" id="start"></button><button id="tutostart"></button><button id="resume" hidden></button></div>
@@ -266,12 +280,13 @@ button.pri{background:radial-gradient(circle at 35% 30%,#b23a3a,#7a1f1f);border-
 <main id="game" hidden>
   <div class="side">
     <div class="box" id="map"></div>
-    <div class="box"><h3 id="s_log"></h3><div id="log" aria-live="polite"></div></div>
+    <div class="box" id="me"></div>
   </div>
   <div class="side">
     <div class="box" id="handbox"></div>
-    <div class="box" id="me"></div>
+    <div class="box" id="turn"></div>
     <div class="box" id="here"></div>
+    <div class="box"><h3 id="s_log"></h3><div id="log" aria-live="polite"></div></div>
   </div>
 </main>
 
