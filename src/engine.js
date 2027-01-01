@@ -31,7 +31,7 @@ function newGame(seats){
  const np=seats.length,moves={2:5,3:3,4:2}[np];
  const sh=[];for(const k in SH){if(k==='move')continue;for(let i=0;i<(SH[k].x||1);i++)sh.push(k)}for(let i=0;i<moves;i++)sh.push('move');
  const sec=shuffle(SECRETS.map(s=>s.k));
- G={lang:LANG,v:4,ev:[],evq:[],players:seats.map((s,i)=>({name:s.name||HEROES[s.hero].n,hero:s.hero,ai:s.ai,loc:'gue',hp:HEROES[s.hero].hp,deck:starter(s.hero),hand:[],discard:[],played:[],gone:[],face:[],stars:0,cu:{voy:0,end:0,her:0},mk:{},tr:{voy:0,end:0,her:0},per:0,trophies:0,naz:0,chief:0,troll:0,thrDone:0,recDone:0,ritDone:0,steps:0,seen:['gue'],secret:sec[i],lastR:0,nazDone:0,decisive:0})),
+ G={lang:LANG,v:4,ev:[],evq:[],players:seats.map((s,i)=>({name:s.name||HEROES[s.hero].n,hero:s.hero,ai:s.ai,col:s.col??i,loc:'gue',hp:HEROES[s.hero].hp,deck:starter(s.hero),hand:[],discard:[],played:[],gone:[],face:[],stars:0,cu:{voy:0,end:0,her:0},mk:{},tr:{voy:0,end:0,her:0},per:0,trophies:0,naz:0,chief:0,troll:0,thrDone:0,recDone:0,ritDone:0,steps:0,seen:['gue'],secret:sec[i],lastR:0,nazDone:0,decisive:0})),
   cur:0,round:1,shadow:shuffle(sh),shDiscard:[],cubes:{etroits:{r:2,b:0},route:{r:1,b:0}},naz:[],chief:null,trolls:[],threats:[],corrupt:['dolguldur','etroits'],rit:0,moves:0,open:false,step:0,blocks:{},
   rec:{beo:shuffle(REC.beo.map(x=>mk(x[0]))),elf:shuffle(REC.elf.map(x=>mk(x[0]))),gal:shuffle(REC.gal.map(x=>mk(x[0])))},log:[],turn:null,phase:'shadow',over:null};
  for(const p of G.players)draw(p,4);

@@ -191,3 +191,7 @@ const BTX={IS:['1 fois par tour : 1 👑 compte comme 1 📜','Once per turn: 1 
 const boardKey=(h,k,i)=>k==='voy'?EPR[h][i]:k==='her'&&i===2?LEGS[h]:null,boardTx=(h,k,i)=>{const b=boardKey(h,k,i);return b?BTX[b][LI()]:T().prog[PROGK[k][i]]};
 const hasB=(p,b)=>{const i=EPR[p.hero].indexOf(b);return i>=0&&p.tr.voy>i},maxHp=p=>HEROES[p.hero].hp+(hasB(p,'life')?1:0);
 const SCN=[{n:['Les Orques des Monts Brumeux','Orcs of the Misty Mountains','Gli Orchi delle Montagne Nebbiose'],y:'2951',s:1,i:'⛰'},{n:['La Traque de Gollum','The Hunt for Gollum','La Caccia a Gollum'],y:'3009–3017',s:2,i:'👣'},{n:['Les Archives de Fornost','The Archives of Fornost','Gli Archivi di Fornost'],y:'',s:3,i:'🏛'},{n:['Assaut sur Dol Guldur','Assault on Dol Guldur','Assalto a Dol Guldur'],y:'2951',s:4,i:'👁',on:1}];
+
+// couleurs des joueurs (jamais rouge ni noir : orques et ennemi du scénario)
+const PCOL=[['#2b6fd6',['Bleu','Blue','Blu']],['#f08a1c',['Orange','Orange','Arancione']],['#9a4fd8',['Violet','Purple','Viola']],['#8a5730',['Marron','Brown','Marrone']]];
+const pc=p=>PCOL[p.col??G.players.indexOf(p)][0];
