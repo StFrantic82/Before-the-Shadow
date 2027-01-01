@@ -177,7 +177,7 @@ const PERSO={ // missions personnelles : 2 étapes, chacune dans un type de lieu
  gimli:[{t:'colonie',c:'CI?',n:['Commerce des Nains','Dwarven trade','Commercio dei Nani']},{t:'fort',c:'IIC?',n:['Amitié forgée','Forged friendship','Amicizia forgiata']}]};
 const PROGK={voy:['voy0','voy1','voy2'],end:['end0','end1','end2'],her:['her0','her1','her2']};
 
-// plateaux de héros : piste Épreuve (compense la faiblesse du deck) et scores des cases du haut (4 gloire au plus)
+// plateaux de héros, asymétriques : piste de gauche (compense la faiblesse du deck) et scores des cases du haut (4 gloire au plus)
 const EPR={aragorn:['IS','draw','types'],gandalf:['SC','mv','dg'],legolas:['CI','vig','rec'],eowyn:['CS','life','alone'],gimli:['mv','CI','tro']};
 const LEGS={aragorn:'forts',gandalf:'pure',legolas:'forests',eowyn:'foes',gimli:'bastion'};
 const SCOREF={types:p=>['passage','colonie','sauvage','sanctuaire','forteresse'].filter(t=>mkIn(p,t).length).length,dg:p=>p.mk.dolguldur||0,rec:p=>p.recDone,
@@ -195,3 +195,11 @@ const SCN=[{n:['Les Orques des Monts Brumeux','Orcs of the Misty Mountains','Gli
 // couleurs des joueurs (jamais rouge ni noir : orques et ennemi du scénario)
 const PCOL=[['#2b6fd6',['Bleu','Blue','Blu']],['#f08a1c',['Orange','Orange','Arancione']],['#9a4fd8',['Violet','Purple','Viola']],['#8a5730',['Marron','Brown','Marrone']]];
 const pc=p=>PCOL[p.col??G.players.indexOf(p)][0];
+
+// noms des 3 pistes, imprimés en italique sur le plateau de chaque héros
+const LORE={aragorn:{voy:["Leçons d'Elrond",'Lessons of Elrond','Lezioni di Elrond'],end:['Endurance du Rôdeur',"The Ranger's Endurance",'Resistenza del Ramingo'],her:["Héritier d'Isildur",'Heir of Isildur','Erede di Isildur']},
+ gandalf:{voy:['Glamdring au poing','Glamdring in Hand','Glamdring in pugno'],end:['Marche du Pèlerin gris',"The Grey Pilgrim's Road",'Cammino del Grigio Pellegrino'],her:['Serviteur du Feu Secret','Servant of the Secret Fire','Servitore del Fuoco Segreto']},
+ legolas:{voy:['Fils de Thranduil','Son of Thranduil','Figlio di Thranduil'],end:['Sens des Elfes','Senses of the Elves','Sensi degli Elfi'],her:['Archer de Mirkwood','Archer of Mirkwood','Arciere di Bosco Atro']},
+ eowyn:{voy:['Conseils de Théoden','Counsels of Théoden','Consigli di Théoden'],end:["Fille d'Eorl",'Daughter of Eorl','Figlia di Eorl'],her:['Vierge au bouclier','Shieldmaiden','Fanciulla dello scudo']},
+ gimli:{voy:['Longues routes','Long Roads','Lunghe strade'],end:['Robustesse des Nains','Hardiness of the Dwarves','Tempra dei Nani'],her:["Porte-hache d'Erebor",'Axe-bearer of Erebor','Portatore d’ascia di Erebor']}};
+const trk=(p,k)=>LORE[p.hero][k][LI()];
