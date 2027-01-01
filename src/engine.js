@@ -31,15 +31,16 @@ function newGame(seats){
  const np=seats.length,moves={2:5,3:3,4:2}[np];
  const sh=[];for(const k in SH){if(k==='move')continue;for(let i=0;i<(SH[k].x||1);i++)sh.push(k)}for(let i=0;i<moves;i++)sh.push('move');
  const sec=shuffle(SECRETS.map(s=>s.k));
- G={lang:LANG,v:4,ev:[],evq:[],players:seats.map((s,i)=>({name:s.name||HEROES[s.hero].n,hero:s.hero,ai:s.ai,col:s.col??i,loc:'gue',hp:HEROES[s.hero].hp,deck:starter(s.hero),hand:[],discard:[],played:[],gone:[],face:[],stars:0,cu:{voy:0,end:0,her:0},mk:{},tr:{voy:0,end:0,her:0},per:0,trophies:0,naz:0,chief:0,troll:0,thrDone:0,recDone:0,ritDone:0,steps:0,seen:['gue'],secret:sec[i],lastR:0,nazDone:0,decisive:0})),
-  cur:0,round:1,shadow:shuffle(sh),shDiscard:[],cubes:{etroits:{r:2,b:0},route:{r:1,b:0}},naz:[],chief:null,trolls:[],threats:[],corrupt:['dolguldur','etroits'],rit:0,moves:0,open:false,step:0,blocks:{},
+ G={lang:LANG,v:6,ev:[],evq:[],players:seats.map((s,i)=>({name:s.name||HEROES[s.hero].n,hero:s.hero,ai:s.ai,col:s.col??i,loc:'gue',hp:HEROES[s.hero].hp,deck:starter(s.hero),hand:[],discard:[],played:[],gone:[],face:[],stars:0,cu:{voy:0,end:0,her:0},mk:{},tr:{voy:0,end:0,her:0},per:0,trophies:0,naz:0,chief:0,troll:0,thrDone:0,recDone:0,ritDone:0,steps:0,seen:['gue'],secret:sec[i],nazDone:0,decisive:0})),
+  cur:0,round:1,shadow:shuffle(sh),shDiscard:[],cubes:{etroits:{r:2,b:0},route:{r:1,b:0}},naz:[],chief:null,trolls:[],threats:[],thrRes:[],eye:0,corrupt:['dolguldur','etroits'],rit:0,moves:0,open:false,step:0,blocks:{},
   rec:{beo:shuffle(REC.beo.map(x=>mk(x[0]))),elf:shuffle(REC.elf.map(x=>mk(x[0]))),gal:shuffle(REC.gal.map(x=>mk(x[0])))},log:[],turn:null,phase:'shadow',over:null};
  for(const p of G.players)draw(p,4);
  log('start',{n:np,m:moves});
+ if(NET.on)return netStart();
  if(tutoPending)beginTurn();else briefing();
 }
 function draw(p,n){for(let i=0;i<n;i++){if(!p.deck.length){if(!p.discard.length)return;p.deck=shuffle(p.discard);p.discard=[]}p.hand.push(p.deck.pop())}}
-function freshTurn(){const p=P();return{mp:hasB(p,'mv')?1:0,convU:false,pool:{C:0,I:0,S:0,R:0,Rc:0},rp:{big:0,orc:0,adj:0,naz:0},rings:0,used:{},fightAdj:false,noWound:false,ignW:0,minLife:false,weak:0,trophyNext:0,trophyAll:false,recDisc:0,recAny:false,recFree:false,thrDisc:0,drawEnd:false,mpCap:null,weary:false,nazW:false}}
+function freshTurn(){const p=P();return{mp:hasB(p,'mv')?1:0,convU:false,pool:{C:0,I:0,S:0,R:0,Rc:0},rp:{big:0,orc:0,adj:0,naz:0},rings:0,used:{},fightAdj:false,noWound:false,ignW:0,minLife:false,weak:0,trophyNext:0,trophyAll:false,recDisc:0,recAny:false,recFree:false,thrDisc:0,drawEnd:false,nazW:false}}
 function beginTurn(){const p=P();G.turn=freshTurn();G.phase='shadow';G.sel=null;log('turn',{p:PN(p)});
  if(!p.seen.includes(p.loc))p.seen.push(p.loc);
  revealNext()}
@@ -51,35 +52,35 @@ function resolveShadow(k,done){const p=P(),S=SH[k],X=T(),title=SHT[S.t][LI()];
  const fin=()=>{if(S.t!=='thr'&&k!=='troll')G.shDiscard.push(k);done()};
  const show=(extra,opts)=>modal(title,shadowCardHTML(k)+emo(extra||''),opts||[{l:X.ok,f:fin}]);
  if(S.t==='mov'){shadowMove();return show()}
+ if(S.zone&&!hasT(p.loc,S.zone))return show(`<p class="note">${X.noEff}</p>`);
  if(S.v){const v=vig(p);if(v>=S.v){log('vigOk',{p:PN(p),n:SN(k)});return show(`<p class="note">${fmt(X.vigOk,{v,n:S.v})}</p>`)}}
  if(S.sor){const sc=p.hand.filter(c=>CARDS[c.k].i.includes('S'));if(sc.length){const best=sc.sort((a,b)=>cardVal(a)-cardVal(b))[0];
    return show(`<p class="note">${X.sorTx}</p>`,[{l:fmt(X.sorCancel,{c:CN(best.k)}),s:5,f:()=>{p.hand=p.hand.filter(x=>x!==best);p.discard.push(best);log('sorOk',{p:PN(p),n:SN(k)});fin()}},{l:X.suffer,s:0,f:()=>{applyTre(k,fin)}}])}}
  if(S.t==='tre')return show('',[{l:X.ok,f:()=>applyTre(k,fin)}]);
- if(S.t==='thr'){let loc=null;if(S.where==='rhosgobel')loc='rhosgobel';else if(S.where==='fort')loc=nearLoc(p.loc,isFort);else if(S.where!=='side')loc=nearLoc(p.loc,l=>hasT(l,S.where));
+ if(S.t==='thr'){let loc=null;if(LOCS[S.where])loc=S.where;else if(S.where==='fort')loc=nearLoc(p.loc,isFort);else if(S.where!=='side')loc=nearLoc(p.loc,l=>hasT(l,S.where));
   G.threats.push({k,loc});log('threat',{n:SN(k),l:loc?LN(loc):X.side});return show()}
  if(S.t==='ene'){applyEne(k);return show()}
  fin()}
 function applyTre(k,done){const p=P(),X=T();
  if(k==='ambush'){if(!p.hand.length)return done();return pickHand(X.ambushT,p.hand,c=>{p.hand=p.hand.filter(x=>x!==c);p.discard.push(c);log('discards',{p:PN(p),c:CN(c.k)});done()})}
  if(k==='spies'){const n=drawShadow();if(n)p.face.push(n);log('spies',{p:PN(p)});return done()}
- if(k==='lost'){G.turn.mpCap=2;log('lostL',{p:PN(p)});return done()}
- if(k==='weary'){G.turn.weary=true;return done()}
+ if(k==='lost'){const ns=ADJ[p.loc].flatMap(x=>isDot(x)?ADJ[x].filter(y=>y!==p.loc):[x]).filter(x=>!isDot(x)&&hasT(x,'foret')&&x!==p.loc);const c=[...new Set(ns)].sort((a,b)=>enemyCount(b)-enemyCount(a));const m=c.length?enemyCount(c[0]):0,b=c.filter(x=>enemyCount(x)===m);if(!b.length)return done();const go=x=>{p.loc=x;log('lostL',{p:PN(p),l:LN(x)});done()};if(b.length===1)return go(b[0]);return modal(SN(k),'',b.map(x=>({l:LN(x),s:locValue(x),f:()=>go(x)})))}
+ if(k==='weary'){const c=[...p.hand].filter(c=>CARDS[c.k].m>0).sort((a,b)=>CARDS[b.k].m-CARDS[a.k].m||cardVal(a)-cardVal(b));if(!c.length)return done();const b=c.filter(x=>CARDS[x.k].m===CARDS[c[0].k].m);return pickHand(SN(k),b,x=>{p.hand=p.hand.filter(y=>y!==x);p.discard.push(x);log('discards',{p:PN(p),c:CN(x.k)});done()})}
  if(k==='breath'){wound(p,G.naz.includes(p.loc)?3:2);return done()}
  if(k==='doubt'||k==='sorcery'){addCor(p,'tre');log('takeCor',{p:PN(p)});if(k==='sorcery')wound(p,1);return done()}
  if(k==='whisper'){ritUp();log('ritUp',{n:G.rit});checkEnd();return done()}
  if(k==='call'){const rs=p.hand.filter(c=>CARDS[c.k].i.includes('R'));let i=0;const nx=()=>{if(i>=rs.length)return done();const c=rs[i++];
    modal(X.callT,`<p>${fmt(X.callTx,{c:esc(CN(c.k))})}</p>`,[{l:X.takeCorB,s:c.k==='cor'?9:CARDS[c.k].hero?5:1,f:()=>{addCor(p,'call');log('takeCor',{p:PN(p)});nx()}},{l:fmt(X.discardB,{c:CN(c.k)}),s:c.k==='cor'?0:3,f:()=>{p.hand=p.hand.filter(x=>x!==c);p.discard.push(c);nx()}}])};return nx()}
- if(k==='raid'){addCubes(p.loc,'r',1);for(const a of neighLocs(p.loc))if(cubesAt(a).r)addCubes(a,'r',1);return done()}
+ if(k==='nine'){if(!G.naz.length){if(G.naz.length<nazMax()){G.naz.push('dolguldur');log('nazIn')}}else{const h=G.players[G.eye];for(let i=0;i<2;i++)G.naz=G.naz.map(l=>stepToward(l,h.loc))}return done()}
+ if(k==='sting'){wound(p,hasT(p.loc,'foret')?2:1);return done()}
  if(k==='despair'){p.discard.push(...p.hand);p.hand=[];draw(p,3);log('despairL',{p:PN(p)});return done()}
  done()}
 function applyEne(k){const p=P();
- if(k==='band')addCubes(p.loc,'r',2);
+ for(const[l,c,n]of SH[k].put||[])addCubes(l,c,n);
+ if(k==='hunters')addCubes(p.loc,'r',2);
  if(k==='scouts'){addCubes(p.loc,'r',1);for(const a of neighLocs(p.loc))addCubes(a,'r',1)}
- if(k==='warband')addCubes(nearLoc(p.loc,l=>hasT(l,'passage'))||p.loc,'r',3);
- if(k==='servants'||k==='nest')addCubes(nearLoc(p.loc,l=>hasT(l,'foret'))||p.loc,'b',2);
- if(k==='webs')addCubes(hasT(p.loc,'foret')?p.loc:nearLoc(p.loc,l=>hasT(l,'foret'))||p.loc,'b',1);
  if(k==='rider'){if(G.naz.length<nazMax()){G.naz.push('dolguldur');log('nazIn')}}
- if(k==='troll'){G.trolls.push(p.loc);G.trollHp=G.trollHp||{};G.trollHp[p.loc]=5;log('trollIn',{l:LN(p.loc)})}}
+ if(k==='troll'){const l='monts';G.trolls.push(l);G.trollHp=G.trollHp||{};G.trollHp[l]=5;log('trollIn',{l:LN(l)})}}
 function addCubes(l,col,n){if(!l||l==='dolguldur'&&col==='b')return;const c=G.cubes[l]||(G.cubes[l]={r:0,b:0});c[col]+=n;log(col==='r'?'orcsAt':'spidersAt',{n,l:LN(l)});
  if(c.r>=6){c.r=0;ritUp();if(!G.corrupt.includes(l)&&!isDot(l))G.corrupt.push(l);log('overrun',{l:LN(l)});checkEnd()}}
 function drawShadow(){if(!G.shadow.length){if(!G.shDiscard.length)return null;G.shadow=shuffle(G.shDiscard);G.shDiscard=[];log('reshuffle')}return G.shadow.pop()}
@@ -94,6 +95,7 @@ function ritEvent(n,done){const X=T(),human=G.players.some(p=>!p.ai),next=n===8?
 function veil(done){const X=T();let i=0;const drop=(q,c)=>{q.hand=q.hand.filter(x=>x!==c);q.discard.push(c);log('discards',{p:PN(q),c:CN(c.k)})};
  const nx=()=>{if(i>=G.players.length)return done();const q=G.players[i++],cor=()=>{addCor(q,'veil');log('takeCor',{p:PN(q)});nx()};
   if(q.hand.length<2)return cor();
+  if(NET.on&&!q.ai&&i-1!==NET.seat)return netAsk(i-1,v=>{const cs=(v.d||[]).map(u=>q.hand.find(c=>c.u===u)).filter(Boolean);if(cs.length<2)return cor();cs.forEach(c=>drop(q,c));nx()});
   if(q.ai){[...q.hand].sort((a,b)=>cardVal(a)-cardVal(b)).slice(0,2).forEach(c=>drop(q,c));return nx()}
   const pick=(k)=>{if(!k){render();return nx()}modal(X.discT,'',q.hand.map(c=>({c,l:CN(c.k),f:()=>{drop(q,c);pick(k-1)}})),true)};
   modal(X.ev[8][0],`<p>${esc(X.veilTx)}</p>`,[{l:X.veilD,f:()=>pick(2)},{l:X.takeCorB,f:cor}],true)};nx()}
@@ -104,9 +106,9 @@ function shadowMove(){G.moves++;ritUp();log('move',{n:G.moves,r:G.rit});
  // les orques avancent d'un pas vers le héros le plus proche
  const nc={};for(const l in G.cubes){const c=G.cubes[l];if(c.b)(nc[l]||(nc[l]={r:0,b:0})).b+=c.b;if(!c.r)continue;
   const tgt=G.players.map(q=>q.loc).sort((a,b)=>dist(l,a)-dist(l,b))[0];let to=tgt&&tgt!==l?stepToward(l,tgt):l;
-  if(G.blocks[to]&&G.blocks[to]>=G.round)to=l;(nc[to]||(nc[to]={r:0,b:0})).r+=c.r}
+  if(to!==l&&G.blocks[to]){delete G.blocks[to];log('blockOff',{l:LN(to)});to=l}(nc[to]||(nc[to]={r:0,b:0})).r+=c.r}
  G.cubes=nc;
- const hunted=[...G.players].sort((a,b)=>b.lastR-a.lastR)[0];
+ const hunted=G.players[G.eye];
  G.naz=G.naz.map(l=>stepToward(l,hunted.loc));
  const ref=G.threats.filter(t=>t.k==='refugees');for(const t of ref){ritUp();G.threats=G.threats.filter(x=>x!==t);G.shDiscard.push(t.k);log('refFall',{l:t.loc?LN(t.loc):''})}
  checkEnd()}
@@ -119,8 +121,8 @@ const cardVal=c=>{if(c.k==='cor')return-5;const D=CARDS[c.k];if(D.ty==='hero')re
 function addIcon(k,n=1,clean=false){const t=G.turn;if(k==='V')return;if(k==='R'){if(clean)t.pool.Rc+=n;else{t.pool.R+=n;t.rings+=n}}else t.pool[k]+=n}
 function play(uid,mode){const p=P(),t=G.turn;const c=p.hand.find(x=>x.u===uid);if(!c||G.phase!=='main')return;const D=CARDS[c.k];
  if(mode==='m'&&!D.m)return;if(mode==='i'&&!D.i.length)return;
- p.hand=p.hand.filter(x=>x!==c);p.played.push(c);
- if(mode==='m'){let m=D.m;if(t.weary){m=0;t.weary=false}t.mp+=m;log('playsM',{p:PN(p),c:D.n,m});return render()}
+ p.hand=p.hand.filter(x=>x!==c);c.m=mode;p.played.push(c);
+ if(mode==='m'){let m=D.m;t.mp+=m;log('playsM',{p:PN(p),c:D.n,m});return render()}
  if(mode==='i'){for(const k of D.i)addIcon(k);if(D.ty==='hero'&&p.tr.her>=1)addIcon(HEROES[p.hero].main);log('playsI',{p:PN(p),c:D.n});return render()}
  log('playsE',{p:PN(p),c:D.n});
  if(D.ty==='hero'&&p.tr.her>=2)addIcon(HEROES[p.hero].main)
@@ -150,7 +152,7 @@ function runSteps(steps,done){if(!steps.length)return done();const s=steps.shift
   case'thrDisc':t.thrDisc+=n;return next();
   case'cleanRing':addIcon('R',1,true);return next();
   case'drawEnd':t.drawEnd=true;return next();
-  case'orcBlock':G.blocks[l]=G.round+1;log('blockL',{l:LN(l)});return next();
+  case'orcBlock':G.blocks[l]=1;log('blockL',{l:LN(l)});return next();
   case'phial':t.rp.naz+=3;t.nazW=true;return next();
   case'perEnemy':t.pool.C+=Math.min(s.max,enemyCount(l));return next();
   case'perCrowd':t.pool.C+=enemyCount(l)+G.players.filter(q=>q.loc===l).length;return next();
@@ -201,7 +203,7 @@ function payPlan0(cost,ctx){const t=G.turn,p=P();const pool={...t.pool},rp={...t
   if(!ok){if(pool.Rc>0){pool.Rc--;ok=true}else if(pool.R>0){pool.R--;ok=true}}
   if(!ok)return null}
  return{pool,rp,disc,rings}}
-function doPay(plan){const t=G.turn,p=P();t.pool=plan.pool;t.rp=plan.rp;for(const c of plan.disc){p.hand=p.hand.filter(x=>x!==c);p.discard.push(c)}t.rings+=plan.rings;if(plan.conv)t.convU=true}
+function doPay(plan){const t=G.turn,p=P();t.pool=plan.pool;t.rp=plan.rp;for(const c of plan.disc){p.hand=p.hand.filter(x=>x!==c);if(CARDS[c.k].i.includes('V'))p.discard.push(c);else{c.m='i';p.played.push(c)}}t.rings+=plan.rings;if(plan.conv)t.convU=true}
 
 /* ---------- actions ---------- */
 function strengthOf(kind){const w=G.turn.weak;if(kind==='naz')return Math.max(0,4-w);return 1}
@@ -230,7 +232,7 @@ function optionsAt(l,p){const X=T(),O=[],t=G.turn||freshTurn();const cor=G.corru
   if(t.recFree&&isFort(l))O.push({key:'free:'+d,lab:fmt(X.recFree,{c:D.n}),sub:RECNAME[d][LI()],cost:[],v:9,once:1,fn:()=>{t.recFree=false;G.rec[d].shift();p.discard.push(top);p.recDone++;log('recruits',{p:PN(p),c:D.n});render()}})}
  // Menaces
  for(const th of G.threats){if(scen)break;if(th.loc&&th.loc!==l)continue;if(!th.loc&&ombre)continue;const S=SH[th.k];let cost=S.cost.split('');for(let i=0;i<t.thrDisc&&cost.length;i++){const j=cost.findIndex(x=>x!=='V');cost.splice(j>=0?j:0,1)}
-  O.push({key:'thr:'+th.k,lab:fmt(X.thrA,{n:SN(th.k)}),sub:X.thrS,cost,v:8,fn:()=>{G.threats.splice(G.threats.indexOf(th),1);G.shDiscard.push(th.k);t.thrDisc=0;p.thrDone++;G.thrTotal=(G.thrTotal||0)+1;log('thrDone',{p:PN(p),n:SN(th.k)});if(!G.open&&G.thrTotal>=thrNeed())openAssault();if(hasB(p,'draw'))draw(p,1);gainDeed(1,render,!th.loc)}})}
+  O.push({key:'thr:'+th.k,lab:fmt(X.thrA,{n:SN(th.k)}),sub:X.thrS,cost,v:8,fn:()=>{G.threats.splice(G.threats.indexOf(th),1);G.thrRes.push(th.k);t.thrDisc=0;p.thrDone++;log('thrDone',{p:PN(p),n:SN(th.k)});if(!G.open&&G.thrRes.length>=thrNeed())openAssault();if(hasB(p,'draw'))draw(p,1);gainDeed(1,render,!th.loc)}})}
  // mission personnelle
  const ps=PERSO[p.hero][p.per];if(!scen&&ps&&!cor&&(ps.t==='fort'?isFort(l):hasT(l,ps.t)))O.push({key:'per',lab:`${X.perA} : ${ps.n[LI()]}`,sub:dn(p.per+1),cost:ps.c.split(''),v:8,once:1,fn:()=>{gainDeed(++p.per,render)}});
  // scénario
@@ -260,7 +262,7 @@ function gainDeed(n,cb,off){const p=P(),l=p.loc;let i=0;const one=()=>{if(i>=n)r
 
 /* ---------- déplacement ---------- */
 function moveCost(from,to){let c=1;if(thrIn('roads')&&hasT(to,'passage'))c++;return c}
-const mpLeft=()=>{const t=G.turn;let m=t.mp;if(t.mpCap!=null)m=Math.min(m,t.mpCap-(t.spent||0));return Math.max(0,m)};
+const mpLeft=()=>{const t=G.turn;let m=t.mp;return Math.max(0,m)};
 function reachable(){const p=P(),best={[p.loc]:0},prev={},q=[p.loc],mp=mpLeft();
  while(q.length){const a=q.shift();for(const b of ADJ[a]){const c=best[a]+moveCost(a,b);if(c<=mp&&(best[b]===undefined||c<best[b])){best[b]=c;prev[b]=a;q.push(b)}}}return{best,prev}}
 function travel(l){const{best,prev}=reachable();if(best[l]===undefined)return;const path=[l];while(prev[path[0]]&&prev[path[0]]!==P().loc)path.unshift(prev[path[0]]);for(const s of path)moveTo(s,true);render()}
@@ -268,7 +270,7 @@ function moveTo(l,quiet){const p=P(),t=G.turn,c=moveCost(p.loc,l);if(mpLeft()<c)
 
 /* ---------- fin de tour ---------- */
 function endTurn(){if(G.phase!=='main'||G.over)return;const p=P(),t=G.turn,X=T();
- let rings=t.rings-(p.tr.end>=3?1:0);rings=Math.max(0,rings);p.lastR=rings;
+ let rings=t.rings-(p.tr.end>=3?1:0);rings=Math.max(0,rings);if(rings>=2&&G.eye!==G.cur){G.eye=G.cur;log('eyeL',{p:PN(p)})}
  let n=rings<=1?1:rings<=3?2:3;if(G.naz.includes(p.loc))n++;
  for(let i=0;i<n;i++){const k=drawShadow();if(k)p.face.push(k)}
  if(rings>=2){addCor(p,'promise');log('promise',{p:PN(p)})}
@@ -286,6 +288,7 @@ function endTurn(){if(G.phase!=='main'||G.over)return;const p=P(),t=G.turn,X=T()
  if(G.threats.some(x=>x.k==='waters'&&x.loc===p.loc)){addCor(p);log('takeCor',{p:PN(p)})}
  checkEnd();if(G.over)return render();
  G.cur=(G.cur+1)%G.players.length;if(G.cur===0)G.round++;
+ if(NET.on)return netPass();
  beginTurn()}
 
 /* ---------- score ---------- */
@@ -329,4 +332,4 @@ function aiMove(){const p=P(),here=aiLocVal(p.loc);
  return false}
 function aiStep(){if(!G||G.over||!P().ai||G.phase!=='main')return;G.turn.aiN=(G.turn.aiN||0)+1;if(G.turn.aiN>45)return endTurn();
  if(aiTryAction()||aiEffect()||aiMove())return render();endTurn()}
-function scheduleAI(){clearTimeout(aiTimer);if(G&&!G.over&&P().ai&&G.phase==='main'&&!$('modal').classList.contains('open'))aiTimer=setTimeout(aiStep,AIDELAY)}
+function scheduleAI(){clearTimeout(aiTimer);if(G&&!G.over&&P().ai&&drives()&&G.phase==='main'&&!$('modal').classList.contains('open'))aiTimer=setTimeout(aiStep,AIDELAY)}

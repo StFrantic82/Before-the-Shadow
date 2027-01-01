@@ -14,18 +14,21 @@ Ouvre `index.html` dans un navigateur, ou utilise le lien GitHub Pages ci-dessus
 
 - Langues : français, anglais, italien (drapeaux sur l'accueil).
 - Un tutoriel guidé est disponible depuis l'accueil ; le bouton « ? » le relance en partie.
-- La partie est sauvegardée dans le navigateur ; le bouton « Accueil » permet de la reprendre.
+- **Jouer en ligne** : un joueur crée la partie et donne le code (ou le lien) aux autres, chacun joue sur son écran, sans compte. Connexion directe entre navigateurs (PeerJS) ; l'hôte garde sa page ouverte. Après une coupure, « Jouer en ligne » propose de reprendre.
+- L'accueil donne aussi accès aux règles, à la liste des cartes, au print and play (PDF A4) et aux statistiques (gardées dans le navigateur).
 
 ## Contenu du prototype
 
 - **Héros** : Aragorn, Gandalf, Legolas, Éowyn (boîte de base) et Gimli (extension Moria). Decks de 15 cartes (Personnages, Objets, Événements), plateau du héros, piste de trophées, missions personnelles et mission secrète.
 - **Icônes** : ⚔️ Combat, 👑 Influence, 📜 Sagesse, 🌿 Vigilance (passive), 💍 Anneau (joker qui attire l'Ombre).
 - **Decks Alliés** : Béornides, Elfes sylvains, Galadhrim (8 cartes chacun, coût en Influence, certaines cartes rapportent de la gloire).
-- **Deck Ombre** : 24 cartes de base (Traîtrises, Menaces, Ennemis) + 8 cartes du scénario + Mouvements de l'Ombre.
+- **Deck Ombre** : 6 cartes communes à tous les scénarios + 26 cartes propres à Dol Guldur, liées à des lieux nommés + Mouvements de l'Ombre (5 à 2 joueurs, 3 à 3, 2 à 4).
 - **Ennemis** : orques (cubes rouges), araignées (cubes noirs), Nazgûl, Troll des collines, Capitaine de Dol Guldur.
 - **Fin de partie** : défaite collective si le Rituel s'achève ; sinon décompte de gloire (plateau, trophées, Nazgûl, chef, cartes recrutées, mission secrète, moins la Corruption).
 
 ## Sources
+
+`python3 src/pnp.py` refait les PDF print and play, `node src/sim.js 200` simule des parties entre IA pour l'équilibrage. `src/peer.js` est PeerJS 1.5.5 (licence MIT).
 
 Le dossier `src/` contient les sources du moteur (`data.js`, `engine.js`, `text.js`, `ui.js`) ; `python3 src/build.py` reconstruit `index.html` à partir de `head.html`, `tail.html` et de ces fichiers.
 

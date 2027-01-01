@@ -1,0 +1,53 @@
+# Fabrique les PDF « print and play » (A4, échelle 1) : python3 src/pnp.py <dossier de sortie>
+# Nécessite playwright et Google Chrome.
+import asyncio,os,sys,tempfile
+from playwright.async_api import async_playwright
+d=os.path.dirname(os.path.abspath(__file__));out=sys.argv[1] if len(sys.argv)>1 else os.path.join(d,'..')
+rd=lambda f:open(os.path.join(d,f),encoding='utf-8').read()
+js='\n'.join(rd(f) for f in ['text.js','reuse.js','data.js','engine.js','net.js','ui.js','panels.js'])
+GEN=r"""
+window.__pnp=lang=>{LANG=lang;const X=PX(),S=T(),i=LI(),t=(a,b,c)=>[a,b,c][i];
+ const css=`@page{size:A4;margin:0}html,body{background:#fff!important;margin:0}body>*:not(#pnp){display:none!important}
+ #pnp *{box-shadow:none!important;text-shadow:none!important;filter:none!important}#pnp .pg{width:210mm;height:297mm;position:relative;overflow:hidden;break-after:page;background:#fff;color:#2b2418}
+ #pnp .cap{position:absolute;left:12mm;top:5mm;font:9pt Alegreya Sans,sans-serif}
+ #pnp .grid{position:absolute;left:21mm;top:14mm;display:grid;grid-template-columns:repeat(3,56mm);grid-auto-rows:87mm}
+ #pnp .cell{width:56mm;height:87mm;outline:.2mm solid #999;overflow:hidden;background:#fffaf0}
+ #pnp .cell>*{zoom:1.32}#pnp .cell .card,#pnp .cell .shcard,#pnp .cell .mcard{width:160px;height:249px;border-radius:0;box-shadow:none}
+ #pnp .hbp{position:absolute;left:210mm;top:0;width:297mm;height:210mm;transform:rotate(90deg);transform-origin:0 0;padding:12mm;box-sizing:border-box}
+ #pnp .dc{background:#fff!important;border:.3mm solid #2b2418!important}#pnp .pile em{display:none}#pnp .pboard{--hc:#8b6a3e!important}#pnp .pboard *{opacity:1!important}
+ #pnp .tk{display:flex;flex-wrap:wrap;gap:4mm;padding:0 14mm}#pnp .tk i{width:15mm;height:15mm;border-radius:50%;display:grid;place-items:center;font:700 13pt Cinzel,serif;color:#fff;border:.4mm solid #2b2418;font-style:normal}`;
+ const st=document.createElement('style');st.textContent=css;document.head.append(st);document.documentElement.dataset.theme='light';
+ let h='';const pg=(c,b)=>{h+=`<div class="pg"><div class="cap">Before the Shadow · ${c}</div>${b}</div>`};
+ // plateau central : état de départ vide
+ demo(()=>{while(G.players.length<4)G.players.push({...G.players[0]});G.phase='shadow';G.turn=freshTurn();G.corrupt=[];G.rit=0;G.rec={beo:[],elf:[],gal:[]};G.shadow=[];G.shDiscard=[];G.blocks={};G.chief=null;G.round=1;G.players.forEach(p=>p.loc='none');
+  renderMap();const sv=document.querySelector('#map svg').cloneNode(true);sv.querySelectorAll('.loc').forEach(g=>{});
+  document.getElementById('map').innerHTML='';
+  // dernière case selon le nombre de joueurs
+  sv.querySelectorAll('text').forEach(e=>{const v=e.textContent.trim(),x=+e.getAttribute('x');if(x>940&&(v==='10'||v==='11'||v==='☠')){e.setAttribute('font-size','10');e.textContent='☠ '+({10:2,11:3}[v]||4)+t(' j.',' pl.',' g.')}});
+  // étiquette R0 du Rituel : inutile à l'impression
+  [...sv.querySelectorAll('[data-tip]')].filter(g=>/^R0$/.test(g.textContent.trim())).forEach(g=>g.remove());
+  const sl=Object.values(RSLOT).concat(PSLOT.map(p=>({x:p.x,y:PY}))).map(s=>`<rect x="${s.x}" y="${s.y}" width="${SLW}" height="${SLH}" rx="4" fill="#f7f0de" fill-opacity=".8" stroke="#8b6a3e" stroke-width="1.5" stroke-dasharray="5 3"/>`).join('');
+  const vb=sv.innerHTML+sl,W=190,H=273;let n=0;
+  for(let r=0;r<2;r++)for(let c=0;c<5;c++){n++;pg(t('plateau central','main board','tabellone centrale')+` · ${n}/10 · ${t('ligne','row','riga')} ${r+1}, ${t('colonne','column','colonna')} ${c+1}`,`<div style="position:absolute;left:10mm;top:12mm;width:${W}mm;height:${H}mm;overflow:hidden;outline:.2mm solid #999"><svg viewBox="0 0 1000 650" style="position:absolute;left:${-c*W}mm;top:${-r*H}mm;width:840mm;height:546mm;max-width:none">${vb}</svg></div>`)}
+  for(const k of HK){const q=G.players[0];q.hero=k;q.hp=HEROES[k].hp;q.trophies=0;const b=playerBoard(q,false);pg(t('plateau de héros','hero board','plancia dell’eroe')+' · '+HEROES[k].n,`<div class="hbp"><h2 style="font-size:24pt">${esc(HEROES[k].n)} <small style="font-size:13pt">${esc(HEROES[k].ti[LI()])} · ${esc(S.hpL)} ${HEROES[k].hp}</small></h2><div style="zoom:1.45;margin-top:5mm">${b}</div></div>`)}
+ });
+ // cartes
+ const all=cardGroups().flatMap(g=>g.i.flatMap(x=>Array(x.n).fill(x.h)));
+ for(let k=0;k<all.length;k+=9)pg(t('cartes','cards','carte')+` ${k/9+1}/${Math.ceil(all.length/9)} · 56 × 87 mm`,`<div class="grid">${all.slice(k,k+9).map(c=>`<div class="cell">${c}</div>`).join('')}</div>`);
+ // jetons
+ const tk=(ti,n,col,tx)=>`<h3 style="margin:5mm 14mm 2mm;font-size:11pt">${ti} (${n})</h3><div class="tk">${Array.from({length:n},(_,j)=>`<i style="background:${col}">${typeof tx==='function'?tx(j):tx}</i>`).join('')}</div>`;
+ pg(t('jetons','tokens','segnalini')+' 1/2','<div style="padding-top:12mm">'+tk(t('Œil','Eye','Occhio'),1,'#7a1f6b','👁')+tk('Nazgûl · ★2',9,'#3a1e3a','N')+tk('Troll · ★2',1,'#5a4630','T')+tk(t('Capitaine · ★3','Captain · ★3','Capitano · ★3'),1,'#6b1010','C')+tk(t('Barrage','Barricade','Barricata'),2,'#4a6b2a','B')+tk(t('Événements du Rituel','Ritual events','Eventi del Rituale'),4,'#3a1e24',j=>evI([2,4,6,8][j]))+tk(t('Marqueurs : Rituel, Assaut','Markers: Ritual, Assault','Indicatori: Rituale, Assalto'),2,'#7a1f6b',j=>'RA'[j])+tk(t('Lieu corrompu','Corrupted location','Luogo corrotto'),12,'#9b59b6','✶')+'</div>');
+ pg(t('jetons','tokens','segnalini')+' 2/2','<div style="padding-top:12mm">'+tk(t('Blessure (Troll, Capitaine)','Wound (Troll, Captain)','Ferita (Troll, Capitano)'),12,'#b0302a','✕')+tk(t('Vie','Life','Vita'),28,'#c0392b','♥')+'</div>');
+ const el=document.createElement('div');el.id='pnp';el.innerHTML=h;el.querySelectorAll('[filter]').forEach(e=>{if(e.tagName==='rect')e.remove();else e.removeAttribute('filter')});el.querySelectorAll('.hbs .cbs em').forEach(e=>e.textContent='max 4');el.querySelectorAll('.trz>b').forEach(e=>e.textContent=e.textContent.replace(/ · 0$/,''));el.querySelectorAll('.pboard').forEach(b=>b.querySelectorAll('.pslot span').forEach((e,k)=>{e.textContent=k?'→':'←';e.style.fontSize='26px'}));document.body.append(el);return el.querySelectorAll('.pg').length}
+"""
+html=rd('head.html')+'<script>\n{\n'+js+GEN+'\n}\n</script>'+rd('tail.html')
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+        with tempfile.NamedTemporaryFile('w',suffix='.html',delete=False,encoding='utf-8') as f:f.write(html)
+        for l in ('fr','en','it'):
+            g=await b.new_page(viewport={'width':1400,'height':900});g.on('pageerror',lambda e:print('ERR',e));await g.goto('file://'+f.name)
+            n=await g.evaluate(f"__pnp('{l}')");await g.wait_for_timeout(1500)
+            o=os.path.join(out,f'print-and-play-{l}.pdf');await g.pdf(path=o,prefer_css_page_size=True,print_background=True);print(l,n,os.path.getsize(o)//1024,'Ko');await g.close()
+        await b.close();os.unlink(f.name)
+asyncio.run(main())

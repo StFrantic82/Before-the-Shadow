@@ -18,14 +18,15 @@ function cardHTML(c,btns){if(btns)return `<div class="cw">${cardHTML(c,'')}${btn
 
 function evPic(n,x,y){const a={2:'<path d="M0 -7L5 1H2L6 6H1V8H-1V6H-6L-2 1H-5Z" fill="#b98ad0"/>',4:'<path d="M-6 7C-6 -1 -4 -7 0 -7C4 -7 6 -1 6 7L3 5L0 7L-3 5Z" fill="#e8d6a0"/><path d="M-2.4 -1H-.8M.8 -1H2.4" stroke="#8e2a2a" stroke-width="1.6"/>',6:'<path d="M-5 -6L5 5M5 -6L-5 5M-6 3L-3 6M6 3L3 6" stroke="#f1d58b" stroke-width="1.8" stroke-linecap="round"/>',8:'<path d="M-7 0C-4 -5 4 -5 7 0C4 5 -4 5 -7 0Z" fill="#e0752a"/><path d="M0 -3.6C1.4 -1 1.4 1 0 3.6C-1.4 1 -1.4 -1 0 -3.6Z" fill="#1d1017"/>'}[n];return `<g transform="translate(${x} ${y})">${a}</g>`}
 const evI=n=>`<svg viewBox="-12 -12 24 24" width="26" height="26"><circle r="11" fill="#3a1e24" stroke="#e2b33a" stroke-width="1.8"/>${evPic(n,0,0)}</svg>`;
-function renderMap(){const p=P(),human=!p.ai;
+function playedHTML(c){const X=T();return `<div class="cw">${cardHTML(c,'')}<span class="pm">${c.m==='m'?X.mvt:c.m==='e'?X.effect:X.icons}</span></div>`}
+function renderMap(){const p=P(),human=mine(p);
  const reach=human&&G.phase==='main'?Object.keys(reachable().best):[];
  let s=`<svg viewBox="0 0 1000 650" role="img" aria-label="${esc(T().map)}">`+mapBG();
  for(const l of G.corrupt)if(!isDot(l))s+=`<circle cx="${LOCS[l].x}" cy="${LOCS[l].y}" r="78" fill="url(#corr)"/>`;
  for(const[a,b]of EDGES){const A=LOCS[a],B=LOCS[b],riv=(a==='lorien'&&b==='dolguldur');s+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${riv?'#4f7f9c':'#5a3d1e'}" stroke-width="${riv?3.5:3}" stroke-dasharray="${riv?'10 7':'1.5 7'}" stroke-linecap="round" opacity=".85"/>`}
  const badges=(l,x,y)=>{let out='',k=0;const mk=(fill,label,txt)=>{out+=`<g data-tip="${esc(esc(label))}"><circle cx="${x+k*18}" cy="${y}" r="8.5" fill="${fill}" stroke="#fff" stroke-width="1.5"/><text x="${x+k*18}" y="${y+3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${txt}</text></g>`;k++};
   const c=cubesAt(l);if(c.r)mk('#b0302a',`${T().orc} ×${c.r}`,c.r);if(c.b)mk('#1b1b1b',`${T().blk} ×${c.b}`,c.b);
-  const nz=G.naz.filter(x=>x===l).length;if(nz)mk('#3a1e3a','Nazgûl ×'+nz,nz>1?'N'+nz:'N');if(G.chief===l)mk('#6b1010',T().fightChief,'C');if(G.trolls.includes(l))mk('#5a4630',SN('troll'),'T');
+  const nz=G.naz.filter(x=>x===l).length;if(nz)mk('#3a1e3a','Nazgûl ×'+nz,nz>1?'N'+nz:'N');if(G.chief===l)mk('#6b1010',T().fightChief,'C');if(G.blocks[l])mk('#4a6b2a',T().blockW,'B');if(G.trolls.includes(l))mk('#5a4630',SN('troll'),'T');
   for(const t of G.threats.filter(t=>t.loc===l))mk('#b8892a',`${SN(t.k)} : ${SHTX[t.k][LI()]}`,'!');
   if(l==='dolguldur')mk('#7a1f6b',`${T().ritual} ${G.rit}/${ritMax()}`,'R'+G.rit);return out};
  s+=recLeaders()+pileLabels();
@@ -72,7 +73,7 @@ function locInfo(l){const X=T(),out=[];const c=cubesAt(l);
 function renderHere(){const p=P(),l=G.sel&&G.sel!==p.loc?G.sel:p.loc,L=LOCS[l],X=T();
  const typ=L.dot?TN('etape'):L.ty.map(TN).join(' · ');
  if(l!==p.loc){$('here').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${esc(LN(l))}</h3><button id="back">${X.back}</button></div><p class="note">${esc(typ)}${G.corrupt.includes(l)?' · '+esc(X.tip.corrupt):''}</p>${locInfo(l)||`<p class="note">${X.nothing}</p>`}`;$('back').onclick=()=>{G.sel=null;renderHere()};return}
- const A=G.phase==='main'?actions():[],human=!p.ai;
+ const A=G.phase==='main'?actions():[],human=mine(p);
  $('here').innerHTML=`<h3>${X.here} : ${esc(LN(l))}</h3><p class="note">${esc(typ)}${!L.dot?' · '+esc(X.tip.cats[L.cat]):''}${G.corrupt.includes(l)&&!L.dot?`<br><b style="color:#7a3a8a">${esc(X.tip.corrupt)}</b>`:''}${foesAt(l)?`<br><b style="color:#8e2a2a">${esc(X.tip.blocked)}</b>`:''}</p>${locInfo(l)}
  <div>${A.length?A.map(a=>{const cst=a.cost.length?a.cost.map(k=>k==='CS'?ic('C')+'/'+ic('S'):ic(k)).join(''):'0';
   if(a.grp){if(a!==A.find(x=>x.grp))return '';const g=A.filter(x=>x.grp);return `<div class="act">${actI('he',34)}<div><b>${esc(X.healA)}</b><small>${esc(g.some(x=>x.key==='clean')?X.healC:X.healT)}</small></div>${human?`<div class="grp">${g.map(x=>`<button data-a="${x.key}" ${x.ok?'class="pri"':'disabled'}>${esc(x.lab)} ${x.cost.map(k=>ic(k)).join('')}</button>`).join('')}</div>`:''}</div>`}
@@ -80,7 +81,7 @@ function renderHere(){const p=P(),l=G.sel&&G.sel!==p.loc?G.sel:p.loc,L=LOCS[l],X
  $('here').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>doAction(b.dataset.a))}
 function trackHTML(){const X=T(),mx=ritMax();
  let h=`<span style="width:auto;padding:0 8px;border-color:#7a1f6b" data-tip="${esc(esc(X.scenTx))}">${esc(X.ritual)} ${G.rit}/${mx}</span>`;
- h+=`<span style="width:auto;padding:0 8px;margin-left:8px;border-color:${G.open?'#6a9a5b':'#8b6a3e'}" data-tip="${esc(esc(X.scenTx))}">${X.assault} : ${G.open?fmt(X.openS,{n:G.step}):X.closed+` (${G.thrTotal||0}/${thrNeed()})`}</span>`;
+ h+=`<span style="width:auto;padding:0 8px;margin-left:8px;border-color:${G.open?'#6a9a5b':'#8b6a3e'}" data-tip="${esc(esc(X.scenTx))}">${X.assault} : ${G.open?fmt(X.openS,{n:G.step}):X.closed+` (${G.thrRes.length}/${thrNeed()})`}</span>`;
  h+=`<span style="width:auto;padding:0 8px;margin-left:6px">${X.nazL} ${G.naz.length}/${nazMax()}</span>`;
  for(const t of G.threats.filter(t=>!t.loc))h+=`<span style="width:auto;padding:0 8px;margin-left:6px;border-color:#c0504d" data-tip="${esc('<b>'+esc(SN(t.k))+'</b><br>'+esc(SHTX[t.k][LI()]))}">${esc(SN(t.k))}</span>`;
  return h}
@@ -92,7 +93,7 @@ const actI=(k,s=26)=>`<svg class="acti" viewBox="-13 -13 26 26" width="${s}" hei
 const actKind=k=>/^f[rbnct]:/.test(k)?'fi':/^(rec|free):/.test(k)?'re':/^(heal|pur|clean)$/.test(k)?'he':/^(thr:|per$)/.test(k)?'rs':'sc';
 function tracksHTML(p){const X=T(),col=pc(p);return `<div class="hb">${['voy','end','her'].map(k=>`<div class="hbt"><b class="lore">${esc(trk(p,k))}</b>${[2,1,0].map(i=>{const base=i?cubNeed(i-1):0,left=Math.max(0,Math.min(CUBN[i],cubNeed(i)-Math.max(p.cu[k],base))),on=p.tr[k]>i,bk=boardKey(p.hero,k,i),sc=bk&&SCOREF[bk];return `<div class="hbs ${on?'on':p.tr[k]===i?'nx':''} ${sc?'scr':''}"><span>${sc?'★ ':''}${emo(esc(boardTx(p.hero,k,i)))}</span><div class="cbs">${on?'✓':cubI(col).repeat(left)}${!on&&left<CUBN[i]?'<i class="dc empty"></i>'.repeat(CUBN[i]-left):''}${sc?`<em>${scoreCap(p,bk)}/4</em>`:''}</div></div>`}).join('')}</div>`).join('')}</div>`}
 function trophyHTML(p){const X=T();let left=p.trophies;return `<div class="trz"><b>${X.trz} · ${p.trophies}</b><div>${HEROES[p.hero].lots.map((n,i)=>{const f=Math.max(0,Math.min(n,left));left-=n;return `<span class="lot ${f===n?'on':''}">${'<i class="cube r"></i>'.repeat(f)}${'<i class="cube no"></i>'.repeat(n-f)}<em>★${i+1}</em></span>`}).join('')}${p.naz?`<span class="lot on"><i class="nz">N</i>×${p.naz} <em>★${p.naz*2}</em></span>`:''}${p.troll?`<span class="lot on"><i class="nz">T</i>×${p.troll} <em>★${p.troll*2}</em></span>`:''}${p.chief?`<span class="lot on"><i class="nz">C</i> <em>★3</em></span>`:''}</div></div>`}
-function actsHTML(p){const X=T(),A=G.phase==='main'&&!p.ai?actions():[],on={};A.forEach(a=>{if(a.ok)on[actKind(a.key)]=1});if(mpLeft()>0&&!p.ai)on.mv=1;const c={mv:boot('',17),fi:ic('C',15),re:ic('I',15),he:ic('S',15),rs:'',sc:''};return `<div class="akr">${AKS.map((k,i)=>`<span class="ak ${on[k]?'on':''}" data-tip="${esc(actTip(i))}">${actI(k,28)}<b>${esc(X.ak[i])}</b>${c[k]?`<i>${c[k]}</i>`:''}</span>`).join('')}</div>`}
+function actsHTML(p){const X=T(),A=G.phase==='main'&&mine(p)?actions():[],on={};A.forEach(a=>{if(a.ok)on[actKind(a.key)]=1});if(mpLeft()>0&&mine(p))on.mv=1;const c={mv:boot('',17),fi:ic('C',15),re:ic('I',15),he:ic('S',15),rs:'',sc:''};return `<div class="akr">${AKS.map((k,i)=>`<span class="ak ${on[k]?'on':''}" data-tip="${esc(actTip(i))}">${actI(k,28)}<b>${esc(X.ak[i])}</b>${c[k]?`<i>${c[k]}</i>`:''}</span>`).join('')}</div>`}
 function actTip(i){const r=T().sum.acts[i];return `<b>${esc(r[0])}</b><br>${esc(r[1])}<br>${esc(r[3])}`}
 function playerBoard(p,human){const X=T(),top=p.discard[p.discard.length-1];
  return `<div class="pboard" style="--hc:${pc(p)}"><div class="pile"><b>${X.deckN}</b><div class="pslot">${p.deck.length?'<div class="card back"></div>':'<span>—</span>'}</div><em>${p.deck.length}</em></div>
@@ -101,29 +102,30 @@ function playerBoard(p,human){const X=T(),top=p.discard[p.discard.length-1];
 function scoreTable(){const X=T(),R=ranking();const rows=[['sB','epr'],['sF','leg'],['sT','tro'],['sN','naz'],['sC','chief'],['sTr','troll'],['sCa','cards'],['sS','sec'],['sCo','cor']];
  return `<table class="sc"><tr><th></th>${R.map(r=>`<th>${esc(r.p.name)}</th>`).join('')}</tr>${rows.map(([lab,k])=>`<tr><td>${esc(X[lab])}</td>${R.map(r=>`<td>${k==='cor'?'−':''}${r.s[k]}</td>`).join('')}</tr>`).join('')}<tr><td><b>${X.sTot}</b></td>${R.map(r=>`<td><b>${r.s.total}</b></td>`).join('')}</tr></table>`}
 function render(){if(!G)return;const X=T();
- try{localStorage.setItem('dg-save2',JSON.stringify({G,UID}))}catch(e){}
+ netSync();
+ if(G.over)recStat();
  $('track').innerHTML=trackHTML();
- $('scores').innerHTML=G.players.map((p,i)=>`<span data-tip="${esc(`${esc(HEROES[p.hero].n)} · ${dn(p.stars)} · ${X.trophies} ${p.trophies} · ${X.hpL} ${Math.max(0,p.hp)}/${maxHp(p)} · ${esc(LN(p.loc))} · ${X.cors} ${corruptCount(p)}`)}"><span class="dot" style="background:${pc(p)}"></span> ${i===G.cur?'<b>':''}${esc(p.name)}${p.ai?`<span class="aibadge">${X.ai}</span>`:''} ${cubI(pc(p),11)}${p.stars} · 🟥${p.trophies}${i===G.cur?'</b>':''}</span>`).join('')+`<span>${X.round} ${G.round} · ${X.shDeck} ${G.shadow.length}</span>`;
+ $('scores').innerHTML=G.players.map((p,i)=>`<span data-tip="${esc(`${esc(HEROES[p.hero].n)} · ${dn(p.stars)} · ${X.trophies} ${p.trophies} · ${X.hpL} ${Math.max(0,p.hp)}/${maxHp(p)} · ${esc(LN(p.loc))} · ${X.cors} ${corruptCount(p)}`)}"><span class="dot" style="background:${pc(p)}"></span> ${i===G.cur?'<b>':''}${esc(p.name)}${p.ai?`<span class="aibadge">${X.ai}</span>`:''}${i===G.eye?`<span class="eye" data-tip="${esc(X.eyeTip)}" aria-label="${esc(X.eyeTip)}">👁</span>`:''} ${cubI(pc(p),11)}${p.stars} · 🟥${p.trophies}${i===G.cur?'</b>':''}</span>`).join('')+`<span>${X.round} ${G.round} · ${X.shDeck} ${G.shadow.length}</span>`+netBar();
  renderMap();
  const p=P(),t=G.turn;
  if(G.over){const lost=G.over.lost,R=ranking(),w=R[0].p;
   $('me').innerHTML=`<h2>${X.over}</h2><p>${esc(lost?X.L.lost:X.L.won)}</p><p><b>${lost?X.lostM:fmt(X.winBy,{p:esc(w.name)})}</b></p>${lost?'':`<h3>${X.score}</h3>${scoreTable()}`}<button class="pri" id="again">${X.newGame}</button>`;
-  $('again').onclick=()=>{try{localStorage.removeItem('dg-save2')}catch(e){}location.reload()};$('here').hidden=true;$('handbox').hidden=true;$('turn').hidden=true;renderLog();return}
+  $('again').onclick=()=>{if(NET.on)netLeave();location.hash='';location.reload()};$('here').hidden=true;$('handbox').hidden=true;$('turn').hidden=true;renderLog();return}
  $('here').hidden=false;$('handbox').hidden=false;
- const H=HEROES[p.hero],human=!p.ai,S=SECRETS.find(s=>s.k===p.secret);
+ const H=HEROES[p.hero],human=mine(p),S=SECRETS.find(s=>s.k===p.secret);
  $('me').innerHTML=`<div class="who"><span class="dot" style="background:${pc(p)}"></span><div><h2>${esc(p.name)}${p.ai?`<span class="aibadge">${X.ai}</span>`:''}</h2><div class="note">${esc(H.n)}, ${esc(H.ti[LI()])} · <span data-tip="${esc(X.tip.life)}">${X.hpL} <span class="hp">${'♥'.repeat(Math.max(0,p.hp))}${'♡'.repeat(Math.max(0,maxHp(p)-p.hp))}</span></span> · ${X.cors} ${corruptCount(p)}</div></div></div>
  ${playerBoard(p,human)}
  <p class="note">${X.perA} : ${PERSO[p.hero].map((m,i)=>`${i<p.per?'✓':'○'} ${esc(m.n[LI()])} (${esc(m.t==='fort'?TFORT[LI()]:TN(m.t))} · ${m.c.split('').map(k=>ic(k,13)).join('')})`).join(' → ')}<br>${X.secret} : ${human?`<b>${esc(S.n[LI()])}</b> (${S.g} ${X.gloryW}) · ${esc(S.tx[LI()])}`:X.secretHid}</p>`;
- $('turn').hidden=false;$('turn').innerHTML=`${p.ai&&G.phase==='main'?`<p id="think">${X.think}</p>`:''}<div class="pool"><span data-tip="${esc(X.tip.move)}">${boot(mpLeft(),32)}</span>${['C','I','S'].map(k=>`<span>${ic(k)} ${t.pool[k]}</span>`).join('')}${t.rp.big?`<span>+${t.rp.big} ${ic('C')} Nazgûl/chef</span>`:''}${t.rp.orc?`<span>+${t.rp.orc} ${ic('C')} orques</span>`:''}${t.rp.adj?`<span>+${t.rp.adj} ${ic('C')} ↔</span>`:''}<span data-tip="${esc(X.tip.roles.V)}">${ic('V')} ${vig(p)}</span><span>${ic('R')} ${t.pool.R+t.pool.Rc}</span><span data-tip="${esc(T().tip.roles.R)}">${ic("R",14)} → ${t.rings}</span>${human?`<button class="pri" id="end" ${G.phase!=='main'?'disabled':''}>${X.endTurn}</button>`:''}</div>`;
+ $('turn').hidden=false;$('turn').innerHTML=`${p.ai&&G.phase==='main'?`<p id="think">${X.think}</p>`:!human?`<p id="think">${esc(fmt(NX().plays,{p:p.name}))}</p>`:''}<div class="pool"><span data-tip="${esc(X.tip.move)}">${boot(mpLeft(),32)}</span>${['C','I','S'].map(k=>`<span>${ic(k)} ${t.pool[k]}</span>`).join('')}${t.rp.big?`<span>+${t.rp.big} ${ic('C')} Nazgûl/chef</span>`:''}${t.rp.orc?`<span>+${t.rp.orc} ${ic('C')} orques</span>`:''}${t.rp.adj?`<span>+${t.rp.adj} ${ic('C')} ↔</span>`:''}<span data-tip="${esc(X.tip.roles.V)}">${ic('V')} ${vig(p)}</span><span>${ic('R')} ${t.pool.R+t.pool.Rc}</span><span data-tip="${esc(T().tip.roles.R)}">${ic("R",14)} → ${t.rings}</span>${human?`<button class="pri" id="end" ${G.phase!=='main'?'disabled':''}>${X.endTurn}</button>`:''}</div>`;
  if(human)$('end').onclick=endTurn;
  renderHere();
- const me=G.players.find(x=>!x.ai)||p;
+ const me=NET.on?G.players[NET.seat]:G.players.find(x=>!x.ai)||p;
  const faceH=q=>q.face.length?`<h3 style="margin-top:10px">${X.faceDown} : ${q.face.length}</h3><div class="cards">${q.face.map(()=>'<div class="card back sh" aria-hidden="true"></div>').join('')}</div>`:'';
- if(!human){$('handbox').innerHTML=`<h3>${X.hidden}</h3><p class="note">${fmt(X.handOf,{p:esc(p.name),n:p.hand.length})}</p><div class="cards">${p.hand.map(()=>'<div class="card back" aria-hidden="true"></div>').join('')}</div>${p.played.length?`<h3 style="margin-top:10px">${X.played}</h3><div class="cards">${p.played.map(c=>cardHTML(c,'')).join('')}</div>`:''}${faceH(me)}<h3 style="margin-top:10px">${X.hand}</h3><div class="cards">${me.hand.map(c=>cardHTML(c,'')).join('')}</div>`;
+ if(!human){$('handbox').innerHTML=`<h3>${X.hidden}</h3><p class="note">${fmt(X.handOf,{p:esc(p.name),n:p.hand.length})}</p><div class="cards">${p.hand.map(()=>'<div class="card back" aria-hidden="true"></div>').join('')}</div>${p.played.length?`<h3 style="margin-top:10px">${X.played}</h3><div class="cards">${p.played.map(playedHTML).join('')}</div>`:''}${faceH(me)}<h3 style="margin-top:10px">${X.hand}</h3><div class="cards">${me.hand.map(c=>cardHTML(c,'')).join('')}</div>`;
   renderLog();showChrome();scheduleAI();return}
  $('handbox').innerHTML=`<h3>${X.hand} (${p.hand.length}/${handSize(p)})</h3><p class="note">${emo(X.oneUse)}</p>
  <div class="cards">${p.hand.map(c=>{const D=CARDS[c.k];return cardHTML(c,G.phase==='main'?`<div class="b"><button data-p="${c.u}" data-m="m" ${D.m?'':'disabled'}>${boot(D.m,24)}</button><button data-p="${c.u}" data-m="i" ${D.i.some(k=>k!=='V')?'':'disabled'}>${X.icons}</button>${D.e.length?`<button data-p="${c.u}" data-m="e">${X.effect}</button>`:''}</div>`:'')}).join('')}</div>
- ${p.played.length?`<h3 style="margin-top:10px">${X.played}</h3><div class="cards">${p.played.map(c=>cardHTML(c,'')).join('')}</div>`:''}${faceH(p)}`;
+ ${p.played.length?`<h3 style="margin-top:10px">${X.played}</h3><div class="cards">${p.played.map(playedHTML).join('')}</div>`:''}${faceH(p)}`;
  $('handbox').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>play(+b.dataset.p,b.dataset.m));
  renderLog();showChrome();if(tutoPending&&G.phase==='main'){tutoPending=false;learn(0)}scheduleAI()}
 function showChrome(){const X=T();$('helpbtn').hidden=false;$('homebtn').hidden=false;$('homebtn').textContent='⌂ '+X.home}
@@ -188,10 +190,10 @@ function scenVis(){const S=T().learnV.scen,mx=ritMax();
  return `<div class="lv-scen"><div class="sc-rit"><b>${esc(T().ritual)}</b><div class="rrow">${Array.from({length:mx},(_,i)=>`<i class="${i<G.rit?'on':''}${RITEV.includes(i+1)?' evc':''}">${i===mx-1?'☠':i+1}</i>`).join('')}</div><span>${emo(esc(S.rit))} ${esc(T().evT)}</span><div class="evs">${RITEV.map(n=>`<div>${evI(n)}<div><b>${n}. ${esc(T().ev[n][0])}</b><small>${esc(T().ev[n][1])}</small></div></div>`).join('')}</div></div>
  <div class="sc-ass"><b>${esc(T().assault)}</b><span>${esc(S.ass)}</span><div class="srow">${S.steps.map((s,i)=>`<div class="stp"><span class="rn">${['I','II','III'][i]}</span>${locPic(i?'foyer':'forteresse')}<small>${esc(s)}</small><div class="cost">${STEPCOST[i].split('').map(k=>ic(k,22)).join('')}</div></div>`).join('<span class="arr">›</span>')}</div>
  <p class="note">${esc(fmt(S.open,{n:thrNeed()}))}</p><p><b>${esc(S.win)}</b></p></div></div>`}
-function briefing(){if(P().ai){return beginTurn()}const S=T().learnV.scen;
- $('mbody').innerHTML=`<div class="learn"><h2>${esc(S.t)}</h2><p class="lead">${esc(S.lead)}</p>${scenVis()}<div class="opts"><button id="lrules">${esc(T().rulesT)}</button><button class="pri" id="lgo">${esc(T().ok)}</button></div></div>`;
+function briefing(cb=beginTurn){if(!NET.on&&P().ai){return beginTurn()}const S=T().learnV.scen;
+ $('mbody').innerHTML=`<div class="learn"><h2>${esc(S.t)}</h2><p class="lead">${esc(S.lead)}</p>${scenVis()}<div class="opts"><button id="lrules">${esc(PX().rules)}</button><button class="pri" id="lgo">${esc(T().ok)}</button></div></div>`;
  $('mbody').classList.add('wide');$('modal').classList.add('open');
- $('lgo').onclick=()=>{$('modal').classList.remove('open');beginTurn()};$('lrules').onclick=()=>{$('modal').classList.remove('open');beginTurn();learn(0)};$('lgo').focus()}
+ $('lgo').onclick=()=>{$('modal').classList.remove('open');cb()};$('lrules').onclick=()=>{$('modal').classList.remove('open');cb();learn(0)};$('lgo').focus()}
 function learn(i){const L=T().learn,B=T().learnV.btn;if(i>=L.length){$('modal').classList.remove('open');return tuto(0)}
  let[k,ti,lead,pts]=L[i];if(k==='scen'){ti=T().learnV.scen.t;lead=T().learnV.scen.lead}
  $('mbody').innerHTML=`<div class="learn"><div class="lhead"><span class="note">${i+1} / ${L.length}</span><h2>${esc(ti)}</h2></div><p class="lead">${emo(lead)}</p>${learnVis(k)}${pts?`<ul class="lpts">${pts.map(x=>`<li>${emo(x)}</li>`).join('')}</ul>`:''}
@@ -214,8 +216,8 @@ function paintCols(){const X=T();document.querySelectorAll('#seats .sw').forEach
  $('cols').querySelectorAll('button').forEach(b=>b.onclick=()=>{MYCOL=+b.dataset.c;try{localStorage.setItem('dg-col',MYCOL)}catch(e){}paintCols()})}
 function seats(){const n=+$('np').value,X=T();
  $('seats').innerHTML=Array.from({length:n},(_,i)=>`<div class="row"><label for="h${i}">${i===0?X.you:X.ally+' '+i}</label><select id="h${i}">${HK.map((h,j)=>`<option value="${h}" ${j===i?'selected':''}>${HEROES[h].n}${HEROES[h].ext?' ('+X.ext+')':''}</option>`).join('')}</select>${i===0?`<input id="n0" placeholder="${X.name}" aria-label="${X.name}">`:`<i class="sw"></i><span class="aibadge">${X.ai}</span>`}</div>${i===0?`<div class="row"><label>${X.colL}</label><div id="cols" role="group" aria-label="${X.colL}"></div></div>`:''}`).join('');paintCols()}
-function setupTexts(){const X=T();document.documentElement.lang=LANG;document.title=X.title;$('ttl').textContent=X.title;$('s_new').textContent=X.newGame;$('s_intro').textContent=X.intro;$('s_cred').innerHTML=X.cred;$('frontis').innerHTML=`<img src="${FRONT}" alt="${esc(X.title)}">`;$('s_np').textContent=X.np;$('start').textContent=X.start;$('tutostart').textContent=X.tutoB;$('helpbtn').title=X.tutoB;$('homebtn').textContent='⌂ '+X.home;$('resume').textContent=X.resume;$('s_rules').textContent=X.rulesT;$('s_log').textContent=X.log;
- $('rules').innerHTML=[sumGoal(),sumActs(),learnVis('icons'),sumGlory()].map((x,i)=>`<li class="rb"><h4>${i+1}. ${esc(X.sum.h[i])}</h4>${x}</li>`).join('');
+function setupTexts(){const X=T();document.documentElement.lang=LANG;document.title=X.title;$('ttl').textContent=X.title;$('s_new').textContent=X.newGame;$('s_intro').textContent=X.intro;$('s_cred').innerHTML=X.cred;$('frontis').innerHTML=`<img src="${FRONT}" alt="${esc(X.title)}">`;$('s_np').textContent=X.np;$('start').textContent=X.start;$('tutostart').textContent=X.tutoB;$('helpbtn').title=X.tutoB;$('homebtn').textContent='⌂ '+X.home;$('s_log').textContent=X.log;
+ menuTexts();
  $('flags').innerHTML=Object.keys(FLAGS).map(k=>`<button data-lg="${k}" aria-pressed="${k===LANG}">${FLAGS[k]}${LNAME[k]}</button>`).join('');
  $('flags').querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{LANG=b.dataset.lg;try{localStorage.setItem('dg-lang',LANG)}catch(e){}setupTexts();seats();pickers()})}
 $('np').onchange=seats;
@@ -225,6 +227,4 @@ $('tutostart').onclick=()=>{tutoPending=true;$('setup').hidden=true;$('game').hi
 $('start').onclick=()=>{const n=+$('np').value,s=[];for(let i=0;i<n;i++)s.push({hero:$('h'+i).value,name:i===0?$('n0').value.trim():'',ai:i>0,col:seatCol(i)});
  if(new Set(s.map(x=>x.hero)).size!==n){modal(T().dupT,`<p>${T().dupM}</p>`,[{l:T().ok,f:()=>{}}]);return}
  $('setup').hidden=true;$('game').hidden=false;newGame(s)};
-function setupResume(){$('resume').hidden=true;try{const sv=JSON.parse(localStorage.getItem('dg-save2')||'null');if(sv&&sv.G&&!sv.G.over&&sv.G.v===4){$('resume').hidden=false;$('resume').onclick=()=>{G=sv.G;UID=sv.UID||5000;LANG=G.lang||LANG;setupTexts();$('setup').hidden=true;$('game').hidden=false;if(G.phase==='shadow')G.phase='main';render()}}}catch(e){}}
-$('homebtn').onclick=()=>{clearTimeout(aiTimer);if(G)try{localStorage.setItem('dg-save2',JSON.stringify({G,UID}))}catch(e){}G=null;$('tuto').hidden=true;document.querySelectorAll('.tuhl').forEach(e=>e.classList.remove('tuhl'));$('modal').classList.remove('open');$('game').hidden=true;$('setup').hidden=false;$('homebtn').hidden=true;$('helpbtn').hidden=true;$('track').innerHTML='';$('scores').innerHTML='';setupTexts();setupResume();scrollTo(0,0)};
-setupTexts();seats();pickers();setupResume();
+$('homebtn').onclick=()=>{clearTimeout(aiTimer);if(!$('panel').hidden&&!G)return closePanel();if(NET.on){netSave();netLeave(false)}G=null;$('tuto').hidden=true;document.querySelectorAll('.tuhl').forEach(e=>e.classList.remove('tuhl'));$('modal').classList.remove('open');$('game').hidden=true;$('setup').hidden=false;$('homebtn').hidden=true;$('helpbtn').hidden=true;$('track').innerHTML='';$('scores').innerHTML='';setupTexts();scrollTo(0,0)};

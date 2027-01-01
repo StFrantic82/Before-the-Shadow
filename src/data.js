@@ -122,40 +122,46 @@ function starter(h){const d=[];for(const[k,def,n]of DECKS[h])for(let i=0;i<(n||1
 
 /* ---------- deck Ombre ---------- */
 // t : mov | tre | thr | ene · sc : symbole de scénario (dg)
+// Cœur du deck : 6 cartes génériques + Mouvements de l'Ombre. Tout le reste (sc:1) est propre au scénario.
+// put : [lieu, couleur, nombre] · where : lieu nommé ou 'side' (à côté du plateau central)
 const SH={
  move:{t:'mov',n:["Mouvement de l'Ombre",'Shadow Move',"Movimento dell'Ombra"]},
- ambush:{t:'tre',x:2,v:1,n:['Embuscade','Ambush','Imboscata']},
- spies:{t:'tre',v:2,n:["Espions de l'Ennemi",'Spies of the Enemy',"Spie del Nemico"]},
- lost:{t:'tre',v:2,n:['Égarés dans les Terres Sauvages','Lost in the Wild','Smarriti nelle Terre Selvagge']},
- weary:{t:'tre',v:1,n:['Lassitude','Weariness','Stanchezza']},
+ ambush:{t:'tre',v:1,n:['Embuscade','Ambush','Imboscata']},
  breath:{t:'tre',sor:1,n:['Souffle Noir','Black Breath','Alito Nero']},
  doubt:{t:'tre',sor:1,n:['Ombre du doute','Shadow of Doubt','Ombra del dubbio']},
  call:{t:'tre',n:["L'Appel de l'Anneau",'Call of the Ring',"Il Richiamo dell'Anello"]},
- raid:{t:'tre',n:['Raid orque','Orc Raid','Razzia di orchi']},
- despair:{t:'tre',n:['Désespoir','Despair','Disperazione']},
- fury:{t:'thr',where:'side',cost:'CCI',n:['Fureur des Orques','Fury of the Orcs','Furia degli Orchi']},
- rumours:{t:'thr',where:'side',cost:'IIS',n:['Rumeurs de guerre','Rumours of War','Voci di guerra']},
- poison:{t:'thr',where:'side',cost:'SSI',n:['Conseil empoisonné','Poisoned Counsel','Consiglio avvelenato']},
- roads:{t:'thr',where:'passage',cost:'CSV',n:['Routes obscurcies','Darkening Roads','Strade oscurate']},
- refugees:{t:'thr',where:'colonie',cost:'CIV',n:['Réfugiés en péril','Refugees in Peril','Profughi in pericolo']},
- waters:{t:'thr',where:'riviere',cost:'SSV',n:['Eaux souillées','Fouled Waters','Acque contaminate']},
- band:{t:'ene',x:2,n:["Bande d'orques",'Orc Band','Banda di orchi']},
- scouts:{t:'ene',x:2,n:['Éclaireurs orques','Orc Scouts','Esploratori orchi']},
- warband:{t:'ene',n:['Horde orque','Orc Warband','Orda di orchi']},
- servants:{t:'ene',n:["Serviteurs de l'Ombre",'Servants of the Shadow',"Servi dell'Ombra"]},
+ scouts:{t:'ene',n:['Éclaireurs orques','Orc Scouts','Esploratori orchi']},
  rider:{t:'ene',n:['Cavalier noir','Black Rider','Cavaliere nero']},
- troll:{t:'ene',n:['Troll des collines','Hill Troll','Troll delle colline']},
- // scénario 4 : Assaut sur Dol Guldur (symbole : œil)
- nest:{t:'ene',sc:1,x:2,n:["Nid d'araignées",'Spider Nest','Nido di ragni']},
- webs:{t:'ene',sc:1,n:['Araignées de Mirkwood','Spiders of Mirkwood','Ragni di Bosco Atro']},
+ // ===== scénario 4 : Assaut sur Dol Guldur (symbole : œil) — 26 cartes
+ hunters:{t:'ene',sc:1,n:['Chasseurs de Dol Guldur','Hunters from Dol Guldur','Cacciatori di Dol Guldur']},
+ ford:{t:'ene',sc:1,put:[['gue','r',2]],n:['Pillards au Vieux Gué','Raiders at the Old Ford','Predoni al Vecchio Guado']},
+ road:{t:'ene',sc:1,put:[['route','r',3]],n:['Orques sur la Vieille Route','Orcs on the Old Road','Orchi sulla Vecchia Strada']},
+ garrison:{t:'ene',sc:1,put:[['dolguldur','r',1],['etroits','r',1]],n:['Garnison de Dol Guldur','Garrison of Dol Guldur','Guarnigione di Dol Guldur']},
+ wolves:{t:'ene',sc:1,put:[['iris','r',2]],n:['Chevaucheurs de loups aux Iris','Wolf-riders of the Gladden','Cavalcalupi degli Iris']},
+ crossing:{t:'ene',sc:1,put:[['carrock','r',2]],n:['Gobelins au Carrock','Goblins at the Carrock','Goblin al Carroccio']},
+ descent:{t:'ene',sc:1,put:[['carrock','r',1],['gue','r',1],['iris','r',1]],n:['Descente des Monts Brumeux','Descent from the Misty Mountains','Calata dai Monti Nebbiosi']},
+ nest:{t:'ene',sc:1,put:[['etroits','b',2]],n:['Nid des Étroits','Nest in the Narrows','Nido delle Strettoie']},
+ brood:{t:'ene',sc:1,put:[['sentier','b',2]],n:["Couvée du Sentier des Elfes",'Brood of the Elf-path','Covata del Sentiero degli Elfi']},
+ webs:{t:'ene',sc:1,put:[['bourg','b',1],['route','b',1]],n:['Toiles autour du Bourg','Webs around Woodmen-town','Ragnatele intorno al Villaggio']},
+ troll:{t:'ene',sc:1,n:['Troll des Monts de Mirkwood','Troll of the Mirkwood Mountains','Troll dei Monti di Bosco Atro']},
  whisper:{t:'tre',sc:1,sor:1,n:['Murmures du Nécromancien','Whispers of the Necromancer','Sussurri del Negromante']},
  sorcery:{t:'tre',sc:1,sor:1,n:['Sorcellerie noire','Dark Sorcery','Stregoneria oscura']},
- tracks:{t:'thr',sc:1,where:'passage',cost:'CSV',n:["Traces de l'Ennemi",'Tracks of the Enemy',"Tracce del Nemico"]},
- spy:{t:'thr',sc:1,where:'fort',cost:'IIC',n:['Un espion capturé','The Captured Spy','La spia catturata']},
- rhos:{t:'thr',sc:1,where:'rhosgobel',cost:'SSV',n:['Ombre sur Rhosgobel','Shadow over Rhosgobel','Ombra su Rhosgobel']}};
+ lost:{t:'tre',sc:1,v:2,zone:'foret',n:['Égarés dans Mirkwood','Lost in Mirkwood','Smarriti in Bosco Atro']},
+ spies:{t:'tre',sc:1,v:2,n:['Espions de Dol Guldur','Spies of Dol Guldur','Spie di Dol Guldur']},
+ despair:{t:'tre',sc:1,n:['Sommeil de la Rivière enchantée','Sleep of the Enchanted Stream','Sonno del Fiume incantato']},
+ nine:{t:'tre',sc:1,n:['Le cri des Nazgûl','Cry of the Nazgûl','Il grido dei Nazgûl']},
+ weary:{t:'tre',sc:1,v:1,n:['Air étouffant de la forêt','Stifling Forest Air','Aria soffocante della foresta']},
+ sting:{t:'tre',sc:1,v:1,n:['Dard empoisonné','Poisoned Sting','Pungiglione avvelenato']},
+ tracks:{t:'thr',sc:1,where:'sentier',cost:'CSV',n:["Traces sur le Sentier des Elfes",'Tracks on the Elf-path','Tracce sul Sentiero degli Elfi']},
+ spy:{t:'thr',sc:1,where:'thranduil',cost:'IIC',n:['Un espion chez Thranduil','A Spy in Thranduil’s Halls','Una spia da Thranduil']},
+ rhos:{t:'thr',sc:1,where:'rhosgobel',cost:'SSV',n:['Ombre sur Rhosgobel','Shadow over Rhosgobel','Ombra su Rhosgobel']},
+ refugees:{t:'thr',sc:1,where:'bourg',cost:'CIV',n:['Le Bourg en péril','Woodmen-town in Peril','Il Villaggio in pericolo']},
+ waters:{t:'thr',sc:1,where:'iris',cost:'SSV',n:['Eaux souillées des Iris','Fouled Waters of the Gladden','Acque contaminate degli Iris']},
+ roads:{t:'thr',sc:1,where:'route',cost:'CCV',n:['Ténèbres sur la Vieille Route','Darkness on the Old Road','Tenebre sulla Vecchia Strada']},
+ rumours:{t:'thr',sc:1,where:'side',cost:'IIS',n:['Le Conseil Blanc divisé','The White Council Divided','Il Bianco Consiglio diviso']}};
 const SN=k=>SH[k].n[LI()];
 const SHT={mov:["Mouvement de l'Ombre",'Shadow Move',"Movimento dell'Ombra"],tre:['Traîtrise','Treachery','Tradimento'],thr:['Menace','Threat','Minaccia'],ene:['Ennemi','Enemy','Nemico']};
-const SHART={move:'sh_move',ambush:'sh_ambush',spies:'sh_whisper',lost:'sh_dark',weary:'sh_tired',breath:'sh_whisper',doubt:'sh_tempt',call:'sh_tempt',raid:'sh_raid',despair:'sh_despair',fury:'sh_orcs',rumours:'sh_hoard',poison:'sh_raid',roads:'sh_dark',refugees:'sh_raid',waters:'sh_dark',band:'sh_orcs',scouts:'sh_orcs',warband:'sh_orcs',servants:'sh_spiders',rider:'sh_whisper',troll:'sh_captain',nest:'sh_spiders',webs:'sh_spiders',whisper:'sh_move',sorcery:'sh_move',tracks:'sh_ambush',spy:'sh_treason',rhos:'sh_radagast'};
+const SHART={move:'sh_move',ambush:'sh_ambush',breath:'sh_whisper',doubt:'sh_tempt',call:'sh_tempt',scouts:'sh_orcs',rider:'sh_whisper',hunters:'sh_orcs',ford:'sh_raid',road:'sh_orcs',garrison:'sh_captain',wolves:'sh_raid',crossing:'sh_orcs',descent:'sh_raid',nest:'sh_spiders',brood:'sh_spiders',webs:'sh_spiders',troll:'sh_captain',whisper:'sh_move',sorcery:'sh_move',lost:'sh_dark',spies:'sh_whisper',despair:'sh_despair',nine:'sh_whisper',weary:'sh_tired',sting:'sh_spiders',tracks:'sh_ambush',spy:'sh_treason',rhos:'sh_radagast',refugees:'sh_raid',waters:'sh_dark',roads:'sh_dark',rumours:'sh_hoard'};
 
 /* ---------- missions ---------- */
 // missions secrètes : toutes vérifiables sur la table en fin de partie
@@ -193,7 +199,7 @@ const hasB=(p,b)=>{const i=EPR[p.hero].indexOf(b);return i>=0&&p.tr.voy>i},maxHp
 const SCN=[{n:['Les Orques des Monts Brumeux','Orcs of the Misty Mountains','Gli Orchi delle Montagne Nebbiose'],y:'2951',s:1,i:'⛰'},{n:['La Traque de Gollum','The Hunt for Gollum','La Caccia a Gollum'],y:'3009–3017',s:2,i:'👣'},{n:['Les Archives de Fornost','The Archives of Fornost','Gli Archivi di Fornost'],y:'',s:3,i:'🏛'},{n:['Assaut sur Dol Guldur','Assault on Dol Guldur','Assalto a Dol Guldur'],y:'2951',s:4,i:'👁',on:1}];
 
 // couleurs des joueurs (jamais rouge ni noir : orques et ennemi du scénario)
-const PCOL=[['#2b6fd6',['Bleu','Blue','Blu']],['#f08a1c',['Orange','Orange','Arancione']],['#9a4fd8',['Violet','Purple','Viola']],['#8a5730',['Marron','Brown','Marrone']]];
+const PCOL=[['#2b6fd6',['Bleu','Blue','Blu']],['#dc9a00',['Jaune','Yellow','Giallo']],['#9a4fd8',['Violet','Purple','Viola']],['#8a5730',['Marron','Brown','Marrone']]];
 const pc=p=>PCOL[p.col??G.players.indexOf(p)][0];
 
 // noms des 3 pistes, imprimés en italique sur le plateau de chaque héros
@@ -203,3 +209,11 @@ const LORE={aragorn:{voy:["Leçons d'Elrond",'Lessons of Elrond','Lezioni di Elr
  eowyn:{voy:['Conseils de Théoden','Counsels of Théoden','Consigli di Théoden'],end:["Fille d'Eorl",'Daughter of Eorl','Figlia di Eorl'],her:['Vierge au bouclier','Shieldmaiden','Fanciulla dello scudo']},
  gimli:{voy:['Longues routes','Long Roads','Lunghe strade'],end:['Robustesse des Nains','Hardiness of the Dwarves','Tempra dei Nani'],her:["Porte-hache d'Erebor",'Axe-bearer of Erebor','Portatore d’ascia di Erebor']}};
 const trk=(p,k)=>LORE[p.hero][k][LI()];
+
+// textes des cartes liées à un lieu, écrits à partir des données
+{const ORC=[['orque','orques'],['orc','orcs'],['orco','orchi']],SPI=[['araignée','araignées'],['spider','spiders'],['ragno','ragni']],E={C:'⚔️',I:'👑',S:'📜'};
+ const RES=[(c,v)=>`Résoudre ici : ${c}${v?' + défausser 1 🌿':''} → 1 accomplissement.`,(c,v)=>`Resolve here: ${c}${v?' + discard 1 🌿':''} → 1 deed.`,(c,v)=>`Risolvi qui: ${c}${v?' + scarta 1 🌿':''} → 1 impresa.`];
+ const RULE={tracks:["Chaque Mouvement de l'Ombre y ajoute 1 orque.",'Each Shadow Move adds 1 orc there.',"Ogni Movimento dell'Ombra vi aggiunge 1 orco."],spy:['Y recruter coûte 1 👑 de plus.','Recruiting there costs 1 more 👑.','Reclutare lì costa 1 👑 in più.'],rhos:['Le contre-sort de Radagast est impossible.','Radagast’s counter-spell is impossible.','Il controincantesimo di Radagast è impossibile.'],refugees:["Au prochain Mouvement de l'Ombre, si cette carte est encore en jeu : +1 Rituel.",'At the next Shadow Move, if this card is still in play: +1 Ritual.',"Al prossimo Movimento dell'Ombra, se questa carta è ancora in gioco: +1 Rituale."],waters:['Y finir son tour donne 1 Corruption.','Ending your turn there gives 1 Corruption.','Finire il turno lì dà 1 Corruzione.'],roads:['Entrer dans un Passage coûte 1 pas de plus.','Entering a passage costs 1 extra step.','Entrare in un Passaggio costa 1 passo in più.'],rumours:['Recruter coûte 1 👑 de plus.','Recruiting costs 1 more 👑.','Reclutare costa 1 👑 in più.']};
+ const SIDE=['À côté du plateau central.','Beside the main board.','Accanto al tabellone centrale.'];
+ for(const k in SH){const S=SH[k];if(S.put)SHTX[k]=[0,1,2].map(i=>S.put.map(([l,c,n])=>`${LOCS[l].n[i]}${i===0?' : ':': '}${n} ${(c==='r'?ORC:SPI)[i][n>1?1:0]}.`).join(' '));
+  if(S.t==='thr')SHTX[k]=[0,1,2].map(i=>`${S.where==='side'?SIDE[i]:LOCS[S.where].n[i]+'.'} ${RULE[k][i]} ${RES[i](S.cost.split('').filter(c=>c!=='V').map(c=>E[c]).join(''),S.cost.includes('V'))}`.replace(/Résoudre ici|Resolve here|Risolvi qui/,m=>S.where==='side'?m.split(' ')[0]:m))}}
