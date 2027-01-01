@@ -1,11 +1,11 @@
 // parties entre IA : node gen.js N ; SC, NP, LV (niveaux par siège, ex. "std,heur"), OUT (jeu de données), HEROES
 const fs=require('fs'),d=process.env.DIR||__dirname+'/';const N=+process.argv[2]||10,E=process.env;
 const rd=f=>fs.readFileSync(d+f,'utf8');const Q=[];
-const src=['text.js','reuse.js','data.js','scen.js','s23.js','s23t.js','heroes.js','engine.js','ai.js'].map(rd).join('\n')+'\n'+(fs.existsSync(E.NET||d+'netw.js')?fs.readFileSync(E.NET||d+'netw.js','utf8'):'');
-const pre=`const ART={},glo=()=>'',foot=()=>'',fxBox=()=>'';const NET={on:false};const drives=()=>true,mine=()=>false,location={hash:'#fast'},localStorage={getItem:()=>null,setItem(){}};const document={getElementById:()=>({classList:{contains:()=>false}})};let tutoPending=false;let clearTimeout=()=>{};
+const src=['text.js','reuse.js','data.js','scen.js','s23.js','s23t.js','heroes.js','deckval.js','engine.js','ai.js'].map(rd).join('\n')+'\n'+(fs.existsSync(E.NET||d+'netw.js')?fs.readFileSync(E.NET||d+'netw.js','utf8'):'');
+const pre=`const tsz=()=>1,ART={},glo=()=>'',foot=()=>'',fxBox=()=>'';const NET={on:false};const drives=()=>true,mine=()=>false,location={hash:'#fast'},localStorage={getItem:()=>null,setItem(){}};const document={getElementById:()=>({classList:{contains:()=>false}})};let tutoPending=false;let clearTimeout=()=>{};
 const tel=()=>{};function briefing(){beginTurn()}function recStat(){}
 function render(){if(SIMQ)return;checkLast();if(G&&!G.over)scheduleAI()}
-function modal(t,h,opts){const b=aiPick(opts);if(SIMQ)SIMQ.push(()=>b.f());else setTimeout(()=>b.f())}
+function modal(t,h,opts){const b=aiPick(opts);if(SIMQ)SIMQ.push(()=>b.f());else aiChoose(b,0)}
 `;
 const post=`
 setScen(+E.SC||1);const np=+E.NP||3,lv=(E.LV||'heur').split(',');AIL.heur=null;AIL.explo=null;

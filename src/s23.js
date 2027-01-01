@@ -29,7 +29,7 @@ const S2VIA=/*V2*/{"thranduil-esgaroth": [404, 158, 433, 158, 570, 148, 600, 148
 const S2EDGES=['thranduil-esgaroth','thranduil-monts','thranduil-route','esgaroth-lisiere','monts-lisiere','route-monts','monts-etroits','route-etroits','etroits-dolguldur','dolguldur-celebrant','celebrant-emyn','celebrant-brunes','lisiere-brunes','brunes-emyn','brunes-marais','emyn-marais'];
 const S3EDGES=['annuminas-fornost','fornost-carndum','carndum-etten','fornost-bree','bree-amonsul','fornost-amonsul','amonsul-etten','amonsul-pont','etten-pont','pont-fondcombe','etten-fondcombe','bree-galgals','annuminas-galgals','galgals-tharbad','bree-tharbad','tharbad-pont'];
 // réglages
-const S2MOVES=4,S3MOVES=8,HUNTSTEP=1,HUNTF=6,ARCEND=8,ARCLOST=5,ARCMAX=2,CAPTC='CI?',TRACKC='???',SEEKC='??';
+const S2MOVES=4,S3MOVES=8,HUNTSTEP=1,HUNTF=6,ARCEND=8,ARCLOST=4,ARCMAX=2,CAPTC='CCI?',TRACKC='????',SEEKC='???';
 // Gollum (marqueur 1) est caché au sud, parmi les marqueurs 1 à 4
 const S2SOUTH=['celebrant','brunes','emyn','marais'];
 const ARCH0={fornost:4,annuminas:3,amonsul:2,galgals:2,tharbad:1},ARCT=n=>Math.ceil(n/4)-1; // 1-4 Annales, 5-8 Cartes, 9-12 Généalogies

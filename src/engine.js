@@ -30,13 +30,13 @@ const FOY=()=>Object.keys(LOCS).find(l=>LOCS[l].t==='foyer');
 const CORMAX=24;
 const addCor=(p,why)=>{if(G&&G.players.reduce((s,q)=>s+corruptCount(q),0)>=CORMAX)return;p.discard.push(mk('cor'));if(G){G.corSrc=G.corSrc||{};G.corSrc[why||'?']=(G.corSrc[why||'?']||0)+1}};
 // m Mouvements de l'Ombre, les mêmes à 2, 3 et 4 joueurs
-const BAL={2:{m:4},3:{m:4},4:{m:4}},S1MOVES=4;
+const BAL={2:{m:6},3:{m:6},4:{m:6}},S1MOVES=4;
 const ritMax=()=>12;
 const thrNeed=()=>4;
 const nazMax=()=>SC===1?0:SCD[SC]?SCD[SC].naz:3;
 const glory=p=>score(p).total;
 
-function newGame(seats){
+function newGame(seats){if(!SIMQ)aiWait=0;
  const np=seats.length,moves=SC===1?S1MOVES:SCD[SC]?SCD[SC].moves:BAL[np].m,start=SCD[SC]?SCD[SC].start:'gue';
  const sh=[];for(const k in SH){if(SH[k].t==='mov'||SH[k].sc&&SH[k].sc!==SC)continue;for(let i=0;i<(SH[k].x||1);i++)sh.push(k)}for(let i=0;i<moves;i++)sh.push(SC===1?'move1':SCD[SC]?SCD[SC].mv:'move');
  const sec=shuffle(SECRETS.map(s=>s.k));
@@ -65,7 +65,7 @@ function revealNext(){if(G.over)return render();if(G.evq.length)return ritEvent(
  const k=p.face.shift();render();resolveShadow(k,()=>{checkEnd();if(G.over)return render();revealNext()})}
 function vig(p){return(hasB(p,'vig')?1:0)+(hasP(p,'V1')?1:0)+p.hand.reduce((s,c)=>s+CARDS[c.k].i.filter(x=>x==='V'||x==='R').length,0)}
 const SHCOL={mov:'#7a1f6b',tre:'#2b2418',thr:'#8a5f14',ene:'#8e2a2a'};
-function shadowCardHTML(k){const S=SH[k];return `<div class="shcard ty-${S.t}"><div class="art sart">${art('S_'+k,SN(k))}</div>${glo(S.gl||0)}<div class="tt">${esc(SN(k))}</div>${fxBox(shText(k),'p')}${foot(SHT[S.t][LI()],SYMK(S.sc),SHCOL[S.t])}</div>`}
+function shadowCardHTML(k){if(SIMQ)return"";const S=SH[k];return `<div class="shcard ty-${S.t}"><div class="art sart">${art('S_'+k,SN(k))}</div>${glo(S.gl||0)}<div class="tt" style="font-size:${tsz(SN(k),1,18,132)}px">${esc(SN(k))}</div>${fxBox(shText(k),'p')}${foot(SHT[S.t][LI()],SYMK(S.sc),SHCOL[S.t])}</div>`}
 function resolveShadow(k,done,kept){const p=P(),S=SH[k],X=T(),title=SHT[S.t][LI()];
  let echo=false; // Écho : révéler une autre carte Ombre après celle-ci
  const fin=()=>{if(S.t!=='thr'&&fxOf(k)!=='troll')G.shDiscard.push(k);if(echo){const n=drawShadow();if(n){log('echoL',{n:SN(k),m:SN(n)});return resolveShadow(n,done)}}done()};
@@ -177,15 +177,14 @@ function checkEnd(){if(G.over)return;if(SC===3&&G.lost.length>=ARCLOST){G.over={
 
 /* ---------- jouer une carte ---------- */
 const CN=k=>CARDS[k].n;
-const cardVal=c=>{if(c.k==='cor')return-5;const D=CARDS[c.k];if(D.ty==='hero')return 20;return D.i.filter(x=>x!=='R'&&x!=='V').length*2+D.m*0.5+(D.e.length?2:0)+D.i.filter(x=>x==='V').length*1.5};
+const cardVal=c=>{if(c.k==='cor')return-5;const D=CARDS[c.k];if(D.ty==='hero')return 20;return D.i.filter(x=>x!=='R'&&x!=='V').length*2+D.m*.5+(D.perm?5:D.e.length?1.6:0)+D.i.filter(x=>x==='V').length*1.5};
 function addIcon(k,n=1,clean=false){const t=G.turn;if(k==='V')return;if(k==='R'){if(clean)t.pool.Rc+=n;else{t.pool.R+=n;t.rings+=n}}else t.pool[k]+=n}
 function play(uid,mode){const p=P(),t=G.turn;const c=p.hand.find(x=>x.u===uid);if(!c||G.phase!=='main')return;const D=CARDS[c.k];
- if(mode==='m'&&!D.m)return;if(mode==='i'&&!D.i.length)return;
+ if(mode==='i')mode='e';if(mode==='m'&&!D.m||mode==='e'&&!D.i.length&&!D.e.length)return;const mv=mvOf(c.k);
  p.hand=p.hand.filter(x=>x!==c);c.m=mode;p.played.push(c);tel(p,c.k,mode);
- if(mode==='m'){let m=D.m;t.mp+=m;log('playsM',{p:PN(p),c:D.n,m});return render()}
- if(mode==='i'){for(const k of D.i)addIcon(k);if(D.ty==='hero'&&p.tr.her>=1)addIcon(HEROES[p.hero].main);log('playsI',{p:PN(p),c:D.n});return render()}
- log('playsE',{p:PN(p),c:D.n});if(D.perm)permPlay(c);
- if(D.ty==='hero'&&p.tr.her>=2)addIcon(HEROES[p.hero].main)
+ if(mode==='m'){t.mp+=mv;log('playsM',{p:PN(p),c:D.n,m:mv});return render()}
+ log('playsE',{p:PN(p),c:D.n});for(const k of D.i)addIcon(k);if(D.perm)permPlay(c);
+ if(D.ty==='hero')addIcon(HEROES[p.hero].main,Math.min(2,p.tr.her))
  runSteps(D.e.slice(),()=>{checkEnd();render()})}
 function runSteps(steps,done){if(!steps.length)return done();const s=steps.shift();const p=P(),t=G.turn,l=p.loc,X=T();
  const next=()=>runSteps(steps,done);
@@ -223,8 +222,8 @@ function runSteps(steps,done){if(!steps.length)return done();const s=steps.shift
   case'perEnemy':t.pool.C+=Math.min(s.max,enemyCount(l));return next();
   case'perCrowd':t.pool.C+=enemyCount(l)+G.players.filter(q=>q.loc===l).length;return next();
   case'purge':{const f=s.from==='any';const h=p.hand.find(c=>c.k==='cor')||(f&&p.discard.find(c=>c.k==='cor'));if(h){p.hand=p.hand.filter(x=>x!==h);p.discard=p.discard.filter(x=>x!==h);log('purged',{p:PN(p)})}return next()}
-  case'athelas':{const h=p.hand.find(c=>c.k==='cor');if(!h){heal(p,3);return next()}
-   return modal(X.athT,'',[{l:X.ath1,s:p.hp<=2?5:1,f:()=>{heal(p,3);next()}},{l:X.ath2,s:3,f:()=>{p.hand=p.hand.filter(x=>x!==h);heal(p,1);log('purged',{p:PN(p)});next()}}])}
+  case'athelas':{const h=p.hand.find(c=>c.k==='cor');if(!h){heal(p,n);return next()}
+   return modal(X.athT,'',[{l:X.ath1,s:p.hp<=2?5:1,f:()=>{heal(p,n);next()}},{l:X.ath2,s:3,f:()=>{p.hand=p.hand.filter(x=>x!==h);log('purged',{p:PN(p)});next()}}])}
   case'theoden':{const h=p.hand.find(c=>c.k==='cor');if(h){p.hand=p.hand.filter(x=>x!==h);t.pool.C+=2;log('purged',{p:PN(p)})}return next()}
   case'take':{const o=p.discard.filter(c=>CARDS[c.k].ty===s.ty);if(!o.length)return next();return pickHand(X.takeT,o,c=>{p.discard=p.discard.filter(x=>x!==c);p.hand.push(c);next()})}
   case'discard':{let k=0;const one=()=>{if(k>=n||!p.hand.length)return next();k++;pickHand(X.discT,p.hand,c=>{p.hand=p.hand.filter(x=>x!==c);p.discard.push(c);if(s.bonus==='event'&&CARDS[c.k].ty==='event')draw(p,1);one()},s.bonus)};return one()}

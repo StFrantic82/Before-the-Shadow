@@ -9,7 +9,9 @@ const hz=(s,k)=>{let h=s|0;for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt
 const nz=k=>hz(NZ.s,k);
 function mkNZ(s,z){if(!s)return null;const r=k=>hz(s,k);return{s,amp:[.5,1,1.6][Math.floor(r('amp')*3)],eff:r('eff')<.35?0:r('eff')*.7,hold:r('hold')<.5?0:.3,ring:r('ring')*4,mod:r('mod')<.4?0:6,stop:r('stop')<.8?99:1+Math.floor(r('st2')*9),loc:r('loc')*7}}
 function aiPick(opts){let b=opts[0],bv=-1e9;for(const o of opts){const v=(o.s??-1e6)+(NZ&&NZ.mod&&(o.s??-9)>=-3?(nz('m'+(o.c?o.c.k:o.l))-.5)*NZ.mod*2:0);if(v>bv){b=o;bv=v}}return b}
-function estPlan(cost,ctx){const t=G.turn,keep=t.pool;const pool={...keep};for(const c of P().hand)if(c.k!=='cor')for(const k of CARDS[c.k].i)if(k!=='V')pool[k]=(pool[k]||0)+1;t.pool=pool;const r=payPlan(cost,ctx);t.pool=keep;return!!r}
+// icônes qu'une carte donnerait ici et maintenant, effet compris
+function yields(c){const D=CARDS[c.k],p=P(),l=p.loc,o=D.i.filter(k=>k!=='V');for(const s of D.e){if(s.if&&!locOk(l,s.if))continue;if(s.op==='gain'){if(s.to==='big'&&!(G.naz.includes(l)||G.chief===l)||s.to==='orc'&&!cubesAt(l).r)continue;const g=s.g2&&locOk(l,s.if2)?s.g2:s.g;for(const k in g)for(let i=0;i<g[k];i++)o.push(k)}else if(s.op==='choice')o.push('?');else if(s.op==='cleanRing')for(let i=0;i<s.n;i++)o.push('R');else if(s.op==='perEnemy')for(let i=0;i<Math.min(s.max,enemyCount(l));i++)o.push('C');else if(s.op==='perCrowd')for(let i=0;i<enemyCount(l)+G.players.filter(q=>q.loc===l).length;i++)o.push('C');else if(s.op==='ringGain')for(let i=0;i<Math.min(s.n,G.turn.rings);i++)o.push('C');else if(s.op==='perCor')for(let i=0;i<Math.min(s.n,[...p.hand,...p.discard].filter(c=>c.k==='cor').length);i++)o.push('C');else if(s.op==='encGain')for(let i=0;i<Math.min(s.n,(s.b||0)+p.enc.length);i++)o.push('C')}return o.map(k=>k==='?'?HEROES[p.hero].main:k)}
+function estPlan(cost,ctx){const t=G.turn,keep=t.pool;const pool={...keep};for(const c of P().hand)if(c.k!=='cor')for(const k of yields(c))pool[k]=(pool[k]||0)+1;t.pool=pool;const r=payPlan(cost,ctx);t.pool=keep;return!!r}
 function aiActVal(a){let v=a.v;if(/^st\d/.test(a.key))v+=10;if(a.boss&&a.boss.kind==='chief')v+=8;if(G.open&&a.fight&&a.fight.l==='dolguldur')v+=8;if((a.key==='rit'||a.key==='rad')&&G.rit>=ritMax()-3)v+=12;if(a.fight){const c=cubesAt(a.fight.l)[a.fight.col];if(c>=4)v+=5;}if(a.key==='heal'&&P().hp<=2)v+=6;
  return NZ&&v>0?v*Math.max(.02,1+(nz('a'+a.key)-.5)*2*NZ.amp):v}
 function aiLocVal(l){const p=P();if(isDot(l))return 0;const acts=optionsAt(l,p).filter(a=>!(a.once&&G.turn.used[a.key])).map(a=>({a,v:aiActVal(a)})).filter(x=>x.v>0&&estPlan(x.a.cost,x.a.ctx)).sort((x,y)=>y.v-x.v);
@@ -18,21 +20,23 @@ function aiLocVal(l){const p=P();if(isDot(l))return 0;const acts=optionsAt(l,p).
 function locValue(l){return aiLocVal(l)}
 const held=c=>NZ&&NZ.hold&&nz('h'+c.k)<NZ.hold;
 function aiTryAction(){const p=P();const acts=optionsAt(p.loc,p).filter(a=>!(a.once&&G.turn.used[a.key])).map(a=>({a,v:aiActVal(a)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v);
- for(const{a}of acts){if(payPlan(a.cost,a.ctx)){if(a.boss){const o=bossOpts(a);const need=bossHp(a.boss);if(o[0].n<need&&P().hand.some(c=>CARDS[c.k].i.includes('C')&&!held(c)))continue;doPay(o[0].plan);hitBoss(a.boss,o[0].n);return true}if(a.fight){const{l,col}=a.fight;for(let n=cubesAt(l)[col];n>=1;n--){const plan=payPlan(fightCost(col,n),a.ctx);if(plan){doPay(plan);killCubes(l,col,n);return true}}continue}doAction(a.key);return true}
+ for(const{a}of acts){if(payPlan(a.cost,a.ctx)){if(a.boss){const o=bossOpts(a);const need=bossHp(a.boss);if(o[0].n<need&&P().hand.some(c=>yields(c).includes('C')&&!held(c)))continue;doPay(o[0].plan);hitBoss(a.boss,o[0].n);return true}if(a.fight){const{l,col}=a.fight;for(let n=cubesAt(l)[col];n>=1;n--){const plan=payPlan(fightCost(col,n),a.ctx);if(plan){doPay(plan);killCubes(l,col,n);return true}}continue}doAction(a.key);return true}
   if(aiBoost(a))return true;
   if(!estPlan(a.cost,a.ctx))continue;
   const need=a.cost.filter(x=>x!=='V');const have={...G.turn.pool};const miss={};for(const k of need){const kk=k==='CS'?'C':k;if(kk==='?')continue;if(have[kk]>0)have[kk]--;else miss[kk]=(miss[kk]||0)+1}
-  const cand=p.hand.filter(c=>c.k!=='cor'&&!held(c)&&CARDS[c.k].i.some(k=>k!=='V')).map(c=>{const ic=CARDS[c.k].i;let sc=ic.filter(k=>miss[k]).length*3+ic.filter(k=>k!=='V'&&k!=='R').length;if(ic.includes('V'))sc-=1.5;if(ic.includes('R'))sc-=NZ?NZ.ring:1;if(CARDS[c.k].ty==='hero')sc-=2;if(NZ)sc+=nz('i'+c.k)*2;return{c,sc}}).sort((x,y)=>y.sc-x.sc);
-  if(cand.length){play(cand[0].c.u,'i');return true}}
+  const cand=p.hand.filter(c=>c.k!=='cor'&&!held(c)&&yields(c).length).map(c=>{const ic=yields(c);let sc=ic.filter(k=>miss[k]).length*3+ic.filter(k=>k!=='R').length*.5;if(CARDS[c.k].i.includes('V'))sc-=1.5;if(ic.includes('R'))sc-=NZ?NZ.ring:1;if(CARDS[c.k].ty==='hero')sc-=2;if(NZ)sc+=nz('i'+c.k)*2;return{c,sc}}).sort((x,y)=>y.sc-x.sc);
+  if(cand.length){play(cand[0].c.u,'e');return true}}
  return false}
 function aiEffect(){const p=P(),l=p.loc;
- for(const c of p.hand){if(c.k==='cor'||held(c))continue;const D=CARDS[c.k];if(D.perm||!D.e.length||D.ty==='hero')continue;const ops=D.e.map(s=>s.op);const cond=D.e.every(s=>!s.if||locOk(l,s.if));
-  if((ops[0]==='draw'||ops.includes('top'))&&!ops.includes('cor')&&cond&&!D.i.includes('V')){play(c.u,'e');return true}
-  if(ops.includes('heal')&&p.hp<=maxHp(p)-2&&cond&&!D.i.includes('V')){play(c.u,'e');return true}
-  if(ops.includes('defeat')){const s=D.e.find(x=>x.op==='defeat');if((!s.if||locOk(l,s.if))&&within(l,s.range||0).some(x=>(cubesAt(x).r||(cubesAt(x).b&&s.only!=='orc'))&&(!s.adjOnly||x!==l))){play(c.u,'e');return true}}
-  if(ops.includes('face')&&p.face.length){play(c.u,'e');return true}
-  if((ops.includes('gain')||ops.includes('perEnemy')||ops.includes('perCrowd'))&&cond&&foesAt(l)){const g=D.e.find(x=>x.op==='gain');if(!g||!g.to||(g.to==='big'&&(G.naz.includes(l)||G.chief===l))||(g.to==='orc'&&cubesAt(l).r)){play(c.u,'e');return true}}
-  if(ops.includes('purge')&&p.hand.some(x=>x.k==='cor')&&cond){play(c.u,'e');return true}}
+ for(const c of p.hand){if(c.k==='cor'||held(c))continue;const D=CARDS[c.k];if(D.perm||!D.e.length||D.ty==='hero')continue;const V=D.i.includes('V'),pay=D.i.some(k=>k!=='V');
+  for(const s of D.e){if(s.if&&!locOk(l,s.if))continue;const o=s.op;
+   // piocher d'abord ; sinon, un effet utile tout de suite
+   if((o==='draw'||o==='encDraw'&&p.enc.length)&&!D.e.some(x=>x.op==='cor')&&!V||
+    o==='heal'&&p.hp<=maxHp(p)-s.n&&!V&&(!pay||p.hp<=2)||
+    o==='defeat'&&within(l,s.range||0).some(x=>(cubesAt(x).r||cubesAt(x).b&&s.only!=='orc')&&(!s.adjOnly||x!==l))||
+    o==='face'&&p.face.length&&(s.ty!=='ene'||p.face.length>1)||
+    o==='purge'&&p.hand.some(x=>x.k==='cor')&&!V||
+    (o==='perEnemy'||o==='perCrowd'||o==='gain'&&s.g.C)&&!pay&&foesAt(l)){play(c.u,'e');return true}}}
  return false}
 // envie propre à un plan : jouer telle carte pour son effet, tel matériel
 function aiWish(){const p=P(),l=p.loc;if(!NZ||!NZ.eff)return false;
@@ -45,7 +49,7 @@ function aiMove(){const p=P(),here=aiLocVal(p.loc);
  const targets=Object.keys(LOCS).filter(x=>!isDot(x)&&x!==p.loc).map(x=>({x,v:aiLocVal(x)-dist(p.loc,x)*0.7})).sort((a,b)=>b.v-a.v);
  let tg=targets[0];if(!tg||tg.v<=here-0.5){if(here>0.5)return false;const def=G.open?'dolguldur':(Object.keys(G.cubes).filter(x=>cubesAt(x).r>=3&&!isDot(x)).sort((a,b)=>dist(p.loc,a)-dist(p.loc,b))[0]||nearLoc(p.loc,l=>isFort(l)&&G.rec[RECLOC[l]]&&G.rec[RECLOC[l]].length));if(!def||def===p.loc)return false;tg={x:def,v:0}}
  const path=pathTo(p.loc,tg.x);if(path.length>1&&moveCost(p.loc,path[1])<=mpLeft()){const{best}=reachable();let far=path[1];for(const s of path)if(best[s]!==undefined)far=s;travel(far);return true}
- const mc=p.hand.filter(c=>CARDS[c.k].m>0&&c.k!=='cor'&&!held(c)).map(c=>{const D=CARDS[c.k];const mv=D.e.find(s=>s.op==='mv'&&(!s.if||locOk(p.loc,s.if)));const m=mv&&mv.n>D.m&&D.e.length===1?mv.n:D.m;return{c,m,eff:!!(mv&&mv.n>D.m&&D.e.length===1),sc:m*1.4-D.i.filter(k=>k!=='V').length*1.6-D.i.filter(k=>k==='V').length*1.2-(D.ty==='hero'?6:0)+(NZ?nz('v'+c.k)*3:0)}}).sort((a,b)=>b.sc-a.sc);
+ const mc=p.hand.filter(c=>CARDS[c.k].m>0&&c.k!=='cor'&&!held(c)).map(c=>{const D=CARDS[c.k];const mv=D.e.find(s=>s.op==='mv'&&(!s.if||locOk(p.loc,s.if)));const m=mvOf(c.k);return{c,m,eff:false,sc:m*1.4-D.i.filter(k=>k!=='V').length*1.6-D.i.filter(k=>k==='V').length*1.2-(D.ty==='hero'?6:0)+(NZ?nz('v'+c.k)*3:0)}}).sort((a,b)=>b.sc-a.sc);
  if(mc.length&&mc[0].sc>-2){play(mc[0].c.u,mc[0].eff?'e':'m');return true}
  return false}
 function aiGear(){const p=P(),l=p.loc,big=G.naz.includes(l)||G.chief===l,c=cubesAt(l);
@@ -64,7 +68,7 @@ function aiBoost(a){const p=P(),t=G.turn;if(p.axe&&a.cost.some(k=>k==='C'||k==='
  return false}
 // un pas de jeu : une carte, une action, un déplacement ou la fin du tour
 function aiAct(){const t=G.turn;t.aiN=(t.aiN||0)+1;if(t.aiN>45||NZ&&t.aiN>NZ.stop)return endTurn();
- {const p=P(),co=p.hand.filter(c=>c.k==='cor');if(co.length>1&&!foesAt(p.loc)&&optionsAt(p.loc,p).some(a=>a.key==='pur')){play(co[0].u,'i');if(actions().some(a=>a.key==='pur'&&a.ok)){doAction('pur');return}}}
+ {const p=P(),co=p.hand.filter(c=>c.k==='cor');if(co.length>1&&!foesAt(p.loc)&&optionsAt(p.loc,p).some(a=>a.key==='pur')){play(co[0].u,'e');if(actions().some(a=>a.key==='pur'&&a.ok)){doAction('pur');return}}}
  if(aiWish()||aiGear()||aiTryAction()||aiEffect()||aiMove())return render();endTurn()}
 /* ---------- ce que l'IA ignore : remélangé à chaque essai ---------- */
 function unknown(me){const o=G.players.filter(p=>p!==me),known=me.deck.filter(c=>c.kt);me.deck=[...shuffle(me.deck.filter(c=>!c.kt)),...known];
@@ -109,5 +113,7 @@ function aiSearch(L){const keep=G,kl=G.log,kt=G.tel;G.log=[];delete G.tel;const 
 // le plan vaut pour le tour ; on cherche à nouveau dès qu'une carte inconnue arrive en main
 function aiThink(){const L=AIL[AILV];if(!L)return;const p=P(),id=G.round+':'+G.cur;if(!AIPLAN||AIPLAN.id!==id)AIPLAN={id,z:0,seen:null};
  if(!AIPLAN.seen||p.hand.some(c=>!AIPLAN.seen.includes(c.u))){const r=aiSearch(AIPLAN.seen?{...L,n:Math.ceil(L.n/2)}:L);AIPLAN.z=r.z;AIPLAN.seen=p.hand.map(c=>c.u);NZ=mkNZ(r.z);if(G.turn)G.turn.aiN=0}}
-function aiStep(){if(!G||G.over||!P().ai||G.phase!=='main')return;aiThink();aiAct()}
-function scheduleAI(){clearTimeout(aiTimer);if(G&&!G.over&&P().ai&&drives()&&G.phase==='main'&&!$('modal').classList.contains('open'))aiTimer=setTimeout(aiStep,AIDELAY)}
+// un choix de l'IA en attente bloque l'étape suivante : jamais 2 suites en parallèle
+let aiWait=0;const aiChoose=(b,ms)=>{aiWait++;const g=G;setTimeout(()=>{aiWait=0;if(!G||G!==g&&!NET.on)return;b.f();if(!aiWait)scheduleAI()},ms)};
+function aiStep(){if(aiWait||!G||G.over||!P().ai||G.phase!=='main')return;aiThink();aiAct()}
+function scheduleAI(){clearTimeout(aiTimer);if(!aiWait&&G&&!G.over&&P().ai&&drives()&&G.phase==='main'&&!$('modal').classList.contains('open'))aiTimer=setTimeout(aiStep,AIDELAY)}
