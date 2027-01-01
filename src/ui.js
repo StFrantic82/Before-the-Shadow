@@ -11,9 +11,9 @@ const ARTK={aragorn_halbarad:['ranger','dep'],aragorn_twins:['bow','dep'],aragor
 for(const k in ARTK)if(!ARTMAP[k])ARTMAP[k]=ARTK[k];
 const cart=(k,l)=>art(ART2[k]&&IMG[ART2[k]]?ART2[k]:k,l);
 const icons=a=>a.length?a.map(k=>ic(k)).join(''):'';
-function cardHTML(c,btns){const D=CARDS[c.k];const cls=D.ty==='hero'?'hero':c.k==='cor'?'cor':'';const X=T();
+function cardHTML(c,btns){if(btns)return `<div class="cw">${cardHTML(c,'')}${btns}</div>`;const D=CARDS[c.k];const cls=D.ty==='hero'?'hero':c.k==='cor'?'cor':'';const X=T();
  const sym=D.hero?HEROES[D.hero].sym:D.d?RECSYM[D.d]:'';
- return `<div class="card ${cls}"><div class="art">${cart(c.k,D.n)}</div><div class="t"><span class="mv" title="${X.move}">${D.m}</span><div><div class="n">${esc(D.n)}</div><div class="k">${esc(TYPENAME[D.ty][LI()])}${D.d?' · '+esc(RECNAME[D.d][LI()]):''}${D.gl?` · ${D.gl} ★ ${X.gloryW}`:''}</div></div></div><div>${icons(D.i)}</div><div class="fx">${c.k==='cor'?esc(['−1 gloire en fin de partie. Joker 💍, mais il attire l’Ombre.','−1 glory at the end. A 💍 wild icon, but it draws the Shadow.','−1 gloria a fine partita. Jolly 💍, ma richiama l’Ombra.'][LI()]):fxText(c.k)}</div>${D.cost!=null?`<div class="k">${X.cost} ${'👑'.repeat(D.cost)||'0'}</div>`:''}<div class="sym" aria-hidden="true">${sym}</div>${btns||''}</div>`}
+ return `<div class="card ${cls}"><div class="art">${cart(c.k,D.n)}${D.cost!=null?`<span class="ccost" title="${X.cost}">${D.cost?Array(D.cost).fill(ic('I',11)).join(''):'0'}</span>`:''}${D.gl?`<span class="cgl" title="${X.gloryW}">★${D.gl}</span>`:''}</div><div class="t"><span class="mv" title="${X.move}">${D.m}</span><div><div class="n">${esc(D.n)}</div><div class="k">${esc(TYPENAME[D.ty][LI()])}</div></div></div><div>${icons(D.i)}</div><div class="fx">${c.k==='cor'?esc(['−1 gloire en fin de partie. Joker 💍, mais il attire l’Ombre.','−1 glory at the end. A 💍 wild icon, but it draws the Shadow.','−1 gloria a fine partita. Jolly 💍, ma richiama l’Ombra.'][LI()]):fxText(c.k)}</div><div class="sym" aria-hidden="true">${sym}</div>${btns||''}</div>`}
 
 function renderMap(){const p=P(),human=!p.ai;
  const reach=human&&G.phase==='main'?Object.keys(reachable().best):[];
@@ -42,12 +42,15 @@ function renderMap(){const p=P(),human=!p.ai;
   s+='</g>'}
  s+='</svg>';
  $('map').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${T().map}</h3><span class="note">${T().mapNote}</span></div>`+`<div class="mapwrap">${s}${recSlots()}</div>`;
+ fitSlots();
  $('map').querySelectorAll('.loc').forEach(g=>{const go=()=>{const l=g.dataset.l;if(reach.includes(l)&&l!==P().loc)travel(l);else if(!isDot(l)){G.sel=l;renderHere()}};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
 
-const RSLOT={beorn:{x:332,y:48,pop:'right',v:'top'},thranduil:{x:816,y:180,pop:'left',v:'top'},lorien:{x:44,y:436,pop:'right',v:'bottom'}},SLW=86,SLH=112;
+const RSLOT={beorn:{x:341,y:57,pop:'right',v:'top'},thranduil:{x:817,y:177,pop:'left',v:'top'},lorien:{x:65,y:445,pop:'right',v:'bottom'}},BOARDMM=[840,546],CARDMM=[56,87],SLW=CARDMM[0]/BOARDMM[0]*1000,SLH=CARDMM[1]/BOARDMM[1]*650;
 function miniCard(c){const D=CARDS[c.k];return `<div class="mini"><div class="mart">${cart(c.k,D.n)}</div><div class="mn">${esc(D.n)}</div><div class="mc">${Array(D.cost).fill(ic('I',8)).join('')}${D.gl?`<span class="mg">★${D.gl}</span>`:''}</div></div>`}
 function recLeaders(){return Object.keys(RSLOT).map(l=>{const S=RSLOT[l],L=LOCS[l];const cx=Math.min(Math.max(L.x,S.x),S.x+SLW),cy=Math.min(Math.max(L.y,S.y),S.y+SLH);return `<line x1="${cx}" y1="${cy}" x2="${L.x}" y2="${L.y}" stroke="${TCOL.forteresse}" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" opacity=".8"/>`}).join('')}
-function recSlots(){return Object.keys(RECLOC).map(l=>{const d=RECLOC[l],deck=G.rec[d],S=RSLOT[l];return `<div class="mslot pop-${S.pop} v-${S.v}" style="left:${S.x/10}%;top:${S.y/6.5}%;width:${SLW/10}%;height:${SLH/6.5}%;--fc:${TCOL.forteresse}" tabindex="0" aria-label="${esc(RECNAME[d][LI()]+' · '+LN(l))}">${deck.length?miniCard(deck[0])+`<div class="pop">${cardHTML(deck[0],'')}</div>`:'<div class="mempty">—</div>'}</div>`}).join('')}
+function fitSlots(){const w=$('map').querySelector('.mapwrap');if(w)w.style.setProperty('--z',(w.clientWidth*SLW/1000/160).toFixed(4))}
+addEventListener('resize',()=>{if(G)fitSlots()});
+function recSlots(){return Object.keys(RECLOC).map(l=>{const d=RECLOC[l],deck=G.rec[d],S=RSLOT[l];return `<div class="mslot pop-${S.pop} v-${S.v}" style="left:${S.x/10}%;top:${S.y/6.5}%;width:${SLW/10}%;height:${SLH/6.5}%;--fc:${TCOL.forteresse}" tabindex="0" aria-label="${esc(RECNAME[d][LI()]+' · '+LN(l))}">${deck.length?`<div class="sc">${cardHTML(deck[0],'')}</div><div class="pop">${cardHTML(deck[0],'')}</div>`:'<div class="mempty">—</div>'}</div>`}).join('')}
 function recRow(){const X=T();return `<div class="recrow">${Object.keys(RECLOC).map(l=>{const d=RECLOC[l],deck=G.rec[d];return `<div class="recslot"><div class="rech">${RECSYM[d]} <b>${esc(RECNAME[d][LI()])}</b><br><span class="note">${esc(LN(l))} · ${deck.length} ${esc(X.cardsW)}</span></div>${deck.length?cardHTML(deck[0],''):`<p class="note">—</p>`}</div>`}).join('')}</div>`}
 function locInfo(l){const X=T(),out=[];const c=cubesAt(l);
  if(c.r)out.push(`<p>🟥 ${c.r} ${esc(X.orcsW)}</p>`);if(c.b)out.push(`<p>⬛ ${c.b} ${esc(X.blkW)}</p>`);

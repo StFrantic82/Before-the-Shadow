@@ -42,23 +42,34 @@ table.sc{border-collapse:collapse;margin:8px 0;font-size:14px}table.sc td,table.
 
 .mapwrap{position:relative}
 .mapwrap>svg{display:block}
-.mslot{position:absolute;z-index:3;box-sizing:border-box;border:2px solid var(--fc);border-radius:6px;background:#f7f0deee;box-shadow:0 1px 4px #0005;padding:2px;cursor:zoom-in}
-.mslot::after{content:"";position:absolute;inset:2px;border:1px dashed #8b6a3e88;border-radius:4px;pointer-events:none}
-.mini{height:100%;display:flex;flex-direction:column;overflow:hidden}
-.mini .mart{flex:1 1 auto;min-height:0;border-radius:3px;overflow:hidden}
-.mini .mart svg,.mini .mart img{width:100%;height:100%;object-fit:cover;display:block}
-.mini .mn{font-family:Cinzel,serif;font-weight:700;font-size:8.5px;line-height:1.1;text-align:center;color:#2b2418;padding:2px 1px 0;max-height:2.3em;overflow:hidden}
-.mini .mc{display:flex;justify-content:center;align-items:center;gap:0;padding:1px 0 1px;min-height:12px}
-.mini .mc .ic img{vertical-align:middle}
-.mini .mg{font-size:8.5px;font-weight:700;color:#8a5f14;margin-left:1px;white-space:nowrap}
-.mslot .pop{display:none;position:absolute;z-index:40;width:150px}
-.mslot.pop-right .pop{left:calc(100% + 8px)}.mslot.pop-left .pop{right:calc(100% + 8px)}
+.mslot{position:absolute;z-index:3;box-sizing:content-box;border:2px solid var(--fc);outline:2px dashed #8b6a3e99;outline-offset:2px;border-radius:5px;background:#f7f0de;box-shadow:0 1px 5px #0006;cursor:zoom-in}
+.mslot .sc{width:100%;height:100%;overflow:hidden;border-radius:4px}
+.mslot .sc .card{zoom:var(--z,.4);border:none;box-shadow:none;border-radius:0}
+.mslot .pop{display:none;position:absolute;z-index:40}
+.mslot.pop-right .pop{left:calc(100% + 10px)}.mslot.pop-left .pop{right:calc(100% + 10px)}
 .mslot.v-top .pop{top:-4px}.mslot.v-bottom .pop{bottom:-4px}
 .mslot .pop .card{box-shadow:0 10px 30px #0009}
-.mslot .pop .card .b{display:none}
-.mslot:hover,.mslot:focus{z-index:30;outline:none;border-color:#e2b33a}
+.mslot:hover,.mslot:focus{z-index:30;outline-color:#e2b33a}
 .mslot:hover .pop,.mslot:focus .pop{display:block}
 .mempty{height:100%;display:flex;align-items:center;justify-content:center}
+/* format des cartes : 56 × 87 mm */
+.card{width:160px;height:249px;box-sizing:border-box;overflow:hidden;padding:6px;gap:4px;flex:none}
+.card .n{font-size:13px;line-height:1.15}
+.card .k{font-size:10.5px;line-height:1.2}
+.card .fx{font-size:11.5px;line-height:1.22;flex:1 1 auto;min-height:0;overflow:hidden}
+.card.back{width:80px;height:124px;min-height:0}
+.cw{display:flex;flex-direction:column;gap:5px;flex:0 0 160px;scroll-snap-align:start}
+.cw .b{display:flex;gap:4px;flex-wrap:wrap}
+.cw .b button{min-height:30px;padding:2px 7px;font-size:12px;border-width:1px}
+#handbox .cards>.cw{flex:0 0 160px}
+.card .art{height:62px;flex:none}
+.card .art>svg,.card .art>img{width:100%;height:100%!important;aspect-ratio:auto!important;object-fit:cover}
+.card .ccost img{width:13px!important;height:13px!important;aspect-ratio:1!important}
+.card .fx{font-size:11px;line-height:1.2}
+.card .t{gap:5px}
+.card .art{position:relative}
+.card .ccost{position:absolute;left:4px;bottom:4px;background:#f7f0dee8;border-radius:9px;padding:1px 3px;line-height:0;display:flex;gap:0}
+.card .cgl{position:absolute;right:4px;bottom:4px;background:#2b2418;color:#f0c04a;border-radius:9px;padding:2px 5px;font:700 10px/1 Cinzel,serif}
 </style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.2 -0.25"/></filter></svg>
