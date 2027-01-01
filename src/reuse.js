@@ -1,18 +1,18 @@
 /* lieux : [fr, en, it] */
 const LOCS={
- carrock:{t:'passage',z:'vallee',x:244,y:119,n:['Le Carrock','The Carrock','Il Carroccio']},
- beorn:{t:'forteresse',z:'vallee',x:374,y:196,n:['Maison de Beorn',"Beorn's House",'Casa di Beorn']},
- gue:{t:'colonie',z:'vallee',x:222,y:275,n:['Vieux Gué','Old Ford','Vecchio Guado']},
- iris:{t:'sauvage',z:'vallee',x:272,y:438,n:['Champs aux Iris','Gladden Fields','Campi Iridati']},
- lorien:{t:'sanctuaire',z:'vallee',x:112,y:578,n:['Lothlórien','Lothlórien','Lothlórien']},
- sentier:{t:'passage',z:'foret',x:500,y:122,n:['Sentier des Elfes','Elf-path','Sentiero degli Elfi']},
- thranduil:{t:'forteresse',z:'foret',x:850,y:119,n:['Palais de Thranduil',"Thranduil's Halls",'Sale di Thranduil']},
- route:{t:'passage',z:'foret',x:505,y:268,n:['Vieille Route','Old Road','Vecchia Strada']},
- monts:{t:'sauvage',z:'foret',x:712,y:222,n:['Monts de Mirkwood','Mountains of Mirkwood','Monti di Bosco Atro']},
- rhosgobel:{t:'sanctuaire',z:'foret',x:430,y:388,n:['Rhosgobel','Rhosgobel','Rhosgobel']},
- bourg:{t:'colonie',z:'foret',x:640,y:378,n:['Bourg des Hommes','Woodmen-town','Villaggio dei Boschi']},
- etroits:{t:'passage',z:'foret',x:640,y:538,n:['Étroits de la Forêt','Narrows of the Forest','Strettoie della Foresta']},
- dolguldur:{t:'foyer',z:'foret',x:410,y:566,n:['Dol Guldur','Dol Guldur','Dol Guldur']}};
+ carrock:{t:'passage',z:'vallee',x:184,y:119,n:['Le Carrock','The Carrock','Il Carroccio']},
+ beorn:{t:'forteresse',z:'vallee',x:314,y:196,n:['Maison de Beorn',"Beorn's House",'Casa di Beorn']},
+ gue:{t:'colonie',z:'vallee',x:162,y:275,n:['Vieux Gué','Old Ford','Vecchio Guado']},
+ iris:{t:'sauvage',z:'vallee',x:212,y:438,n:['Champs aux Iris','Gladden Fields','Campi Iridati']},
+ lorien:{t:'sanctuaire',z:'vallee',x:97,y:578,n:['Lothlórien','Lothlórien','Lothlórien']},
+ sentier:{t:'passage',z:'foret',x:440,y:122,n:['Sentier des Elfes','Elf-path','Sentiero degli Elfi']},
+ thranduil:{t:'forteresse',z:'foret',x:790,y:119,n:['Palais de Thranduil',"Thranduil's Halls",'Sale di Thranduil']},
+ route:{t:'passage',z:'foret',x:445,y:268,n:['Vieille Route','Old Road','Vecchia Strada']},
+ monts:{t:'sauvage',z:'foret',x:652,y:222,n:['Monts de Mirkwood','Mountains of Mirkwood','Monti di Bosco Atro']},
+ rhosgobel:{t:'sanctuaire',z:'foret',x:370,y:388,n:['Rhosgobel','Rhosgobel','Rhosgobel']},
+ bourg:{t:'colonie',z:'foret',x:580,y:378,n:['Bourg des Hommes','Woodmen-town','Villaggio dei Boschi']},
+ etroits:{t:'passage',z:'foret',x:580,y:538,n:['Étroits de la Forêt','Narrows of the Forest','Strettoie della Foresta']},
+ dolguldur:{t:'foyer',z:'foret',x:350,y:566,n:['Dol Guldur','Dol Guldur','Dol Guldur']}};
 const LN=l=>LOCS[l].n[LI()];
 const EDGES=[['carrock','beorn'],['carrock','gue'],['beorn','sentier'],['sentier','thranduil'],['sentier','monts'],['gue','route'],['gue','iris'],['route','monts'],['monts','thranduil'],['route','bourg'],['rhosgobel','bourg'],['iris','rhosgobel'],['iris','lorien'],['rhosgobel','etroits'],['bourg','etroits'],['etroits','dolguldur'],['lorien','dolguldur']];
 const ADJ={};for(const k in LOCS)ADJ[k]=[];
@@ -134,7 +134,7 @@ const MAPLBL={fr:['Vallée de l\'Anduin','Monts Brumeux','Forêt Noire','Anduin'
 const BGC={};
 function mapBG(){if(BGC[LANG])return BGC[LANG];
  let r=7;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647};
- const FP=[[338,44],[500,30],[800,34],[985,42],[990,640],[800,648],[560,646],[332,630],[348,560],[335,400],[352,250],[336,170],[344,100]];
+ const FP=[[278,44],[440,30],[800,34],[985,42],[990,640],[800,648],[500,646],[272,630],[288,560],[275,400],[292,250],[276,170],[284,100]];
  const inPoly=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
  const nearBox=(x,y,m)=>Object.values(LOCS).some(L=>!L.dot&&((Math.hypot(x-L.x,y-L.y)<34+m)||(Math.abs(x-L.x)<72+m&&y>L.y+12-m&&y<L.y+60+m)));
  const segD=(x,y,a,b)=>{const A=LOCS[a],B=LOCS[b],dx=B.x-A.x,dy=B.y-A.y,t=Math.max(0,Math.min(1,((x-A.x)*dx+(y-A.y)*dy)/(dx*dx+dy*dy)));return Math.hypot(x-A.x-t*dx,y-A.y-t*dy)};
@@ -156,30 +156,30 @@ function mapBG(){if(BGC[LANG])return BGC[LANG];
  <rect width="1000" height="650" fill="#e6d4a6"/>
  <rect width="1000" height="650" filter="url(#blot)"/>
  <rect width="1000" height="650" filter="url(#paper)" opacity=".5"/>
- <path d="M338 44C500 18 800 26 985 42L990 640C800 652 560 650 332 630C300 560 360 480 335 400C308 320 362 250 340 180C325 120 352 70 338 44Z" fill="#9aa06a" fill-opacity=".38" stroke="#4a3a1e" stroke-width="1.2" stroke-dasharray="4 3"/>
- <circle cx="412" cy="572" r="110" fill="url(#dgs)"/>`;
+ <path d="M278 44C440 18 800 26 985 42L990 640C800 652 500 650 272 630C240 560 300 480 275 400C248 320 302 250 280 180C265 120 292 70 278 44Z" fill="#9aa06a" fill-opacity=".38" stroke="#4a3a1e" stroke-width="1.2" stroke-dasharray="4 3"/>
+ <circle cx="352" cy="572" r="110" fill="url(#dgs)"/>`;
  // Anduin
- g+=`<path d="M300 0C285 60 250 90 258 125C270 170 245 220 238 275C232 340 250 390 238 440C226 500 195 540 215 600C222 630 225 645 222 650" fill="none" stroke="#4f7f9c" stroke-width="11" stroke-linecap="round" opacity=".75"/><path d="M300 0C285 60 250 90 258 125C270 170 245 220 238 275C232 340 250 390 238 440C226 500 195 540 215 600C222 630 225 645 222 650" fill="none" stroke="#a9c9d6" stroke-width="5" stroke-linecap="round" opacity=".8"/>`;
+ g+=`<path d="M240 0C225 60 190 90 198 125C210 170 185 220 178 275C172 340 190 390 178 440C168 500 176 540 197 600C204 630 207 645 204 650" fill="none" stroke="#4f7f9c" stroke-width="11" stroke-linecap="round" opacity=".75"/><path d="M240 0C225 60 190 90 198 125C210 170 185 220 178 275C172 340 190 390 178 440C168 500 176 540 197 600C204 630 207 645 204 650" fill="none" stroke="#a9c9d6" stroke-width="5" stroke-linecap="round" opacity=".8"/>`;
  // Monts Brumeux
- for(let y=36;y<470;y+=26){const x=34+rnd()*44+(y%52?14:0);g+=`<use href="#mt" x="${x}" y="${y}" width="28" height="18" transform="translate(${-14} ${-9}) scale(${1+rnd()*.35})" transform-origin="${x} ${y}"/>`}
+ for(let y=36;y<470;y+=26){const x=20+rnd()*22+(y%52?12:0);g+=`<use href="#mt" x="${x}" y="${y}" width="28" height="18" transform="translate(${-14} ${-9}) scale(${1+rnd()*.35})" transform-origin="${x} ${y}"/>`}
  // Monts de Mirkwood
- for(const[x,y]of[[636,196],[672,182],[752,182],[790,196],[640,238],[786,236],[650,292],[700,300],[750,294]])g+=`<use href="#mt" x="${x-20}" y="${y-13}" width="40" height="26"/>`;
+ for(const[x,y]of[[576,196],[612,182],[692,182],[730,196],[580,238],[726,236],[590,292],[640,300],[690,294]])g+=`<use href="#mt" x="${x-20}" y="${y-13}" width="40" height="26"/>`;
  // collines de la vallée
- for(let i=0;i<26;i++){const x=110+rnd()*200,y=60+rnd()*360;if(nearBox(x,y,6)||nearEdge(x,y)||Math.abs(x-(260-((y-200)/10)))<20)continue;g+=`<use href="#hl" x="${x-12}" y="${y-4}" width="24" height="8"/>`}
+ for(let i=0;i<26;i++){const x=88+rnd()*165,y=60+rnd()*360;if(nearBox(x,y,6)||nearEdge(x,y)||Math.abs(x-(200-((y-200)/10)))<20)continue;g+=`<use href="#hl" x="${x-12}" y="${y-4}" width="24" height="8"/>`}
  // marais des Champs aux Iris
- for(let i=0;i<34;i++){const x=200+rnd()*150,y=400+rnd()*90;if(nearBox(x,y,0)||nearEdge(x,y))continue;g+=`<use href="#tf" x="${x-5}" y="${y-5}" width="10" height="7"/>`}
+ for(let i=0;i<34;i++){const x=140+rnd()*150,y=400+rnd()*90;if(nearBox(x,y,0)||nearEdge(x,y))continue;g+=`<use href="#tf" x="${x-5}" y="${y-5}" width="10" height="7"/>`}
  // mallorns de la Lórien
- for(let i=0;i<46;i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*95,x=112+Math.cos(a)*d*1.2,y=585+Math.sin(a)*d*.6;if(y>640||x<14||nearBox(x,y,-6)||nearEdge(x,y))continue;g+=`<use href="#mal" x="${x-7}" y="${y-12}" width="14" height="16"/>`}
+ for(let i=0;i<46;i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*95,x=97+Math.cos(a)*d*1.2,y=585+Math.sin(a)*d*.6;if(y>640||x<14||nearBox(x,y,-6)||nearEdge(x,y))continue;g+=`<use href="#mal" x="${x-7}" y="${y-12}" width="14" height="16"/>`}
  // forêt
- let n=0;for(let y=56;y<636;y+=17)for(let x=346;x<982;x+=15){const jx=x+(rnd()-.5)*10,jy=y+(rnd()-.5)*10;if(!inPoly(jx,jy,FP)||nearBox(jx,jy,-2)||nearEdge(jx,jy))continue;if(Math.hypot(jx-712,jy-222)<100||(jx>650&&jx<985&&jy>440&&jy<482))continue;if(rnd()<.18)continue;
-  const dark=Math.hypot(jx-412,jy-572)<150;g+=`<use href="#${(dark||rnd()<.35)?'tr2':'tr'}" x="${jx-7}" y="${jy-12}" width="14" height="16" opacity="${dark?.9:.85}"/>`;n++}
+ let n=0;for(let y=56;y<636;y+=17)for(let x=286;x<982;x+=15){const jx=x+(rnd()-.5)*10,jy=y+(rnd()-.5)*10;if(!inPoly(jx,jy,FP)||nearBox(jx,jy,-2)||nearEdge(jx,jy))continue;if(Math.hypot(jx-652,jy-222)<100||(jx>650&&jx<985&&jy>440&&jy<482))continue;if(rnd()<.18)continue;
+  const dark=Math.hypot(jx-352,jy-572)<150;g+=`<use href="#${(dark||rnd()<.35)?'tr2':'tr'}" x="${jx-7}" y="${jy-12}" width="14" height="16" opacity="${dark?.9:.85}"/>`;n++}
  // libellés
  g+=`<g font-family="Cinzel,Georgia,serif" fill="#4a3518" opacity=".8">
- <text x="292" y="36" font-size="13" font-style="italic" transform="rotate(68 292 36)" letter-spacing="3">${esc(L[3])}</text>
- <text x="60" y="410" font-size="12" letter-spacing="4" transform="rotate(-90 60 410)">${esc(L[1]).toUpperCase()}</text>
- <text x="158" y="398" font-size="11" font-style="italic" letter-spacing="1.5" text-anchor="middle">${esc(L[0])}</text>
+ <text x="232" y="36" font-size="13" font-style="italic" transform="rotate(68 232 36)" letter-spacing="3">${esc(L[3])}</text>
+ <text x="26" y="410" font-size="12" letter-spacing="4" transform="rotate(-90 26 410)">${esc(L[1]).toUpperCase()}</text>
+ ${(a=>{const k=a.lastIndexOf(' ');return[a.slice(0,k),a.slice(k+1)]})(L[0]).map((t,i)=>`<text x="118" y="${372+i*15}" font-size="11" font-style="italic" letter-spacing="1.5" text-anchor="middle">${esc(t)}</text>`).join('')}
  <text x="800" y="472" font-size="24" letter-spacing="6" text-anchor="middle" fill="#2f3a20" opacity=".8" stroke="#e6d4a6" stroke-width="4" paint-order="stroke">${esc(L[2]).toUpperCase()}</text>
- <text x="378" y="560" font-size="10" font-style="italic" text-anchor="end" fill="#e8d6b0">${esc(L[4])}</text></g>`;
+ <text x="318" y="560" font-size="10" font-style="italic" text-anchor="end" fill="#e8d6b0">${esc(L[4])}</text></g>`;
  // rose des vents
  g+=`<g transform="translate(948 596)" stroke="#3b2a16" stroke-width="1"><circle r="24" fill="#e6d4a6" fill-opacity=".85"/><circle r="17" fill="none" stroke-width=".6"/><path d="M0 -30L5 0L0 30L-5 0Z" fill="#8e2a2a"/><path d="M-30 0L0 -5L30 0L0 5Z" fill="#d8c79c"/><text y="-33" font-size="10" text-anchor="middle" fill="#3b2a16" stroke="none" font-family="Cinzel">N</text></g>`;
  // cadre

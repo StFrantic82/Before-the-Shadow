@@ -50,13 +50,13 @@ function renderMap(){const p=P(),human=mine(p);
  fitSlots();
  $('map').querySelectorAll('.loc').forEach(g=>{const go=()=>{const l=g.dataset.l;if(reach.includes(l)&&l!==P().loc)travel(l);else if(!isDot(l)){G.sel=l;renderHere()}};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
 
-const RSLOT={beorn:{x:341,y:57,pop:'right',v:'top'},thranduil:{x:817,y:177,pop:'left',v:'top'},lorien:{x:65,y:445,pop:'right',v:'bottom'}},BOARDMM=[840,546],CARDMM=[56,87],SLW=CARDMM[0]/BOARDMM[0]*1000,SLH=CARDMM[1]/BOARDMM[1]*650;
+const RSLOT={beorn:{x:277,y:46,pop:'right',v:'top'},thranduil:{x:753,y:176,pop:'left',v:'top'},lorien:{x:60,y:434,pop:'right',v:'bottom'}},BOARDMM=[760,494],CARDMM=[56,87],SLW=CARDMM[0]/BOARDMM[0]*1000,SLH=CARDMM[1]/BOARDMM[1]*650;
 function miniCard(c){const D=CARDS[c.k];return `<div class="mini"><div class="mart">${cart(c.k,D.n)}</div><div class="mn">${esc(D.n)}</div><div class="mc">${Array(D.cost).fill(ic('I',8)).join('')}${D.gl?`<span class="mg">★${D.gl}</span>`:''}</div></div>`}
 function recLeaders(){return Object.keys(RSLOT).map(l=>{const S=RSLOT[l],L=LOCS[l];const cx=Math.min(Math.max(L.x,S.x),S.x+SLW),cy=Math.min(Math.max(L.y,S.y),S.y+SLH);return `<line x1="${cx}" y1="${cy}" x2="${L.x}" y2="${L.y}" stroke="${TCOL.forteresse}" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" opacity=".8"/>`}).join('')}
 function fitSlots(){const w=$('map').querySelector('.mapwrap');if(w)w.style.setProperty('--z',(w.clientWidth*SLW/1000/160).toFixed(4))}
 addEventListener('resize',()=>{if(G)fitSlots()});
 function recSlots(){return Object.keys(RECLOC).map(l=>{const d=RECLOC[l],deck=G.rec[d],S=RSLOT[l];return `<div class="mslot pop-${S.pop} v-${S.v}" style="left:${S.x/10}%;top:${S.y/6.5}%;width:${SLW/10}%;height:${SLH/6.5}%;--fc:${TCOL.forteresse}" tabindex="0" aria-label="${esc(RECNAME[d][LI()]+' · '+LN(l))}">${deck.length?`<div class="sc">${cardHTML(deck[0],'')}</div><div class="pop">${cardHTML(deck[0],'')}</div>`:'<div class="mempty">—</div>'}</div>`}).join('')}
-const PSLOT=[{k:'shdeck',x:714,lab:['Deck Ombre','Shadow deck','Mazzo Ombra']},{k:'shdisc',x:787,lab:['Défausse Ombre','Shadow discard','Scarti Ombra']},{k:'cor',x:864,lab:['Corruption','Corruption','Corruzione']}],PY=309;
+const PSLOT=[{k:'shdeck',x:668,lab:['Deck Ombre','Shadow deck','Mazzo Ombra']},{k:'shdisc',x:748,lab:['Défausse Ombre','Shadow discard','Scarti Ombra']},{k:'cor',x:828,lab:['Corruption','Corruption','Corruzione']}],PY=309;
 function pileLabels(){return PSLOT.map(S=>`<text x="${S.x+SLW/2}" y="${PY-6}" text-anchor="middle" font-family="Cinzel,serif" font-size="10" font-weight="700" fill="#4a3a28" stroke="#f4ecd8" stroke-width="3" paint-order="stroke">${esc(S.lab[LI()])}</text>`).join('')}
 function pileSlots(){return PSLOT.map(S=>{const X=T();let face='',pop='',lab=S.lab[LI()];
   if(S.k==='shdeck'){face=G.shadow.length?'<div class="card back sh pile"></div>':'';lab+=' · '+G.shadow.length}

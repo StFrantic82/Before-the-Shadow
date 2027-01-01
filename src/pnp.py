@@ -27,8 +27,8 @@ window.__pnp=lang=>{LANG=lang;const X=PX(),S=T(),i=LI(),t=(a,b,c)=>[a,b,c][i];
   // étiquette R0 du Rituel : inutile à l'impression
   [...sv.querySelectorAll('[data-tip]')].filter(g=>/^R0$/.test(g.textContent.trim())).forEach(g=>g.remove());
   const sl=Object.values(RSLOT).concat(PSLOT.map(p=>({x:p.x,y:PY}))).map(s=>`<rect x="${s.x}" y="${s.y}" width="${SLW}" height="${SLH}" rx="4" fill="#f7f0de" fill-opacity=".8" stroke="#8b6a3e" stroke-width="1.5" stroke-dasharray="5 3"/>`).join('');
-  const vb=sv.innerHTML+sl,W=190,H=273;let n=0;
-  for(let r=0;r<2;r++)for(let c=0;c<5;c++){n++;pg(t('plateau central','main board','tabellone centrale')+` · ${n}/10 · ${t('ligne','row','riga')} ${r+1}, ${t('colonne','column','colonna')} ${c+1}`,`<div style="position:absolute;left:10mm;top:12mm;width:${W}mm;height:${H}mm;overflow:hidden;outline:.2mm solid #999"><svg viewBox="0 0 1000 650" style="position:absolute;left:${-c*W}mm;top:${-r*H}mm;width:840mm;height:546mm;max-width:none">${vb}</svg></div>`)}
+  const vb=sv.innerHTML+sl,W=190,H=247;let n=0;
+  for(let r=0;r<2;r++)for(let c=0;c<4;c++){n++;pg(t('plateau central','main board','tabellone centrale')+` · ${n}/8 · ${t('ligne','row','riga')} ${r+1}, ${t('colonne','column','colonna')} ${c+1}`,`<div style="position:absolute;left:10mm;top:25mm;width:${W}mm;height:${H}mm;overflow:hidden;outline:.2mm solid #999"><svg viewBox="0 0 1000 650" style="position:absolute;left:${-c*W}mm;top:${-r*H}mm;width:760mm;height:494mm;max-width:none">${vb}</svg></div>`)}
   for(const k of HK){const q=G.players[0];q.hero=k;q.hp=HEROES[k].hp;q.trophies=0;const b=playerBoard(q,false);pg(t('plateau de héros','hero board','plancia dell’eroe')+' · '+HEROES[k].n,`<div class="hbp"><h2 style="font-size:24pt">${esc(HEROES[k].n)} <small style="font-size:13pt">${esc(HEROES[k].ti[LI()])} · ${esc(S.hpL)} ${HEROES[k].hp}</small></h2><div style="zoom:1.45;margin-top:5mm">${b}</div></div>`)}
  });
  // cartes
