@@ -4,7 +4,7 @@ import asyncio,os,sys,tempfile
 from playwright.async_api import async_playwright
 d=os.path.dirname(os.path.abspath(__file__));out=sys.argv[1] if len(sys.argv)>1 else os.path.join(d,'..')
 rd=lambda f:open(os.path.join(d,f),encoding='utf-8').read()
-js='\n'.join(rd(f) for f in ['text.js','reuse.js','data.js','engine.js','net.js','ui.js','panels.js'])
+js='\n'.join(rd(f) for f in ['text.js','reuse.js','data.js','scen.js','engine.js','net.js','ui.js','panels.js'])
 GEN=r"""
 window.__pnp=lang=>{LANG=lang;const X=PX(),S=T(),i=LI(),t=(a,b,c)=>[a,b,c][i];
  const css=`@page{size:A4;margin:0}html,body{background:#fff!important;margin:0}body>*:not(#pnp){display:none!important}
@@ -19,16 +19,16 @@ window.__pnp=lang=>{LANG=lang;const X=PX(),S=T(),i=LI(),t=(a,b,c)=>[a,b,c][i];
  const st=document.createElement('style');st.textContent=css;document.head.append(st);document.documentElement.dataset.theme='light';
  let h='';const pg=(c,b)=>{h+=`<div class="pg"><div class="cap">Before the Shadow · ${c}</div>${b}</div>`};
  // plateau central : état de départ vide
- demo(()=>{while(G.players.length<4)G.players.push({...G.players[0]});G.phase='shadow';G.turn=freshTurn();G.corrupt=[];G.rit=0;G.rec={beo:[],elf:[],gal:[]};G.shadow=[];G.shDiscard=[];G.blocks={};G.chief=null;G.round=1;G.players.forEach(p=>p.loc='none');
+ for(const sn of[1,4]){setScen(sn);demo(()=>{while(G.players.length<4)G.players.push({...G.players[0]});G.phase='shadow';G.turn=freshTurn();G.corrupt=[];G.rit=0;G.rec={beo:[],elf:[],gal:[],men:[]};G.shadow=[];G.shDiscard=[];G.blocks={};G.chief=null;G.round=1;G.players.forEach(p=>p.loc='none');
   renderMap();const sv=document.querySelector('#map svg').cloneNode(true);sv.querySelectorAll('.loc').forEach(g=>{});
   document.getElementById('map').innerHTML='';
   // étiquette R0 du Rituel : inutile à l'impression
   [...sv.querySelectorAll('[data-tip]')].filter(g=>/^R0$/.test(g.textContent.trim())).forEach(g=>g.remove());
   const sl=Object.values(RSLOT).map(s=>`<rect x="${s.x}" y="${s.y}" width="${s.sh?SHW:SLW}" height="${s.sh?SHH:SLH}" rx="4" fill="#f7f0de" fill-opacity=".8" stroke="#8b6a3e" stroke-width="1.5" stroke-dasharray="5 3"/>`).join('');
   const vb=sv.innerHTML+sl,W=190,H=247;let n=0;
-  for(let r=0;r<2;r++)for(let c=0;c<4;c++){n++;pg(t('plateau central','main board','tabellone centrale')+` · ${n}/8 · ${t('ligne','row','riga')} ${r+1}, ${t('colonne','column','colonna')} ${c+1}`,`<div style="position:absolute;left:10mm;top:25mm;width:${W}mm;height:${H}mm;overflow:hidden;outline:.2mm solid #999"><svg viewBox="0 0 1000 650" style="position:absolute;left:${-c*W}mm;top:${-r*H}mm;width:760mm;height:494mm;max-width:none">${vb}</svg></div>`)}
-  for(const k of HK){const q=G.players[0];q.hero=k;q.hp=HEROES[k].hp;q.trophies=0;const b=playerBoard(q,false);pg(t('plateau de héros','hero board','plancia dell’eroe')+' · '+HEROES[k].n,`<div class="hbp"><h2 style="font-size:24pt">${esc(HEROES[k].n)} <small style="font-size:13pt">${esc(HEROES[k].ti[LI()])}</small></h2><div style="zoom:1.33;margin-top:3mm">${b}</div></div>`)}
- });
+  for(let r=0;r<2;r++)for(let c=0;c<4;c++){n++;pg(t('plateau central','main board','tabellone centrale')+` ${t('scénario','scenario','scenario')} ${sn}`+` · ${n}/8 · ${t('ligne','row','riga')} ${r+1}, ${t('colonne','column','colonna')} ${c+1}`,`<div style="position:absolute;left:10mm;top:25mm;width:${W}mm;height:${H}mm;overflow:hidden;outline:.2mm solid #999"><svg viewBox="0 0 1000 650" style="position:absolute;left:${-c*W}mm;top:${-r*H}mm;width:760mm;height:494mm;max-width:none">${vb}</svg></div>`)}
+  if(sn===4)for(const k of HK){const q=G.players[0];q.hero=k;q.hp=HEROES[k].hp;q.trophies=0;const b=playerBoard(q,false);pg(t('plateau de héros','hero board','plancia dell’eroe')+' · '+HEROES[k].n,`<div class="hbp"><h2 style="font-size:24pt">${esc(HEROES[k].n)} <small style="font-size:13pt">${esc(HEROES[k].ti[LI()])}</small></h2><div style="zoom:1.33;margin-top:3mm">${b}</div></div>`)}
+ })}
  // cartes
  const gr=cardGroups(),all=gr.filter(g=>g.c!==2&&g.c!==5).flatMap(g=>g.i.flatMap(x=>Array(x.n).fill(x.h)));
  for(let k=0;k<all.length;k+=9)pg(t('cartes','cards','carte')+` ${k/9+1}/${Math.ceil(all.length/9)} · 56 × 87 mm`,`<div class="grid">${all.slice(k,k+9).map(c=>`<div class="cell">${c}</div>`).join('')}</div>`);
@@ -36,7 +36,7 @@ window.__pnp=lang=>{LANG=lang;const X=PX(),S=T(),i=LI(),t=(a,b,c)=>[a,b,c][i];
  for(let k=0;k<sh.length;k+=16)pg(t('cartes Ombre et Rencontre','Shadow and Encounter cards','carte Ombra e Incontro')+` ${k/16+1}/${Math.ceil(sh.length/16)} · 44 × 68 mm`,`<div class="grid mini">${sh.slice(k,k+16).map(c=>`<div class="cell">${c}</div>`).join('')}</div>`);
  // jetons
  const tk=(ti,n,col,tx)=>`<h3 style="margin:5mm 14mm 2mm;font-size:11pt">${ti} (${n})</h3><div class="tk">${Array.from({length:n},(_,j)=>`<i style="background:${col}">${typeof tx==='function'?tx(j):tx}</i>`).join('')}</div>`;
- pg(t('jetons','tokens','segnalini'),'<div style="padding-top:12mm">'+tk(t('Œil','Eye','Occhio'),1,'#7a1f6b','👁')+tk('Nazgûl · ★2',9,'#3a1e3a','N')+tk('Troll · ★2',1,'#5a4630','T')+tk(t('Capitaine · ★3','Captain · ★3','Capitano · ★3'),1,'#6b1010','C')+tk(t('Marqueurs : Rituel, Assaut','Markers: Ritual, Assault','Indicatori: Rituale, Assalto'),2,'#7a1f6b',j=>'RA'[j])+tk(t('Corruption (sur un lieu)','Corruption (on a location)','Corruzione (su un luogo)'),8,'#5b2a66',ic('S',22)+ic('S',22))+tk(t('Blessure (héros, Troll, Capitaine)','Wound (heroes, Troll, Captain)','Ferita (eroi, Troll, Capitano)'),27,'#b0302a','✕')+'</div>');
+ pg(t('jetons','tokens','segnalini'),'<div style="padding-top:12mm">'+tk(t('Œil','Eye','Occhio'),1,'#7a1f6b','👁')+tk('Nazgûl · ★2',9,'#3a1e3a','N')+tk(t('Troll ou Grand Gobelin · ★2','Troll or Great Goblin · ★2','Troll o Grande Goblin · ★2'),1,'#5a4630','T')+tk(t('Capitaine · ★3','Captain · ★3','Capitano · ★3'),1,'#6b1010','C')+tk(t('Pions communs à tous les scénarios','Pawns shared by all scenarios','Pedine comuni a tutti gli scenari'),2,'#8b6a3e',j=>'●○'[j])+tk(t('Marqueurs numérotés (même dos)','Numbered markers (same back)','Segnalini numerati (stesso dorso)'),12,'#4a3a2a',j=>j+1)+tk(t('Corruption (sur un lieu)','Corruption (on a location)','Corruzione (su un luogo)'),8,'#5b2a66',ic('S',22)+ic('S',22))+'</div>');pg(t('jetons','tokens','segnalini'),'<div style="padding-top:12mm">'+tk(t('Blessure (héros, Troll, Capitaine)','Wound (heroes, Troll, Captain)','Ferita (eroi, Troll, Capitano)'),27,'#b0302a','✕')+'</div>');
  const el=document.createElement('div');el.id='pnp';el.innerHTML=h;el.querySelectorAll('[filter]').forEach(e=>{if(e.tagName==='rect')e.remove();else e.removeAttribute('filter')});el.querySelectorAll('.hbs .cbs em').forEach(e=>e.textContent='max 4');el.querySelectorAll('.trz>b').forEach(e=>e.textContent=e.textContent.replace(/ · 0$/,''));el.querySelectorAll('.pboard').forEach(b=>b.querySelectorAll('.pslot span').forEach((e,k)=>{e.textContent=k?'→':'←';e.style.fontSize='26px'}));document.body.append(el);return el.querySelectorAll('.pg').length}
 """
 html=rd('head.html')+'<script>\n{\n'+js+GEN+'\n}\n</script>'+rd('tail.html')

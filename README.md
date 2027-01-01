@@ -6,7 +6,7 @@ Un jeu de **Simone Luciani & Matthieu Verdier** · 2 à 4 joueurs · 14 ans et +
 
 Prototype jouable d'un jeu de société de deckbuilding et d'aventure en Terre du Milieu, entre 2951 et 3018 du Troisième Âge. Le Conseil Blanc envoie ses héros contenir l'Ombre, mais chacun brigue la gloire.
 
-**Scénario jouable : Assaut sur Dol Guldur** (scénario 4, ★★★★☆). Vous jouez un héros contre 1 à 3 héros menés par l'IA. Contenez ensemble le Rituel du Nécromancien et menez l'Assaut du Conseil Blanc. Si l'Assaut réussit, le héros le plus glorieux gagne ; si le Rituel s'achève, tout le monde perd.
+**Scénarios jouables :** 1. Les Orques des Monts Brumeux (★☆☆☆☆), une course entre héros sans défaite possible, idéale pour apprendre ; 4. Assaut sur Dol Guldur (★★★★☆), où les héros contiennent le Rituel du Nécromancien et mènent l'Assaut du Conseil Blanc. Vous jouez un héros contre 1 à 3 héros menés par l'IA, ou en ligne.
 
 ## Jouer
 

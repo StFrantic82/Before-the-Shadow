@@ -13,17 +13,20 @@ const LOCS={
  bourg:{t:'colonie',z:'foret',x:620,y:440,n:['Bourg des Hommes','Woodmen-town','Villaggio dei Boschi']},
  etroits:{t:'passage',z:'foret',x:620,y:575,n:['Étroits de la Forêt','Narrows of the Forest','Strettoie della Foresta']},
  dolguldur:{t:'foyer',z:'foret',x:380,y:575,n:['Dol Guldur','Dol Guldur','Dol Guldur']}};
-const LN=l=>LOCS[l].n[LI()];
+const LNAMES={};for(const k in LOCS)LNAMES[k]=LOCS[k].n;
+const lnam=l=>(LOCS[l]||S1LOCS[l]||{n:LNAMES[l]}).n,LN=l=>lnam(l)[LI()];
 const EDGES=[['carrock','beorn'],['carrock','gue'],['beorn','sentier'],['sentier','thranduil'],['sentier','monts'],['gue','route'],['gue','iris'],['route','monts'],['monts','thranduil'],['route','bourg'],['rhosgobel','bourg'],['iris','rhosgobel'],['iris','lorien'],['rhosgobel','etroits'],['bourg','etroits'],['etroits','dolguldur'],['lorien','dolguldur']];
 // chemins courbes (Bézier), d'un bord de bloc à l'autre : ils ne passent sous aucun cartouche ni emplacement (tracés calculés par src/route.py)
 const VIA={"carrock-beorn":[223,155,223,204,211,228,290,228],"carrock-gue":[158,155,158,168,150,228,150,241],"beorn-sentier":[350,161,350,83,454,120,501,120],"sentier-thranduil":[604,158,622,158,665,168,726,168],"sentier-monts":[587,175,587,193,657,248,669,260],"gue-route":[204,308,239,308,403,328,438,328],"gue-iris":[191,325,191,334,212,362,212,371],"route-monts":[562,328,571,328,573,318,582,318],"monts-thranduil":[690,251,690,237,713,168,726,168],"route-bourg":[547,345,547,359,589,410,599,420],"rhosgobel-bourg":[452,458,466,458,529,478,543,478],"iris-rhosgobel":[288,438,297,438,319,458,328,458],"iris-lorien":[154,455,154,469,150,531,150,545],"rhosgobel-etroits":[437,475,437,502,580,536,599,555],"bourg-etroits":[620,495,620,525,620,537,620,546],"etroits-dolguldur":[533,613,482,613,479,613,469,613],"lorien-dolguldur":[237,612,246,612,282,613,291,613]};
 const curve=(a,b)=>{const v=VIA[a+'-'+b];return{d:`M${v[0]} ${v[1]}C${v.slice(2).join(' ')}`,at:t=>{const u=1-t,f=i=>u*u*u*v[i]+3*u*u*t*v[i+2]+3*u*t*t*v[i+4]+t*t*t*v[i+6];return[f(0),f(1)]}}};
-const ADJ={};for(const k in LOCS)ADJ[k]=[];
+const ADJ={};
 // une étape (point noir) au milieu de la partie visible de chaque liaison
+function buildDots(){for(const k in ADJ)delete ADJ[k];for(const k in LOCS)ADJ[k]=[];
 EDGES.forEach(([a,b],i)=>{const id='e'+i,A=LOCS[a],B=LOCS[b],[mx,my]=curve(a,b).at(.5);
  LOCS[id]={t:'etape',dot:1,a,b,river:a==='lorien'&&b==='dolguldur',z:A.z===B.z?A.z:'vallee',x:mx,y:my,
   n:[`Étape (${A.n[0]} – ${B.n[0]})`,`Waypoint (${A.n[1]} – ${B.n[1]})`,`Tappa (${A.n[2]} – ${B.n[2]})`]};
- ADJ[id]=[a,b];ADJ[a].push(id);ADJ[b].push(id)});
+ ADJ[id]=[a,b];ADJ[a].push(id);ADJ[b].push(id)})}
+buildDots();
 const isDot=l=>!!LOCS[l].dot;
 const LTY={carrock:['passage','riviere'],gue:['colonie','riviere'],iris:['sauvage','riviere'],monts:['sauvage','montagne'],lorien:['forteresse','sanctuaire']};
 for(const l in LOCS){const L=LOCS[l];if(L.dot)continue;if(l==='lorien')L.t='forteresse';L.ty=[...(LTY[l]||[L.t])];if(L.z==='foret'&&!L.ty.includes('foret'))L.ty.push('foret');L.cat=L.t==='forteresse'?'fort':L.t==='foyer'?'ombre':'base'}
@@ -136,9 +139,10 @@ function art(key,label){if(IMG[key])return imgArt(key,label);key=AAL[key]||key;i
 /* ================= moteur ================= */
 const MAPLBL={fr:['Vallée de l\'Anduin','Monts Brumeux','Forêt Noire','Anduin','Amon Lanc'],en:['Vale of Anduin','Misty Mountains','Mirkwood','Anduin','Amon Lanc'],it:["Valle dell'Anduin",'Montagne Nebbiose','Bosco Atro','Anduin','Amon Lanc']};
 const BGC={};
-function mapBG(){if(BGC[LANG])return BGC[LANG];
+function mapBG(){const BK=LANG+SC,S1=SC===1;if(BGC[BK])return BGC[BK];
  let r=7;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647};
- const FP=[[278,44],[440,30],[800,34],[985,42],[990,640],[800,648],[500,646],[272,630],[288,560],[275,400],[292,250],[276,170],[284,100]];
+ const FP=S1?[[905,18],[985,18],[988,640],[700,645],[655,600],[675,470],[745,395],[775,300],[805,225],[790,90]]:[[278,44],[440,30],[800,34],[985,42],[990,640],[800,648],[500,646],[272,630],[288,560],[275,400],[292,250],[276,170],[284,100]],
+ RIV=S1?'M545 0C530 50 430 60 410 110C395 160 400 190 392 250C388 320 420 350 415 420C410 480 380 520 400 580C405 610 400 630 402 650':'M246 0C240 40 222 80 224 120C226 170 196 210 200 262C204 310 222 350 214 396C208 440 262 470 262 540C262 590 250 620 256 650';
  const inPoly=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
  const EP=EDGES.flatMap(([a,b])=>{const c=curve(a,b);return Array.from({length:41},(_,i)=>c.at(i/40))});
  const nearEdge=(x,y)=>EP.some(([a,b])=>Math.hypot(x-a,y-b)<11);
@@ -161,25 +165,27 @@ function mapBG(){if(BGC[LANG])return BGC[LANG];
  <rect width="1000" height="650" fill="#e6d4a6"/>
  <rect width="1000" height="650" filter="url(#blot)"/>
  <rect width="1000" height="650" filter="url(#paper)" opacity=".5"/>
- <path d="M278 44C440 18 800 26 985 42L990 640C800 652 500 650 272 630C240 560 300 480 275 400C248 320 302 250 280 180C265 120 292 70 278 44Z" fill="#9aa06a" fill-opacity=".38" stroke="#4a3a1e" stroke-width="1.2" stroke-dasharray="4 3"/>
- <circle cx="380" cy="580" r="110" fill="url(#dgs)"/>`;
+ <path d="${S1?"M905 18C940 14 970 14 985 18L988 640C880 650 780 650 700 645C650 620 650 540 675 470C700 420 760 400 775 300C790 250 812 240 805 225C780 180 770 110 790 90C820 50 860 24 905 18Z":"M278 44C440 18 800 26 985 42L990 640C800 652 500 650 272 630C240 560 300 480 275 400C248 320 302 250 280 180C265 120 292 70 278 44Z"}" fill="#9aa06a" fill-opacity=".38" stroke="#4a3a1e" stroke-width="1.2" stroke-dasharray="4 3"/>
+ ${S1?`<circle cx="150" cy="300" r="105" fill="url(#dgs)"/>`:`<circle cx="380" cy="580" r="110" fill="url(#dgs)"/>`}`;
  // Anduin
- g+=`<path d="M246 0C240 40 222 80 224 120C226 170 196 210 200 262C204 310 222 350 214 396C208 440 262 470 262 540C262 590 250 620 256 650" fill="none" stroke="#4f7f9c" stroke-width="11" stroke-linecap="round" opacity=".75"/><path d="M246 0C240 40 222 80 224 120C226 170 196 210 200 262C204 310 222 350 214 396C208 440 262 470 262 540C262 590 250 620 256 650" fill="none" stroke="#a9c9d6" stroke-width="5" stroke-linecap="round" opacity=".8"/>`;
+ g+=`<path d="${RIV}" fill="none" stroke="#4f7f9c" stroke-width="11" stroke-linecap="round" opacity=".75"/><path d="${RIV}" fill="none" stroke="#a9c9d6" stroke-width="5" stroke-linecap="round" opacity=".8"/>`;
  // Monts Brumeux
- for(let y=36;y<470;y+=26){const x=20+rnd()*22+(y%52?12:0);g+=`<use href="#mt" x="${x}" y="${y}" width="28" height="18" transform="translate(${-14} ${-9}) scale(${1+rnd()*.35})" transform-origin="${x} ${y}"/>`}
+ if(S1)for(let y=40;y<540;y+=30)for(let x0=34;x0<350;x0+=42){const x=x0+rnd()*22-(y>400?30:0),yy=y+rnd()*12;if(x<20||x>330-Math.abs(y-290)*.18||nearBox(x,yy,4)||nearBox(x-14,yy,0)||nearBox(x+14,yy,0)||nearEdge(x,yy)||nearEdge(x-9,yy+4)||nearEdge(x+9,yy+4))continue;g+=`<use href="#mt" x="${x-16}" y="${yy-10}" width="32" height="21"/>`}
+ if(!S1)for(let y=36;y<470;y+=26){const x=20+rnd()*22+(y%52?12:0);g+=`<use href="#mt" x="${x}" y="${y}" width="28" height="18" transform="translate(${-14} ${-9}) scale(${1+rnd()*.35})" transform-origin="${x} ${y}"/>`}
  // Monts de Mirkwood
- for(const[x,y]of[[606,252],[642,232],[604,292],[640,352],[700,356],[812,240],[846,262],[820,290]])g+=`<use href="#mt" x="${x-20}" y="${y-13}" width="40" height="26"/>`;
+ if(!S1)for(const[x,y]of[[606,252],[642,232],[604,292],[640,352],[700,356],[812,240],[846,262],[820,290]])g+=`<use href="#mt" x="${x-20}" y="${y-13}" width="40" height="26"/>`;
  // collines de la vallée
- for(let i=0;i<26;i++){const x=80+rnd()*165,y=60+rnd()*360;if(nearBox(x,y,6)||nearEdge(x,y)||Math.abs(x-(214))<20)continue;g+=`<use href="#hl" x="${x-12}" y="${y-4}" width="24" height="8"/>`}
+ for(let i=0;i<(S1?70:26);i++){const x=S1?430+rnd()*330:80+rnd()*165,y=60+rnd()*(S1?540:360);if(S1&&(inPoly(x+14,y,FP)||inPoly(x,y,FP)))continue;if(nearBox(x,y,6)||nearEdge(x,y)||Math.abs(x-(S1?400:214))<(S1?30:20))continue;g+=`<use href="#hl" x="${x-12}" y="${y-4}" width="24" height="8"/>`}
  // marais des Champs aux Iris
- for(let i=0;i<34;i++){const x=130+rnd()*160,y=380+rnd()*90;if(nearBox(x,y,0)||nearEdge(x,y))continue;g+=`<use href="#tf" x="${x-5}" y="${y-5}" width="10" height="7"/>`}
+ for(let i=0;i<34;i++){const x=(S1?340:130)+rnd()*(S1?190:160),y=(S1?500:380)+rnd()*(S1?130:90);if(nearBox(x,y,0)||nearEdge(x,y))continue;g+=`<use href="#tf" x="${x-5}" y="${y-5}" width="10" height="7"/>`}
  // mallorns de la Lórien
- for(let i=0;i<46;i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*95,x=130+Math.cos(a)*d*1.2,y=585+Math.sin(a)*d*.6;if(y>640||x<14||nearBox(x,y,-6)||nearEdge(x,y))continue;g+=`<use href="#mal" x="${x-7}" y="${y-12}" width="14" height="16"/>`}
+ if(!S1)for(let i=0;i<46;i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*95,x=130+Math.cos(a)*d*1.2,y=585+Math.sin(a)*d*.6;if(y>640||x<14||nearBox(x,y,-6)||nearEdge(x,y))continue;g+=`<use href="#mal" x="${x-7}" y="${y-12}" width="14" height="16"/>`}
  // forêt
- let n=0;for(let y=56;y<636;y+=17)for(let x=286;x<982;x+=15){const jx=x+(rnd()-.5)*10,jy=y+(rnd()-.5)*10;if(!inPoly(jx,jy,FP)||nearBox(jx,jy,-2)||nearEdge(jx,jy))continue;if(Math.hypot(jx-690,jy-280)<92||(jx>690&&jx<932&&jy>368&&jy<414))continue;if(rnd()<.18)continue;
-  const dark=Math.hypot(jx-380,jy-580)<150;g+=`<use href="#${(dark||rnd()<.35)?'tr2':'tr'}" x="${jx-7}" y="${jy-12}" width="14" height="16" opacity="${dark?.9:.85}"/>`;n++}
+ let n=0;for(let y=56;y<636;y+=17)for(let x=286;x<982;x+=15){const jx=x+(rnd()-.5)*10,jy=y+(rnd()-.5)*10;if(!inPoly(jx,jy,FP)||nearBox(jx,jy,-2)||nearEdge(jx,jy))continue;if(S1?(jx>800&&jy>288&&jy<350):(Math.hypot(jx-690,jy-280)<92||(jx>690&&jx<932&&jy>368&&jy<414)))continue;if(rnd()<.18)continue;
+  const dark=!S1&&Math.hypot(jx-380,jy-580)<150;g+=`<use href="#${(dark||rnd()<.35)?'tr2':'tr'}" x="${jx-7}" y="${jy-12}" width="14" height="16" opacity="${dark?.9:.85}"/>`;n++}
  // libellés
- g+=`<g font-family="Cinzel,Georgia,serif" fill="#4a3518" opacity=".8">
+ if(S1)g+=`<g font-family="Cinzel,Georgia,serif" fill="#4a3518" opacity=".8"><text x="398" y="190" font-size="12" font-style="italic" transform="rotate(95 398 190)" letter-spacing="3">${esc(L[3])}</text><text x="26" y="440" font-size="13" letter-spacing="5" transform="rotate(-90 26 440)">${esc(L[1]).toUpperCase()}</text><text x="896" y="326" font-size="18" letter-spacing="3" text-anchor="middle" fill="#2f3a20" stroke="#e6d4a6" stroke-width="4" paint-order="stroke">${esc(L[2]).toUpperCase()}</text><text x="690" y="78" font-size="13" font-style="italic" letter-spacing="2" text-anchor="middle">${esc(L[0])}</text></g>`;
+ else g+=`<g font-family="Cinzel,Georgia,serif" fill="#4a3518" opacity=".8">
  <text x="206" y="162" font-size="12" font-style="italic" transform="rotate(103 206 162)" letter-spacing="3">${esc(L[3])}</text>
  <text x="26" y="410" font-size="12" letter-spacing="4" transform="rotate(-90 26 410)">${esc(L[1]).toUpperCase()}</text>
  ${(a=>{const k=a.lastIndexOf(' ');return[a.slice(0,k),a.slice(k+1)]})(L[0]).map((t,i)=>`<text x="98" y="${392+i*15}" font-size="11" font-style="italic" letter-spacing="1.5" text-anchor="middle">${esc(t)}</text>`).join('')}
@@ -189,4 +195,4 @@ function mapBG(){if(BGC[LANG])return BGC[LANG];
  g+=`<g transform="translate(948 596)" stroke="#3b2a16" stroke-width="1"><circle r="24" fill="#e6d4a6" fill-opacity=".85"/><circle r="17" fill="none" stroke-width=".6"/><path d="M0 -30L5 0L0 30L-5 0Z" fill="#8e2a2a"/><path d="M-30 0L0 -5L30 0L0 5Z" fill="#d8c79c"/><text y="-33" font-size="10" text-anchor="middle" fill="#3b2a16" stroke="none" font-family="Cinzel">N</text></g>`;
  // cadre
  g+=`<rect width="1000" height="650" fill="url(#vig)"/><rect x="5" y="5" width="990" height="640" fill="none" stroke="#4a3518" stroke-width="3"/><rect x="11" y="11" width="978" height="628" fill="none" stroke="#4a3518" stroke-width="1"/>`;
- return BGC[LANG]=g}
+ return BGC[BK]=g}

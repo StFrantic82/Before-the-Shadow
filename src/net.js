@@ -19,7 +19,7 @@ function netSend(){clearTimeout(netT);netT=null;if(!NET.on||!G)return;NET.seq++;
 function netSync(){if(NET.on&&NET.started&&drives()&&G.phase!=='handoff'&&!netT)netT=setTimeout(()=>{netT=null;if(G&&drives()&&G.phase!=='handoff')netSend()},80)}
 function netPass(){G.phase='handoff';netSend();netTake()}
 function netTake(){if(G.over||!drives())return render();if(G.phase==='handoff')return beginTurn();if(G.phase==='shadow')return revealNext();render()}
-function netApply(m){if(m.seq<=NET.seq)return false;NET.seq=m.seq;G=m.G;UID=m.uid;for(const s in NET.aiS)G.players[s].ai=true;
+function netApply(m){if(m.seq<=NET.seq)return false;NET.seq=m.seq;G=m.G;setScen(G.sc||4);UID=m.uid;for(const s in NET.aiS)G.players[s].ai=true;
  if(!NET.started){NET.started=true;$('modal').classList.remove('open');closePanel();$('setup').hidden=true;$('game').hidden=false;netTake();if(G.round===1&&G.cur===0)briefing(()=>scheduleAI());netSave();return true}
  netSave();netTake();return true}
 function netAsk(seat,cb){const id=Math.random().toString(36).slice(2),X=NX();let done=false;const fin=v=>{if(done)return;done=true;delete NET.asks[id];$('modal').classList.remove('open');cb(v)};NET.asks[id]=fin;netSend();netMsg({t:'ask',id,seat,from:NET.seat},NET.host?seat:null);
@@ -45,9 +45,9 @@ function hostData(c,m){if(!m||typeof m!=='object')return;c.last=Date.now();if(m.
  if(m.t==='ask'){m.from=c.seat;return m.seat===0?netAnswer(m):netMsg(m,m.seat)}
  if(m.t==='ans'){return m.to===0?NET.asks[m.id]&&NET.asks[m.id](m.v||{cor:1}):netMsg(m,m.to)}}
 function pickFor(i,m){const L=NET.lob[i];if(m.hero&&HEROES[m.hero]&&!NET.lob.some((x,j)=>j!==i&&x.hero===m.hero))L.hero=m.hero;if(PCOL[m.col]&&!NET.lob.some((x,j)=>j!==i&&x.col===m.col))L.col=+m.col;if(m.name!=null)L.name=clean(m.name)||HEROES[L.hero].n;lobSend()}
-function lobSend(){netSave();NET.conns.forEach(c=>{if(c.seat>0&&c.open)c.send({t:'lob',lob:NET.lob.map(({name,hero,col})=>({name,hero,col})),np:NET.np,seat:c.seat})});lobby()}
+function lobSend(){netSave();NET.conns.forEach(c=>{if(c.seat>0&&c.open)c.send({t:'lob',lob:NET.lob.map(({name,hero,col})=>({name,hero,col})),np:NET.np,sc:SCSEL,seat:c.seat})});lobby()}
 function hostStart(){const s=NET.lob.map(x=>({hero:x.hero,name:x.name,ai:false,col:x.col}));while(s.length<NET.np){const hero=HK.find(h=>!s.some(x=>x.hero===h)),col=[0,1,2,3].find(k=>!s.some(x=>x.col===k));s.push({hero,name:'',ai:true,col})}
- NET.started=true;NET.seat=0;$('modal').classList.remove('open');$('setup').hidden=true;$('game').hidden=false;newGame(s)}
+ NET.started=true;NET.seat=0;$('modal').classList.remove('open');$('setup').hidden=true;$('game').hidden=false;setScen(SCSEL);newGame(s)}
 function netStart(){G.phase='handoff';G.turn=freshTurn();netSend();netTake();briefing(()=>scheduleAI())}
 /* ---------- invité ---------- */
 function joinOpen(code,name,quiet){NET.host=false;NET.on=true;NET.code=code;NET.st=NX().con;if(!quiet)lobby();const pr=NET.peer=mkPeer();let got=false;
@@ -55,7 +55,7 @@ function joinOpen(code,name,quiet){NET.host=false;NET.on=true;NET.code=code;NET.
  pr.on('open',()=>{const c=NET.conn=pr.connect('before-the-shadow-'+code,{reliable:true});
   c.on('open',()=>{got=true;NET.st='';c.send({t:'hello',name,tok:NET.tok});if(NET.started&&G&&drives())netSend()});
   c.last=Date.now();c.on('data',m=>{if(!m)return;c.last=Date.now();if(m.t==='full'){netLeave();return netMenu(NX().full)}
-   if(m.t==='lob'){NET.lob=m.lob;NET.np=m.np;NET.seat=m.seat;netSave();return lobby()}
+   if(m.t==='lob'){NET.lob=m.lob;NET.np=m.np;if(m.sc)NET.sc=m.sc;NET.seat=m.seat;netSave();return lobby()}
    if(m.t==='st'){if(m.seat!=null)NET.seat=m.seat;return netApply(m)||(G&&render())}
    if(m.t==='ask')return netAnswer(m);if(m.t==='ans'&&NET.asks[m.id])return NET.asks[m.id](m.v||{cor:1})});
   c.on('close',()=>{if(NET.peer!==pr)return;NET.st=NX().lost;if(G)render();else lobby();again(3000)})});
@@ -74,6 +74,7 @@ function netMenu(err,code=''){const X=NX();
  $('njn').onclick=()=>{const c=$('ncode').value.trim().toUpperCase(),n=name();if(c.length!==5)return $('ncode').focus();netLeave();tok();joinOpen(c,n)}}
 function lobby(){if(!NET.on||NET.started)return;const X=NX(),me=NET.lob[NET.seat],url=/^http/.test(location.protocol)?location.origin+location.pathname+'#join='+NET.code:'';
  box(`<h2>${esc(X.t)}</h2><p class="ncode"><span>${esc(X.code)}</span> <b>${esc(NET.code)}</b> ${url&&NET.host?`<button id="ncp">${esc(X.copy)}</button>`:''}</p>${NET.st?`<p class="note">${esc(NET.st)}</p>`:''}
+ <div class="row"><label>${esc(T().scL)}</label>${NET.host?`<div class="seg" id="nsc">${[1,4].map(k=>`<button data-n="${k}" aria-pressed="${k===SCSEL}">${k}. ${esc(SCN[k-1].n[LI()])}</button>`).join('')}</div>`:`<b>${esc(SCN[(NET.sc||4)-1].n[LI()])}</b>`}</div>
  ${NET.host?`<div class="row"><label>${esc(X.np)}</label><div class="seg" id="nnp">${[2,3,4].map(k=>`<button data-n="${k}" aria-pressed="${k===NET.np}" ${k<NET.lob.length?'disabled':''}>${k}</button>`).join('')}</div></div>`:''}
  <div class="nseats">${Array.from({length:Math.max(NET.np,NET.lob.length)},(_,i)=>{const s=NET.lob[i];return s?`<div class="nseat"><i class="sw" style="background:${PCOL[s.col][0]}"></i><b>${esc(s.name)}</b>${i===NET.seat?` <span class="aibadge">${esc(X.you)}</span>`:''}<span>${esc(HEROES[s.hero].n)}</span></div>`:`<div class="nseat off"><i class="sw"></i><span>${esc(X.free)}</span></div>`}).join('')}</div>
  ${me?`<div class="row"><label for="nh">${esc(X.hero)}</label><select id="nh">${HK.map(h=>`<option value="${h}" ${h===me.hero?'selected':''} ${NET.lob.some(x=>x!==me&&x.hero===h)?'disabled':''}>${HEROES[h].n}</option>`).join('')}</select></div><div class="row"><label>${esc(X.col)}</label><div id="ncol">${PCOL.map(([c,n],i)=>`<button class="col" data-c="${i}" style="--c:${c}" aria-pressed="${i===me.col}" aria-label="${esc(n[LI()])}" ${NET.lob.some(x=>x!==me&&x.col===i)?'disabled':''}></button>`).join('')}</div></div>`:''}
@@ -81,6 +82,7 @@ function lobby(){if(!NET.on||NET.started)return;const X=NX(),me=NET.lob[NET.seat
  const pk=m=>NET.host?pickFor(0,m):netMsg({t:'pick',...m});
  $('nx').onclick=()=>{netLeave();$('modal').classList.remove('open')};if($('ngo'))$('ngo').onclick=hostStart;
  if($('ncp'))$('ncp').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('ncp').textContent=X.copied}catch(e){prompt(X.copy,url)}};
+ if($('nsc'))$('nsc').querySelectorAll('button').forEach(b=>b.onclick=()=>{pickScen(+b.dataset.n);lobSend()});
  if($('nnp'))$('nnp').querySelectorAll('button').forEach(b=>b.onclick=()=>{NET.np=+b.dataset.n;lobSend()});
  if($('nh'))$('nh').onchange=e=>pk({hero:e.target.value});if($('ncol'))$('ncol').querySelectorAll('button').forEach(b=>b.onclick=()=>pk({col:+b.dataset.c}))}
 // état de la connexion, à côté des scores ; l'hôte peut confier à l'IA un joueur parti
@@ -88,6 +90,6 @@ function netBar(){if(!NET.on)return'';const X=NX();let h=`<span>🌐 ${esc(NET.c
  if(NET.host)G.players.forEach((p,i)=>{if(!p.ai&&i!==NET.seat&&!NET.conns.some(c=>c.seat===i&&c.open))h+=`<span class="noff">${esc(p.name)} : ${esc(X.off)} <button data-nai="${i}">${esc(X.toAI)}</button></span>`});return h}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nai]');if(!b||!G||!NET.host)return;const i=+b.dataset.nai,was=drives();NET.aiS[i]=1;G.players[i].ai=true;if(!was&&drives()){if(G.phase!=='handoff')netSend();netTake()}else{if(was)netSend();render()}});
 // partie en ligne interrompue (page rechargée, connexion coupée) : proposée dans la fenêtre « Jouer en ligne »
-function netResume(s){$('modal').classList.remove('open');netLeave(false);Object.assign(NET,{tok:s.tok,np:s.np,seat:s.seat,aiS:s.aiS||{}});if(s.host&&s.G){NET.lob=s.lob;NET.seq=s.seq;NET.started=true;G=s.G;UID=s.UID;hostOpen(s.code,true);$('setup').hidden=true;$('game').hidden=false;netTake()}else joinOpen(s.code,'')}
+function netResume(s){$('modal').classList.remove('open');netLeave(false);Object.assign(NET,{tok:s.tok,np:s.np,seat:s.seat,aiS:s.aiS||{}});if(s.host&&s.G){NET.lob=s.lob;NET.seq=s.seq;NET.started=true;G=s.G;setScen(G.sc||4);UID=s.UID;hostOpen(s.code,true);$('setup').hidden=true;$('game').hidden=false;netTake()}else joinOpen(s.code,'')}
 // battement toutes les 3 s : au-delà de 15 s de silence, la connexion est considérée comme perdue
 setInterval(()=>{if(!NET.on)return;netMsg({t:'p'});const t=Date.now()-15000;if(NET.host)NET.conns.filter(c=>c.last&&c.last<t).forEach(c=>{c.close();if(NET.conns.includes(c)){NET.conns=NET.conns.filter(x=>x!==c);if(NET.started&&G)render()}});else if(NET.conn&&NET.conn.open&&NET.conn.last<t)NET.conn.close()},3000);
