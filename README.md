@@ -23,6 +23,7 @@ Ouvre `index.html` dans un navigateur, ou utilise le lien GitHub Pages ci-dessus
 - **Icônes** : ⚔️ Combat, 👑 Influence, 📜 Sagesse, 🌿 Vigilance (passive), 💍 Anneau (joker qui attire l'Ombre).
 - **Decks Alliés** : Béornides, Elfes sylvains, Galadhrim (8 cartes chacun, coût en Influence, certaines cartes rapportent de la gloire).
 - **Deck Ombre** : 6 cartes communes à tous les scénarios + 26 cartes propres à Dol Guldur, liées à des lieux nommés + Mouvements de l'Ombre (5 à 2 joueurs, 3 à 3, 2 à 4).
+- **Cartes Rencontre** : 12 occasions uniques posées à côté des lieux (44 × 68 mm, comme les cartes Ombre).
 - **Ennemis** : orques (cubes rouges), araignées (cubes noirs), Nazgûl, Troll des collines, Capitaine de Dol Guldur.
 - **Fin de partie** : défaite collective si le Rituel s'achève ; sinon décompte de gloire (plateau, trophées, Nazgûl, chef, cartes recrutées, mission secrète, moins la Corruption).
 
