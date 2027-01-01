@@ -17,25 +17,18 @@ const LAIRS=['gobelin','haut','framsburg','carrock','iris','porte'],LAIRCOST=['C
 Object.assign(SH,{
  move1:{t:'mov',sc:1,x:4,n:SH.move.n},
  // ennemis
- raid1:{t:'ene',x:2,sc:1,put:[['haut','r',3]],n:['Pillards gobelins','Goblin Raiders','Razziatori goblin']},
- gate1:{t:'ene',x:2,sc:1,put:[['porte','r',2]],n:['Orques à la lisière',"Orcs at the Forest's Edge",'Orchi al margine della foresta']},
- descent1:{t:'ene',x:2,sc:1,put:[['haut','r',1],['gue','r',1],['carrock','r',1]],n:['La nuit des gobelins','Night of the Goblins','La notte dei goblin']},
- hunters1:{t:'ene',x:2,sc:1,fx:'hunters',n:['Embuscade dans les rochers','Ambush in the Rocks','Imboscata tra le rocce']},
- wargs1:{t:'ene',x:2,sc:1,put:[['aire','b',2]],n:['Loups des Monts Brumeux','Wolves of the Misty Mountains','Lupi delle Montagne Nebbiose']},
+ descent1:{t:'ene',x:3,sc:1,put:[['haut','r',1],['gue','r',1],['carrock','r',1]],n:['La nuit des gobelins','Night of the Goblins','La notte dei goblin']},
+ hunters1:{t:'ene',x:3,sc:1,fx:'hunters',n:['Embuscade dans les rochers','Ambush in the Rocks','Imboscata tra le rocce']},
+ wargs1:{t:'ene',x:3,sc:1,put:[['aire','b',2]],n:['Loups des Monts Brumeux','Wolves of the Misty Mountains','Lupi delle Montagne Nebbiose']},
  grand:{t:'ene',sc:1,gl:2,fx:'troll',at:'gobelin',n:['Le Grand Gobelin','The Great Goblin','Il Grande Goblin']},
  // traîtrises
- storm1:{t:'tre',x:2,sc:1,v:1,fx:'sting',ty:'montagne',n:['Orage en montagne','Mountain Thunderstorm','Tempesta in montagna']},
- stolen1:{t:'tre',x:2,sc:1,v:1,echo:1,fx:'weary',n:['Poneys volés','Stolen Ponies','Pony rubati']},
- deep1:{t:'tre',x:2,sc:1,fx:'deep',n:['Du fond des tunnels','From the Deep Tunnels','Dal fondo delle gallerie']},
- plunder1:{t:'tre',x:2,sc:1,sor:1,fx:'plunder',n:['Pillage','Plunder','Saccheggio']},
+ deep1:{t:'tre',x:3,sc:1,fx:'deep',n:['Du fond des tunnels','From the Deep Tunnels','Dal fondo delle gallerie']},
+ plunder1:{t:'tre',x:3,sc:1,sor:1,fx:'plunder',n:['Pillage','Plunder','Saccheggio']},
  // menaces
- burn1:{t:'thr',sc:1,fx:'spy',at:'beorn',where:'gue',cost:'CIV',n:['Le Vieux Gué brûle','The Old Ford Burns','Il Vecchio Guado brucia']},
  pass1:{t:'thr',sc:1,fx:'roads',ty:'montagne',where:'haut',cost:'CS',n:['Le Col Haut fermé','The High Pass Closed','Il Passo Alto chiuso']},
  siege1:{t:'thr',sc:1,fx:'spy',where:'bourg',cost:'IIC',n:['Le Bourg assiégé','Woodmen-town Besieged','Il Villaggio assediato']},
  den1:{t:'thr',sc:1,fx:'tracks',where:'iris',cost:'CSV',n:['Le camp des Champs aux Iris','Camp on the Gladden Fields','Il campo dei Campi Iridati']},
- smoke1:{t:'thr',sc:1,fx:'waters',where:'framsburg',cost:'SSV',n:['Fumées sur Framsburg','Smoke over Framsburg','Fumo su Framsburg']},
- toll1:{t:'thr',sc:1,fx:'lairs',where:'porte',cost:'IIC',n:['Les éclaireurs du Grand Gobelin',"The Great Goblin's Scouts",'Gli esploratori del Grande Goblin']},
- council1:{t:'thr',sc:1,fx:'rumours',where:'side',cost:'IIS',n:['Le conseil des gobelins','The Goblin Council','Il consiglio dei goblin']}});
+ smoke1:{t:'thr',sc:1,fx:'waters',where:'framsburg',cost:'SSV',n:['Fumées sur Framsburg','Smoke over Framsburg','Fumo su Framsburg']}});
 Object.assign(SHTX,{
  move1:["Chaque groupe de [[orc]] avance d'un pas vers la Ville ou la Forteresse la plus proche, chaque groupe de [[war]] de 2 pas vers le héros le plus proche. Puis chaque Repaire sans [[orc]] en reçoit 1.",'Each [[orc]] group moves 1 step toward the nearest Town or Fortress, each [[war]] group 2 steps toward the nearest hero. Then each Lair without [[orc]] receives 1.',"Ogni gruppo di [[orc]] avanza di un passo verso la Città o la Fortezza più vicina, ogni gruppo di [[war]] di 2 passi verso l'eroe più vicino. Poi ogni Covo senza [[orc]] ne riceve 1."],
  hunters1:SHTX.hunters,stolen1:SHTX.weary,gold1:SHTX.doubt,crows1:SHTX.spies,cold1:SHTX.despair,
@@ -57,26 +50,11 @@ REC.men=[
  ['men2',c('Woodmen Archers','char',1,'C',[{op:'defeat',n:1,range:2}],{cost:3,gl:2})],
  ['men3',c('Watch-fires','event',1,'V',[{op:'face',act:'discard',ty:'ene'}],{cost:3,gl:2})],
  ['men4',c('Forest Guide','char',2,'V',[{op:'mv',n:4,if:['foret']}],{cost:2,gl:1})],
- ['men5',c("Woodcutter's Axe",'item',1,'C',[{op:'gain',g:{C:2},if:['foret']}],{cost:2,gl:1})],
- ['men6',c('Village Militia','char',1,'C',[{op:'gain',g:{C:2},if:['colonie']},{op:'noWound',if:['colonie']}],{cost:2,gl:1})],
- ['men7',c('Herb-lore','event',1,'S',[{op:'heal',n:2},{op:'purge'}],{cost:1,gl:1})],
- ['men8',c('Barter at the Market','event',1,'I',[{op:'gain',g:{I:2},if:['colonie']}],{cost:1,gl:1})]];
+ ['men6',c('Village Militia','char',1,'C',[{op:'gain',g:{C:2},if:['colonie']},{op:'noWound',if:['colonie']}],{cost:2,gl:1}),2],
+ ['men7',c('Herb-lore','event',1,'S',[{op:'heal',n:2},{op:'purge'}],{cost:1,gl:1}),2]];
 for(const[k,d]of REC.men){d.d='men';CARDS[k]=d}
 RECNAME.men=['Hommes des Bois','Woodmen','Uomini dei Boschi'];RECSYM.men='🪓';
 Object.assign(ARTMAP,{men1:['banner','hero'],men2:['bow','elf'],men3:['campfire','beo'],men4:['wanderer','elf'],men5:['axe','elf'],men6:['shield','dep'],men7:['lembas','elf'],men8:['chest','beo']});
-Object.assign(ENC,{
- beacon1:{sc:1,loc:'haut',c:'C',e:[{op:'defeat',n:2,range:1,adjOnly:1,only:'orc'}],v:5,a:'men3',n:["Le feu d'alarme",'The Alarm Beacon','Il fuoco d’allarme'],tx:['Vainquez 2 [[orc]] sur un lieu voisin.','Defeat 2 [[orc]] on a neighbouring location.','Sconfiggi 2 [[orc]] su un luogo vicino.']},
- goats1:{sc:1,loc:'haut',c:'S',e:[{op:'mv',n:4}],v:3,a:'aragorn_path',n:['Le sentier de chèvres','The Goat Track','Il sentiero delle capre'],tx:['[[mv4]].','[[mv4]].','[[mv4]].']},
- eagles1:{sc:1,loc:'aire',c:'I',e:[{op:'tele'}],v:3,a:'gandalf_gwaihir',n:['Le vol des Aigles','Flight of the Eagles','Il volo delle Aquile'],tx:["Placez votre héros sur n'importe quel lieu, sauf Goblinville.",'Place your hero on any location except Goblin-town.','Metti il tuo eroe su un luogo qualsiasi, tranne la Città dei Goblin.']},
- honey1:{sc:1,loc:'carrock',c:'S',e:[{op:'heal',n:3}],v:3,a:'beo7',n:['Le miel sauvage','Wild Honey','Il miele selvatico'],tx:['+3 ❤.','+3 ❤.','+3 ❤.']},
- traders1:{sc:1,loc:'gue',c:'I',e:[{op:'trim'},{op:'draw',n:1}],v:5,a:'aragorn_friends',n:['Marchands du Vieux Gué','Traders at the Old Ford','Mercanti del Vecchio Guado'],tx:ENC.traders.tx},
- ferry1:{sc:1,loc:'gue',c:'I',e:[{op:'river'},{op:'draw',n:1}],v:4,a:'elf8',n:['Le passeur du Gué','The Ferryman','Il traghettatore'],tx:["Allez sur n'importe quel autre lieu [[riviere]], puis piochez 1 carte.",'Go to any other [[riviere]] location, then draw 1 card.','Vai in qualsiasi altro luogo [[riviere]], poi pesca 1 carta.']},
- feast1:{sc:1,loc:'beorn',c:'I',e:[{op:'heal',n:9},{op:'draw',n:1}],v:4,a:'beo6',n:ENC.feast.n,tx:ENC.feast.tx},
- beasts1:{sc:1,loc:'beorn',c:'IC',e:[{op:'defeat',n:3,range:2}],v:6,a:'beo1',n:['Les bêtes de Beorn',"Beorn's Beasts",'Le bestie di Beorn'],tx:["Vainquez 3 ennemis jusqu'à 2 lieux de distance.",'Defeat 3 enemies up to 2 locations away.','Sconfiggi 3 nemici fino a 2 luoghi di distanza.']},
- gleam1:{sc:1,loc:'iris',c:'S',e:[{op:'draw',n:3},{op:'cor',n:1}],v:4,a:'aragorn_barahir',n:ENC.gleam.n,tx:['Piochez 3 cartes et prenez 1 Corruption.','Draw 3 cards and take 1 Corruption.','Pesca 3 carte e prendi 1 Corruzione.']},
- tombs1:{sc:1,loc:'framsburg',c:'SS',e:[{op:'recall'},{op:'recall'}],v:6,a:'eowyn_simbel',n:['Les tombes des Éothéod','Tombs of the Éothéod','Le tombe degli Éothéod'],tx:['Reprenez en main 2 cartes de votre défausse.','Take 2 cards from your discard pile into your hand.','Riprendi in mano 2 carte dagli scarti.']},
- moot1:{sc:1,loc:'bourg',c:'II',e:[{op:'recHere'}],v:7,a:'beo7',n:ENC.council.n,tx:ENC.cellars.tx},
- hunters2:{sc:1,loc:'porte',c:'C',e:[{op:'defeat',n:2,range:1}],v:5,a:'men2',n:['Les chasseurs du Bourg','Hunters of Woodmen-town','I cacciatori del Villaggio'],tx:['Vainquez 2 ennemis, sur votre lieu ou un lieu voisin.','Defeat 2 enemies on your location or a neighbouring one.','Sconfiggi 2 nemici, sul tuo luogo o su uno vicino.']}});
 /* ---------- textes du scénario 1 (remplacent ceux du scénario 4 quand SC vaut 1) ---------- */
 const U1={
 fr:{scenT:'Les Orques des Monts Brumeux',blk:'Warg',blkW:'Warg(s)',fightBlk:'Combattre les Wargs',fightTroll:'Combattre le Grand Gobelin',thrS:'1 accomplissement',lostM:'',lair:'Repaire',lairs:'Repaires',lairA:'Détruire le Repaire',lairS:'1 accomplissement · prenez le marqueur : 1 à 3 gloire, révélée en le prenant',sLair:'Repaires détruits',sMaj:'Lieux protégés',cub:'Cubes posés',lastT:'Dernière manche',endT:'Fin de partie',
@@ -84,7 +62,7 @@ fr:{scenT:'Les Orques des Monts Brumeux',blk:'Warg',blkW:'Warg(s)',fightBlk:'Com
  scenTx:`Pas de défaite. La partie s'arrête à la fin de la manche où un héros pose son ${S1CUB}e cube, où le dernier Repaire est détruit ou où un deck Alliés est vide.`,
  ends:[`Un héros a posé son ${S1CUB}e cube`,'Le dernier Repaire est détruit','Un deck Alliés est vide'],endN:'On finit la manche, puis on compte la gloire.',
  S:{lead:'Une course entre héros. Personne ne peut perdre : le plus glorieux gagne.',l1:'6 Repaires, de valeur cachée',l1x:`Sur son lieu, sans ennemi : payez le coût. C'est 1 accomplissement, et vous prenez le marqueur : 1 à 3 = 1 gloire, 4 et 5 = 2, 6 = 3.`,l2:'Protéger la vallée',l2x:"En fin de partie, sur chaque lieu, le héros qui a le plus de cubes marque 2 gloire (1 chacun en cas d'égalité). Un lieu avec un ennemi ou un jeton Corruption ne rapporte rien.",l3:"Mouvement de l'Ombre",l3x:'Les orques avancent d’un pas vers la Ville ou la Forteresse la plus proche. Les Wargs avancent de 2 pas vers le héros le plus proche. Puis chaque Repaire sans orque en reçoit 1.',l4:'La partie s’arrête quand…'},
- set1:['Posez le plateau central et les 2 decks Alliés (Béornides, Hommes des Bois), première carte visible.','Mélangez les marqueurs 1 à 6 et posez-en un, face cachée, sur Goblinville, Col Haut, Framsburg, Le Carrock, les Champs aux Iris et la Porte de la Forêt : ce sont les Repaires. Posez 1 orque sur chacun.','Deck Ombre : les 6 cartes du cœur, les 30 cartes du scénario (symbole ⛰), dont 4 Mouvements de l’Ombre. Mélangez.','Mélangez les 12 cartes Rencontre et révélez-en 3, chacune sur l’emplacement de son lieu.','Préparez les héros comme d’habitude. Ils commencent au Vieux Gué.'],
+ set1:['Posez le plateau central et les 2 decks Alliés (Béornides, Hommes des Bois), première carte visible.','Mélangez les marqueurs 1 à 6 et posez-en un, face cachée, sur Goblinville, Col Haut, Framsburg, Le Carrock, les Champs aux Iris et la Porte de la Forêt : ce sont les Repaires. Posez 1 orque sur chacun.','Deck Ombre : les 12 cartes communes, les 24 cartes du scénario (symbole ⛰), dont 4 Mouvements de l’Ombre. Mélangez.','Mélangez les 24 cartes Rencontre et glissez-en 3, face visible, dans les encoches en bas du plateau.','Préparez les héros comme d’habitude. Ils commencent au Vieux Gué.'],
  sumL:['Personne ne perd','Ce scénario n’a pas de condition de défaite.','Un lieu avec un ennemi ne rapporte pas de gloire.'],sumW:['Un seul héros gagne','quand la partie s’arrête, le héros qui a le plus de gloire gagne.',`Fin : ${S1CUB}e cube posé, dernier Repaire détruit ou deck Alliés vide.`],sumM:'On finit toujours la manche : chacun joue autant de tours.',
  sumF:'1 ⚔️ : 1 orque ou Warg · 5 : le Grand Gobelin',sumH:'partout sauf Goblinville ; un lieu corrompu doit d’abord être guéri',sumS:['Action du scénario','sur un Repaire','?','ici : détruire un Repaire (⚔️⚔️👑❔)'],sumG:[['Chaque lieu où vous avez le plus de cubes','2 (égalité : 1)'],['Repaire détruit','1 à 3'],['Grand Gobelin vaincu','2']],
  foes:['Orques','Wargs','Repaire'],shMove:'Fait avancer les orques et les Wargs.',glo:'Elle se compte à la fin.',goalL:'Une course : un seul héros gagne.',deedL:'Détruire un Repaire, résoudre une Menace, remplir une mission ou guérir un lieu corrompu est un accomplissement.',mapF:"Goblinville.",
@@ -96,7 +74,7 @@ en:{scenT:'Orcs of the Misty Mountains',blk:'Warg',blkW:'Warg(s)',fightBlk:'Figh
  scenTx:`No defeat. The game ends at the end of the round in which a hero places their ${S1CUB}th cube, the last Lair is destroyed or an Allies deck is empty.`,
  ends:[`A hero has placed their ${S1CUB}th cube`,'The last Lair is destroyed','An Allies deck is empty'],endN:'Finish the round, then count glory.',
  S:{lead:'A race between heroes. Nobody can lose: the most glorious hero wins.',l1:'6 Lairs of hidden value',l1x:'On its location, with no enemy: pay the cost. It is 1 deed, and you take the marker: 1 to 3 = 1 glory, 4 and 5 = 2, 6 = 3.',l2:'Protect the vale',l2x:'At the end of the game, on each location, the hero with the most cubes scores 2 glory (1 each if tied). A location with an enemy or a Corruption token scores nothing.',l3:'Shadow Move',l3x:'Orcs move 1 step toward the nearest Town or Fortress. Wargs move 2 steps toward the nearest hero. Then each Lair without an orc receives 1.',l4:'The game ends when…'},
- set1:['Place the main board and the 2 Allies decks (Beornings, Woodmen), top card face up.','Shuffle markers 1 to 6 and place one face down on Goblin-town, High Pass, Framsburg, The Carrock, Gladden Fields and Forest Gate: these are the Lairs. Place 1 orc on each.','Shadow deck: the 6 core cards, the 30 scenario cards (⛰ symbol), including 4 Shadow Moves. Shuffle.','Shuffle the 12 Encounter cards and reveal 3, each on its location’s card slot.','Set up the heroes as usual. They start at the Old Ford.'],
+ set1:['Place the main board and the 2 Allies decks (Beornings, Woodmen), top card face up.','Shuffle markers 1 to 6 and place one face down on Goblin-town, High Pass, Framsburg, The Carrock, Gladden Fields and Forest Gate: these are the Lairs. Place 1 orc on each.','Shadow deck: the 12 common cards, the 24 scenario cards (⛰ symbol), including 4 Shadow Moves. Shuffle.','Shuffle the 24 Encounter cards and slide 3, face up, into the notches at the bottom of the board.','Set up the heroes as usual. They start at the Old Ford.'],
  sumL:['Nobody loses','This scenario has no defeat condition.','A location with an enemy scores no glory.'],sumW:['Only one hero wins','when the game ends, the hero with the most glory wins.',`End: ${S1CUB}th cube placed, last Lair destroyed or Allies deck empty.`],sumM:'Always finish the round: everyone plays the same number of turns.',
  sumF:'1 ⚔️: 1 orc or Warg · 5: the Great Goblin',sumH:'anywhere except Goblin-town; a corrupted location must be healed first',sumS:['Scenario action','on a Lair','?','here: destroy a Lair (⚔️⚔️👑❔)'],sumG:[['Each location where you have the most cubes','2 (tie: 1)'],['Lair destroyed','1 to 3'],['Great Goblin defeated','2']],
  foes:['Orcs','Wargs','Lair'],shMove:'Orcs and Wargs advance.',glo:'Counted at the end.',goalL:'A race: only one hero wins.',deedL:'Destroying a Lair, resolving a Threat, completing a mission or healing a corrupted location is a deed.',mapF:'Goblin-town.',
@@ -108,7 +86,7 @@ it:{scenT:'Gli Orchi delle Montagne Nebbiose',blk:'Warg',blkW:'Warg',fightBlk:'C
  scenTx:`Nessuna sconfitta. La partita finisce alla fine del giro in cui un eroe mette il suo ${S1CUB}º cubetto, l'ultimo Covo è distrutto o un mazzo Alleati è vuoto.`,
  ends:[`Un eroe ha messo il suo ${S1CUB}º cubetto`,"L'ultimo Covo è distrutto",'Un mazzo Alleati è vuoto'],endN:'Si finisce il giro, poi si conta la gloria.',
  S:{lead:"Una corsa tra eroi. Nessuno può perdere: vince l'eroe più glorioso.",l1:'6 Covi di valore nascosto',l1x:'Sul suo luogo, senza nemici: paga il costo. È 1 impresa e prendi il segnalino: da 1 a 3 = 1 gloria, 4 e 5 = 2, 6 = 3.',l2:'Proteggere la valle',l2x:"A fine partita, su ogni luogo, l'eroe con più cubetti segna 2 gloria (1 ciascuno in caso di parità). Un luogo con un nemico o un segnalino Corruzione non dà nulla.",l3:"Movimento dell'Ombra",l3x:"Gli orchi avanzano di un passo verso la Città o la Fortezza più vicina. I Warg avanzano di 2 passi verso l'eroe più vicino. Poi ogni Covo senza [[orc]] ne riceve 1.",l4:'La partita finisce quando…'},
- set1:['Metti il tabellone centrale e i 2 mazzi Alleati (Beorniani, Uomini dei Boschi), prima carta visibile.','Mescola i segnalini da 1 a 6 e mettine uno, coperto, su Città dei Goblin, Passo Alto, Framsburg, Il Carroccio, Campi Iridati e Porta della Foresta: sono i Covi. Metti 1 orco su ciascuno.','Mazzo Ombra: le 6 carte del nucleo, le 30 carte dello scenario (simbolo ⛰), tra cui 4 Movimenti dell’Ombra. Mescola.','Mescola le 12 carte Incontro e rivelane 3, ciascuna nello spazio del suo luogo.','Prepara gli eroi come al solito. Iniziano al Vecchio Guado.'],
+ set1:['Metti il tabellone centrale e i 2 mazzi Alleati (Beorniani, Uomini dei Boschi), prima carta visibile.','Mescola i segnalini da 1 a 6 e mettine uno, coperto, su Città dei Goblin, Passo Alto, Framsburg, Il Carroccio, Campi Iridati e Porta della Foresta: sono i Covi. Metti 1 orco su ciascuno.','Mazzo Ombra: le 12 carte comuni, le 24 carte dello scenario (simbolo ⛰), tra cui 4 Movimenti dell’Ombra. Mescola.','Mescola le 24 carte Incontro e infilane 3, scoperte, nelle tacche in basso sul tabellone.','Prepara gli eroi come al solito. Iniziano al Vecchio Guado.'],
  sumL:['Nessuno perde','Questo scenario non ha condizioni di sconfitta.','Un luogo con un nemico non dà gloria.'],sumW:['Vince un solo eroe','quando la partita finisce, vince l’eroe con più gloria.',`Fine: ${S1CUB}º cubetto messo, ultimo Covo distrutto o mazzo Alleati vuoto.`],sumM:'Si finisce sempre il giro: tutti giocano lo stesso numero di turni.',
  sumF:'1 ⚔️: 1 orco o Warg · 5: il Grande Goblin',sumH:'ovunque tranne la Città dei Goblin; un luogo corrotto va prima guarito',sumS:['Azione dello scenario','su un Covo','?','qui: distruggere un Covo (⚔️⚔️👑❔)'],sumG:[['Ogni luogo dove hai più cubetti','2 (parità: 1)'],['Covo distrutto','da 1 a 3'],['Grande Goblin sconfitto','2']],
  foes:['Orchi','Warg','Covo'],shMove:'Fa avanzare orchi e Warg.',glo:'Si conta alla fine.',goalL:'Una corsa: vince un solo eroe.',deedL:'Distruggere un Covo, risolvere una Minaccia, compiere una missione o guarire un luogo corrotto è un’impresa.',mapF:'Città dei Goblin.',
@@ -118,24 +96,26 @@ it:{scenT:'Gli Orchi delle Montagne Nebbiose',blk:'Warg',blkW:'Warg',fightBlk:'C
 {for(const g in U1){const A=U[g],B=U1[g],cp=JSON.parse(JSON.stringify({sum:A.sum,learn:A.learn,learnV:A.learnV,tuto:A.tuto}));
   const s=cp.sum;s.lose=B.sumL;s.win=B.sumW;s.more=B.sumM;s.acts[1][3]=B.sumF;s.acts[3][1]=B.sumH;s.acts[5]=B.sumS;s.gl=[...s.gl.slice(0,2),...B.sumG,...s.gl.slice(4)];
   for(const a of cp.learn){if(a[0]==='goal')a[2]=B.goalL;if(a[0]==='deed')a[2]=B.deedL;if(a[0]==='glory')a[2]=B.glo}
-  const v=cp.learnV;v.foes=B.foes;v.scen={...v.scen,t:B.scenT,lead:B.S.lead};v.map[2][2]=B.mapF;v.sh=[['move1',B.shMove],['ambush',v.sh[1][1]],['council1',v.sh[2][1]],['raid1',v.sh[3][1]]];
+  const v=cp.learnV;v.foes=B.foes;v.scen={...v.scen,t:B.scenT,lead:B.S.lead};v.map[2][2]=B.mapF;v.sh=[['move1',B.shMove],['ambush',v.sh[1][1]],['siege1',v.sh[2][1]],['descent1',v.sh[3][1]]];
   cp.tuto=cp.tuto.map((x,i)=>i<3?B.tuto[i]:x[0]==='#scores'?[x[0],x[1],B.glLast]:x);
   U1[g]={...A,...B,...cp,L:{...A.L,...B.L}}}}
 /* ---------- changement de scénario ---------- */
 const SNAP={},SCTAB=()=>({LOCS,EDGES,VIA,ADJ,RECLOC,...(typeof RSLOT==='undefined'?{}:{RSLOT,THSLOT,ASS})});
 const fill=(o,s)=>{if(Array.isArray(o)){o.length=0;o.push(...s)}else{for(const k in o)delete o[k];Object.assign(o,s)}};
 const copy=o=>Array.isArray(o)?[...o]:{...o};
+// seuls les lieux où une Menace peut se poser ont un emplacement imprimé
+const thrAt=n=>Object.keys(SH).filter(k=>SH[k].sc===n&&SH[k].t==='thr').map(k=>SH[k].where);
 function setScen(n){n=[1,2,3].includes(n)?n:4;const tab=SCTAB();if(!SNAP[4]){SNAP[4]={};for(const k in tab)SNAP[4][k]=copy(tab[k])}
  if(n===SC)return;SC=n;
  if(SNAP[n]){for(const k in tab)fill(tab[k],SNAP[n][k]);return}
  if(n>1){const D=SCD[n],L={};for(const k in D.locs){const o=D.locs[k];L[k]={...o,z:'vallee',cat:o.t==='forteresse'?'fort':o.t==='foyer'?'ombre':'base'}}
   fill(LOCS,L);fill(VIA,D.via);fill(EDGES,(n===2?S2EDGES:S3EDGES).filter(k=>D.via[k]).map(k=>k.split('-')));fill(RECLOC,D.rec);buildDots();
-  if(tab.RSLOT){fill(RSLOT,D.rs);fill(THSLOT,Object.fromEntries(Object.keys(D.locs).map(k=>[k,[D.locs[k].x+(D.left.includes(k)?-92:34),D.locs[k].y-68]])));fill(ASS,D.ass)}
+  if(tab.RSLOT){fill(RSLOT,D.rs);fill(THSLOT,Object.fromEntries(Object.keys(D.locs).filter(k=>thrAt(n).includes(k)).map(k=>[k,[D.locs[k].x+(D.left.includes(k)?-92:34),D.locs[k].y-68]])));fill(ASS,D.ass)}
   SNAP[n]={};for(const k in tab)SNAP[n][k]=copy(tab[k]);return}
  const L={};for(const k in S1LOCS){const o=S1LOCS[k];L[k]={...o,z:'vallee',cat:o.t==='forteresse'?'fort':o.t==='foyer'?'ombre':'base'}}
  fill(LOCS,L);fill(VIA,S1VIA);fill(EDGES,Object.keys(S1VIA).map(k=>k.split('-')));fill(RECLOC,{beorn:'beo',bourg:'men'});
  buildDots();
  if(tab.RSLOT){fill(RSLOT,{beorn:{x:582,y:177,pop:'right',v:'top'},bourg:{x:682,y:407,pop:'left',v:'bottom'}});
-  fill(THSLOT,Object.fromEntries(Object.keys(S1LOCS).map(k=>[k,[S1LOCS[k].x+(['aire','gobelin','haut','carrock'].includes(k)?-92:34),S1LOCS[k].y-68]])));fill(ASS,{x:36,y:548,w:250,h:86})}
+  fill(THSLOT,Object.fromEntries(Object.keys(S1LOCS).filter(k=>thrAt(1).includes(k)).map(k=>[k,[S1LOCS[k].x+(['aire','gobelin','haut','carrock'].includes(k)?-92:34),S1LOCS[k].y-68]])));fill(ASS,{x:36,y:548,w:250,h:86})}
  SNAP[n]={};for(const k in tab)SNAP[n][k]=copy(tab[k])}
 genTx(Object.keys(SH).filter(k=>SH[k].sc===1));

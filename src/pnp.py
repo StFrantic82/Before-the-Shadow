@@ -4,7 +4,13 @@ import asyncio,os,sys,tempfile
 from playwright.async_api import async_playwright
 d=os.path.dirname(os.path.abspath(__file__));out=sys.argv[1] if len(sys.argv)>1 else os.path.join(d,'..')
 rd=lambda f:open(os.path.join(d,f),encoding='utf-8').read()
-js='\n'.join(rd(f) for f in ['text.js','reuse.js','data.js','scen.js','s23.js','s23t.js','heroes.js','engine.js','net.js','ui.js','s23ui.js','heroesui.js','panels.js'])
+js='\n'.join(rd(f) for f in ['text.js','art.js','reuse.js','data.js','scen.js','s23.js','s23t.js','heroes.js','engine.js','net.js','ui.js','s23ui.js','heroesui.js','panels.js'])
+# illustrations en JPEG : Chrome les intègre telles quelles, le PDF reste léger
+import re,base64,io
+from PIL import Image
+def _jpg(m):
+    b=io.BytesIO();Image.open(io.BytesIO(base64.b64decode(m[1]))).convert('RGB').save(b,'JPEG',quality=82);return 'data:image/jpeg;base64,'+base64.b64encode(b.getvalue()).decode()
+js=re.sub(r'data:image/webp;base64,([A-Za-z0-9+/=]+)',_jpg,js)
 GEN=r"""
 window.__pnp=lang=>{LANG=lang;const X=PX(),S=T(),i=LI(),t=(a,b,c)=>[a,b,c][i];
  const css=`@page{size:A4;margin:0}html,body{background:#fff!important;margin:0}body>*:not(#pnp){display:none!important}

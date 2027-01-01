@@ -20,10 +20,11 @@ Ouvre `index.html` dans un navigateur, ou utilise le lien GitHub Pages ci-dessus
 ## Contenu du prototype
 
 - **Icônes** : ⚔️ Combat, 👑 Influence, 📜 Sagesse, 🌿 Vigilance (passive), 💍 Anneau (n'importe quelle icône).
-- **Decks Alliés** : Béornides, Elfes sylvains, Galadhrim (8 cartes chacun, coût en Influence, chaque carte rapporte 1 à 3 gloire).
-- **Héros** : boîte de base Aragorn ●○○, Legolas ●○○, Éowyn ●●○, Boromir ●●○, Bilbo ●●○, Gandalf ●●● ; extension Moria Gimli ●●○ et Galadriel ●●●. Chaque deck compte 12 cartes, dont 1 carte qui reste en jeu.
-- **Deck Ombre** : 6 cartes communes à tous les scénarios + 26 cartes propres au scénario (17 illustrations : Ennemis et Traîtrises en double) + ses Mouvements de l'Ombre, les mêmes à 2, 3 et 4 joueurs.
-- **Cartes Rencontre** : 12 occasions uniques (44 × 68 mm). 3 sont révélées, chacune sur l'emplacement de son lieu ; le héros qui en résout une la glisse sous son plateau (1, 2, 4 ou 6 gloire) et la suivante est révélée.
+- **Decks Alliés** : Béornides, Elfes sylvains, Galadhrim, Hommes des Bois, Hommes du Lac et de Dale, Fondcombe, Dúnedain (8 cartes et 6 illustrations chacun, coût en Influence, chaque carte rapporte 1 à 3 gloire).
+- **Héros** : boîte de base Aragorn ●○○, Legolas ●○○, Éowyn ●●○, Boromir ●●○, Bilbo ●●○, Gandalf ●●● ; extension Moria Gimli ●●○ et Galadriel ●●● ; Saroumane ●●● (boîte à définir). Chaque deck compte 12 cartes et 10 illustrations, dont 1 carte qui reste en jeu.
+- **Deck Ombre** : 12 cartes communes à tous les scénarios (4 illustrations ×3) + 20 cartes propres au scénario (5 illustrations ×3, 1 boss, 4 Menaces uniques) + 4 à 6 Mouvements de l'Ombre, les mêmes à 2, 3 et 4 joueurs.
+- **Cartes Rencontre** : un seul deck de 24 cartes pour tous les scénarios. 3 sont visibles dans les encoches en bas du plateau ; un héros les résout depuis n'importe quel lieu du type indiqué, puis glisse la carte sous son plateau (1, 2, 4 ou 6 gloire).
+- **Illustrations** : 178 dans la boîte de base. Une partie vient des images fournies par l'auteur du projet, le reste est peint par `src/art/` dans le même style.
 - **Ennemis** : orques (cubes rouges), araignées (cubes noirs), Nazgûl, Troll des collines, Capitaine de Dol Guldur.
 - **Fin de partie** : défaite collective si le Rituel s'achève ; sinon décompte de gloire (plateau, trophées, Nazgûl, chef, cartes recrutées, mission secrète, moins la Corruption).
 
