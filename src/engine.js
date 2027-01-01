@@ -23,7 +23,7 @@ const foesAt=l=>enemyCount(l)>0;
 const thrIn=k=>G.threats.some(t=>t.k===k);
 const addCor=(p,why)=>{p.discard.push(mk('cor'));if(G){G.corSrc=G.corSrc||{};G.corSrc[why||'?']=(G.corSrc[why||'?']||0)+1}};
 // par nombre de joueurs : m Mouvements de l'Ombre, r cases du Rituel, t Menaces pour ouvrir l'Assaut, h force du Capitaine, c cartes en main
-const BAL={2:{m:7,r:10,t:4,h:8,c:5},3:{m:3,r:10,t:4,h:6,c:4},4:{m:2,r:10,t:4,h:8,c:4}};
+const BAL={2:{m:7,r:10,t:4,h:10,c:5},3:{m:3,r:10,t:4,h:5,c:4},4:{m:2,r:10,t:4,h:10,c:4}};
 const ritMax=()=>BAL[G.players.length].r;
 const thrNeed=()=>BAL[G.players.length].t;
 const nazMax=()=>3;
