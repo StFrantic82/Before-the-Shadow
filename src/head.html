@@ -20,7 +20,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.card .sym{position:absolute;left:6px;bottom:4px;font-size:12px;opacity:.75}
+.card .sym{position:absolute;right:11px;top:11px;font-size:12px;line-height:18px;width:18px;text-align:center;border-radius:50%;background:rgba(251,246,233,.85);color:#2b2418}
 .card{position:relative}
 .shcard.ty-thr{border-color:#b8892a}.shcard.ty-thr .tt{background:#8a5f14}
 .shcard.ty-ene{border-color:#8e2a2a}.shcard.ty-ene .tt{background:#8e2a2a}
@@ -30,6 +30,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .lots span{display:inline-block;border:1px solid var(--rule);border-radius:4px;padding:0 5px;margin-right:3px;font-size:12px}.lots span.on{background:#e2b33a;color:#2b2418}
 table.sc{border-collapse:collapse;margin:8px 0;font-size:14px}table.sc td,table.sc th{border:1px solid var(--rule);padding:3px 8px;text-align:center}table.sc td:first-child{text-align:left}
 #mbody.wide .cards{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+
+#handbox .cards{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;padding-bottom:8px;scroll-snap-type:x proximity;scrollbar-width:thin}
+#handbox .cards>.card{flex:0 0 150px;scroll-snap-align:start}
 </style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.2 -0.25"/></filter></svg>
