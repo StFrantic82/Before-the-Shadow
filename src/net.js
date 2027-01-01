@@ -18,7 +18,7 @@ let netT=null;
 function netSend(){clearTimeout(netT);netT=null;if(!NET.on||!G)return;NET.seq++;netSave();netMsg({t:'st',seq:NET.seq,G,uid:UID})}
 function netSync(){if(NET.on&&NET.started&&drives()&&G.phase!=='handoff'&&!netT)netT=setTimeout(()=>{netT=null;if(G&&drives()&&G.phase!=='handoff')netSend()},80)}
 function netPass(){G.phase='handoff';netSend();netTake()}
-function netTake(){if(G.over||!drives())return render();if(G.phase==='handoff')return beginTurn();if(G.phase==='shadow')return revealNext();render()}
+function netTake(){if(G.over||!drives())return render();if(G.phase==='handoff')return beginTurn();if(G.phase==='start')return openMain();if(G.phase==='shadow')return revealNext();render()}
 function netApply(m){if(m.seq<=NET.seq)return false;NET.seq=m.seq;G=m.G;setScen(G.sc||4);UID=m.uid;for(const s in NET.aiS)G.players[s].ai=true;
  if(!NET.started){NET.started=true;$('modal').classList.remove('open');closePanel();$('setup').hidden=true;$('game').hidden=false;netTake();if(G.round===1&&G.cur===0)briefing(()=>scheduleAI());netSave();return true}
  netSave();netTake();return true}

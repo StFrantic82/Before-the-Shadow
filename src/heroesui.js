@@ -5,8 +5,8 @@ Object.assign(ARTK,{saruman_h:['wizard','hero'],saruman_crebain:['bird','evt'],s
  galadriel_h:['star','hero'],galadriel_rumil:['bow','gal'],galadriel_maidens:['gem','gal'],galadriel_weavers:['cloak','gal'],galadriel_nenya:['ring','gal'],galadriel_boat:['boat','gal'],galadriel_earth:['forest','gal'],galadriel_harp:['harp','gal'],galadriel_vision:['mirror','gal'],galadriel_song:['song','gal'],galadriel_refused:['ring','hero'],galadriel_stream:['path','gal']});
 for(const k in ARTK)if(!ARTMAP[k])ARTMAP[k]=ARTK[k];
 const SYH=h=>HEROES[h].sym;
-function gearCard(h,i=0){const g=GEAR[h][i];return `<div class="card gearc"><div class="art">${cart(g.a,g.n[LI()])}</div><div class="t"><div class="n">${esc(g.n[LI()])}</div></div>${fxBox(emo(esc(g.tx[LI()])))}${foot(HX().gear,SYH(h),'#6b4b27')}</div>`}
-function spellCard(i,off){const s=SPELLS[i];return `<div class="shcard ty-sp ${off?'spoff':''}"><div class="art sart">${art(s.k,s.n[LI()])}</div><div class="tt">${esc(s.n[LI()])}</div>${fxBox(spellTx(s),'p')}${foot(HX().spW,SYH('gandalf'),'#3f5f7a')}</div>`}
+function gearCard(h,i=0){const g=GEAR[h][i];return `<div class="card gearc"><div class="art">${cart(g.a,g.n[1])}</div><div class="t"><div class="n">${esc(g.n[1])}</div></div>${fxBox(emo(esc(g.tx[LI()])))}${foot(HX().gear,SYH(h),'#6b4b27')}</div>`}
+function spellCard(i,off){const s=SPELLS[i];return `<div class="shcard ty-sp ${off?'spoff':''}"><div class="art sart">${art(s.k,s.n[1])}</div><div class="tt">${esc(s.n[1])}</div>${fxBox(spellTx(s),'p')}${foot(HX().spW,SYH('gandalf'),'#3f5f7a')}</div>`}
 const axeTok=(n,s=30)=>Array.from({length:3},(_,i)=>`<i class="axt ${i<n?'':'no'}" style="width:${s}px;height:${s}px">${i<n?`<svg viewBox="0 0 512 512" width="${s*.66}" height="${s*.66}"><path d="${SYMP.axe[0].slice(1)}" fill="currentColor"/></svg>`:''}</i>`).join('');
 // sous le plateau : cartes en jeu et matériel propre
 function gearHTML(p,human){const X=HX(),on=human&&G.phase==='main'&&G.cur===G.players.indexOf(p),t=G.turn||{used:{}},B=(id,l,ok=1)=>on?`<button data-g="${id}" ${ok?'':'disabled'}>${emo(esc(l))}</button>`:'',out=[];

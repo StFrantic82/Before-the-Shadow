@@ -3,7 +3,7 @@ const S2LOCS={
  thranduil:{t:'forteresse',ty:['forteresse','foret'],x:330,y:120,n:LNAMES.thranduil},
  esgaroth:{t:'forteresse',ty:['forteresse','colonie','riviere'],x:700,y:110,n:['Esgaroth','Esgaroth','Esgaroth']},
  lisiere:{t:'sauvage',ty:['sauvage','foret'],x:640,y:270,n:['Lisière est','Eastern Eaves','Margine orientale']},
- monts:{t:'sauvage',ty:['montagne','foret'],x:400,y:290,n:LNAMES.monts},
+ monts:{t:'sauvage',ty:['sauvage','montagne','foret'],x:400,y:290,n:LNAMES.monts},
  route:{t:'passage',ty:['passage','foret'],x:170,y:260,n:LNAMES.route},
  etroits:{t:'passage',ty:['passage','foret'],x:210,y:420,n:LNAMES.etroits},
  dolguldur:{t:'foyer',ty:['foyer','foret'],x:130,y:575,n:LNAMES.dolguldur},
@@ -29,7 +29,7 @@ const S2VIA=/*V2*/{"thranduil-esgaroth": [404, 158, 433, 158, 570, 148, 600, 148
 const S2EDGES=['thranduil-esgaroth','thranduil-monts','thranduil-route','esgaroth-lisiere','monts-lisiere','route-monts','monts-etroits','route-etroits','etroits-dolguldur','dolguldur-celebrant','celebrant-emyn','celebrant-brunes','lisiere-brunes','brunes-emyn','brunes-marais','emyn-marais'];
 const S3EDGES=['annuminas-fornost','fornost-carndum','carndum-etten','fornost-bree','bree-amonsul','fornost-amonsul','amonsul-etten','amonsul-pont','etten-pont','pont-fondcombe','etten-fondcombe','bree-galgals','annuminas-galgals','galgals-tharbad','bree-tharbad','tharbad-pont'];
 // réglages
-const S2MOVES=4,S3MOVES=6,HUNTSTEP=1,HUNTF=6,ARCEND=8,ARCLOST=5,ARCMAX=2,CAPTC='IS?',TRACKC='S??',SEEKC='S?';
+const S2MOVES=4,S3MOVES=8,HUNTSTEP=1,HUNTF=6,ARCEND=8,ARCLOST=5,ARCMAX=2,CAPTC='CI?',TRACKC='???',SEEKC='??';
 // Gollum (marqueur 1) est caché au sud, parmi les marqueurs 1 à 4
 const S2SOUTH=['celebrant','brunes','emyn','marais'];
 const ARCH0={fornost:4,annuminas:3,amonsul:2,galgals:2,tharbad:1},ARCT=n=>Math.ceil(n/4)-1; // 1-4 Annales, 5-8 Cartes, 9-12 Généalogies
@@ -89,7 +89,7 @@ REC.lac=[
  ['lac6',c('Night Watch of Esgaroth','char',1,'V',[{op:'noWound'}],{cost:2,gl:1})],
  ['lac8',c('Smoked Fish','item',1,'S',[{op:'heal',n:3}],{cost:1,gl:1}),2]];
 REC.riv=[
- ['riv1',c('Glorfindel','char',2,'CC',[{op:'gain',g:{C:2}},big(2)],{cost:5,gl:3})],
+ ['riv1',c('Glorfindel','char',2,'CC',[{op:'gain',g:{C:4},if:['riviere','passage']}],{cost:5,gl:3})],
  ['riv2',c('Erestor, Chief Counsellor','char',1,'SS',[{op:'face',act:'discard',n:2}],{cost:4,gl:2})],
  ['riv4',c('Noldor Blade','item',1,'C',[big(4)],{cost:3,gl:1}),2],
  ['riv5',c('Elven Riders','char',3,'C',[{op:'mv',n:4,if:['sauvage','passage']}],{cost:2,gl:1})],
@@ -98,7 +98,7 @@ REC.riv=[
 REC.dun=[
  ['dun1',c('Star of the Dúnedain','item',1,'II',[{op:'recDisc',n:2}],{cost:5,gl:3})],
  ['dun2',c('Rangers of the North','char',2,'CV',[{op:'defeat',n:1,range:1},{op:'mv',n:2}],{cost:4,gl:2})],
- ['dun4',c('Long Knives of Westernesse','item',1,'C',[{op:'gain',g:{C:3}}],{cost:3,gl:1}),2],
+ ['dun4',c('Long Knives of Westernesse','item',1,'C',[{op:'gain',g:{C:3},if:['sauvage']}],{cost:3,gl:1}),2],
  ['dun5',c('Bree-land Scouts','char',2,'V',[{op:'face',act:'bottom'}],{cost:2,gl:1})],
  ['dun6',c('Ranger’s Cloak','item',1,'V',[{op:'noWound',if:['sauvage']}],{cost:2,gl:1})],
  ['dun8',c('At the Prancing Pony','event',1,'I',[{op:'gain',g:{I:2},if:['colonie']},{op:'draw',n:1,if:['colonie']}],{cost:1,gl:1}),2]];

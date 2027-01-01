@@ -1,21 +1,14 @@
-// Simulation IA contre IA sans affichage : node src/sim.js 200 (scénario 4) ou S1=1 node src/sim.js 200 (scénario 1)
-const fs=require('fs'),d=__dirname+'/';const N=+process.argv[2]||100;
+// statistiques de référence : node ref.js SC NP N NIVEAU X SORTIE
+const fs=require('fs'),d=process.env.DIR||__dirname+'/';const[,,sc,np,n,lv,x,out]=process.argv;
 const rd=f=>fs.readFileSync(d+f,'utf8');
-let Q=[];const st=(f)=>{Q.push(f);return 1};
-const src=['text.js','reuse.js','data.js','scen.js','s23.js','s23t.js','heroes.js','engine.js'].map(rd).join('\n');
-const pre=`const ART={},glo=()=>'',foot=()=>'',fxBox=()=>'';const NET={on:false};const drives=()=>true,mine=()=>false,location={hash:'#fast'},localStorage={getItem:()=>null,setItem(){}};const document={getElementById:()=>({classList:{contains:()=>false}})};let tutoPending=false;let clearTimeout=()=>{};
-function briefing(){beginTurn()}function recStat(){}
-function render(){if(G&&!G.over)scheduleAI()}
-function modal(t,h,opts){let b=opts[0];for(const o of opts)if((o.s??-1e9)>(b.s??-1e9))b=o;setTimeout(()=>b.f())}
-`;
-const post=`
-;const patch=(process.argv[3]||'');if(patch)eval(patch);
-if(process.env.S1)setScen(1);
-for(const np of [2,3,4]){let w=0,r=0,steps=[0,0,0,0],thr=0,rit=0,naz=0,cap=0,gl=[],per={};
- for(let g=0;g<N;g++){const hs=shuffle(['aragorn','gandalf','legolas','eowyn','gimli','bilbo','galadriel','boromir','saruman']).slice(0,np);Q.length=0;newGame(hs.map(h=>({hero:h,name:'',ai:true})));let k=0;while(!G.over&&k++<60000){const f=Q.shift();if(!f)break;f()}
-  if(!G.over){console.log('bloqué',np,G.phase);continue}
-  r+=G.round;steps[G.step]++;thr+=G.thrRes.length;if(G.chiefDown)cap++;naz+=G.players.reduce((s,p)=>s+p.naz,0);
-  hs.forEach(h=>{(per[h]=per[h]||[0,0,0]);per[h][0]++});if(!G.over.lost){w++;const R=ranking();per[R[0].p.hero][1]++;gl.push(R[0].s.total)}}
- console.log(np+' j : '+Math.round(100*w/N)+'% réussies, manches '+(r/N).toFixed(1)+', étapes '+steps.join('/')+', menaces '+(thr/N).toFixed(1)+', capitaine '+cap+', nazgûl '+(naz/N).toFixed(1)+', gloire '+(gl.reduce((a,b)=>a+b,0)/gl.length).toFixed(1)+' | '+Object.entries(per).map(([h,[n,v]])=>h+' '+v+'/'+n).join(', '))}
-`;
-new Function('Q','setTimeout','process','console','N',pre+src+post)(Q,st,process,console,N);
+const src=['text.js','reuse.js','data.js','scen.js','s23.js','s23t.js','heroes.js','engine.js','ai.js','netw.js','refs.js','stats.js'].map(rd).join('\n');
+const pre=`const ART={},glo=()=>'',foot=()=>'',fxBox=()=>'';const NET={on:false};const drives=()=>true,mine=()=>false,location={hash:'#fast'},localStorage={getItem:()=>null,setItem(){}};const document={getElementById:()=>({classList:{contains:()=>false}})};let tutoPending=false;const esc=s=>s,emo=s=>s,boot=()=>'';
+function briefing(cb=beginTurn){SIMQ.push(cb)}function recStat(){}function render(){}
+function modal(t,h,opts){const b=aiPick(opts);SIMQ.push(()=>b.f())}
+`.replace("const esc=s=>s,emo=s=>s,boot=()=>'';",'');
+const post=`AIL.tiny={n:4,top:1,m:0};const J={c:{sc:+sc,np:+np,n:+n,lv,hs:[],x:+x},n:0,S:{}},t0=Date.now();
+const SS=[];const _a=aggAdd;aggAdd=function(S,r){_a(S,r);r.p.forEach(p=>{const v=gv(p.s);SS.push(Object.fromEntries(Object.keys(STY).map(k=>[k,STY[k](v)])))})};
+while(J.n<J.c.n)simSlice(J,1e9);J.S.raw=Object.fromEntries(Object.keys(STY).map(k=>{const a=SS.map(s=>s[k]),m=a.reduce((x,y)=>x+y,0)/a.length;return[k,[a.length,m*a.length,a.reduce((x,y)=>x+y*y,0)]]}));
+fs.writeFileSync(out,JSON.stringify(J.S));
+console.log('S'+sc,np+'j',lv,x,J.S.n,'groupe '+Math.round(100*J.S.ok/J.S.n)+'%','manches '+(J.S.r/J.S.n).toFixed(1),'bloqué',J.bad||0,((Date.now()-t0)/J.S.n/1000).toFixed(2)+'s',Object.entries(J.S.h).sort((a,b)=>b[1].g/b[1].n-a[1].g/a[1].n).map(([h,H])=>h.slice(0,5)+' '+(H.g/H.n).toFixed(1)+'/'+Math.round(100*H.w/H.n)+'%').join(' '));`;
+new Function('sc','np','n','lv','x','out','fs','process','console','setTimeout','clearTimeout',pre+src+post)(sc,np,n,lv,x,out,fs,process,console,()=>{},()=>{});

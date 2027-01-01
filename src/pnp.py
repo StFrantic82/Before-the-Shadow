@@ -4,7 +4,7 @@ import asyncio,os,sys,tempfile
 from playwright.async_api import async_playwright
 d=os.path.dirname(os.path.abspath(__file__));out=sys.argv[1] if len(sys.argv)>1 else os.path.join(d,'..')
 rd=lambda f:open(os.path.join(d,f),encoding='utf-8').read()
-js='\n'.join(rd(f) for f in ['text.js','art.js','reuse.js','data.js','scen.js','s23.js','s23t.js','heroes.js','engine.js','net.js','ui.js','s23ui.js','heroesui.js','panels.js'])
+js='\n'.join(rd(f) for f in ['text.js','art.js','reuse.js','data.js','scen.js','s23.js','s23t.js','heroes.js','engine.js','ai.js','netw.js','refs.js','stats.js','net.js','ui.js','s23ui.js','heroesui.js','guide.js','statsui.js','panels.js'])
 # illustrations en JPEG : Chrome les intègre telles quelles, le PDF reste léger
 import re,base64,io
 from PIL import Image
@@ -36,12 +36,12 @@ window.__pnp=lang=>{LANG=lang;const X=PX(),S=T(),i=LI(),t=(a,b,c)=>[a,b,c][i];
   if(sn===4)for(let a=0;a<HK.length;a+=2)pg(t('plateaux de héros','hero boards','plance degli eroi'),HK.slice(a,a+2).map((k,z)=>{const q=G.players[0];q.hero=k;q.hp=HEROES[k].hp;q.trophies=0;return `<div class="hbp" style="top:${z?153:11}mm"><h2>${esc(HEROES[k].n)} <small>${esc(HEROES[k].ti[LI()])}</small></h2>${playerBoard(q,false)}</div>`}).join(''))
  })}
  // cartes
- const gr=cardGroups(),all=gr.filter(g=>g.c!==2&&g.c!==5).flatMap(g=>g.i.flatMap(x=>Array(x.n).fill(x.h)));
+ const gr=cardGroups(),all=gr.filter(g=>g.c!==2&&g.c!==5&&g.c!==3).flatMap(g=>g.i.flatMap(x=>Array(x.n).fill(x.h)));
  for(let k=0;k<all.length;k+=9)pg(t('cartes','cards','carte')+` ${k/9+1}/${Math.ceil(all.length/9)} · 56 × 87 mm`,`<div class="grid">${all.slice(k,k+9).map(c=>`<div class="cell">${c}</div>`).join('')}</div>`);
- const sh=gr.filter(g=>g.c===2||g.c===5).flatMap(g=>g.i.flatMap(x=>Array(x.n).fill(x.h)));
- for(let k=0;k<sh.length;k+=16)pg(t('cartes Ombre et Rencontre','Shadow and Encounter cards','carte Ombra e Incontro')+` ${k/16+1}/${Math.ceil(sh.length/16)} · 44 × 68 mm`,`<div class="grid mini">${sh.slice(k,k+16).map(c=>`<div class="cell">${c}</div>`).join('')}</div>`);
+ const sh=gr.filter(g=>g.c===2||g.c===5||g.c===3).flatMap(g=>g.i.flatMap(x=>Array(x.n).fill(x.h)));
+ for(let k=0;k<sh.length;k+=16)pg(t('petites cartes','small cards','carte piccole')+` ${k/16+1}/${Math.ceil(sh.length/16)} · 44 × 68 mm`,`<div class="grid mini">${sh.slice(k,k+16).map(c=>`<div class="cell">${c}</div>`).join('')}</div>`);
  // jetons
- const tk=(ti,n,col,tx)=>`<h3 style="margin:5mm 14mm 2mm;font-size:11pt">${ti} (${n})</h3><div class="tk">${Array.from({length:n},(_,j)=>`<i style="background:${col}">${typeof tx==='function'?tx(j):tx}</i>`).join('')}</div>`;
+ const tk=(ti,n,col,tx)=>`<h3 style="margin:5mm 14mm 2mm;font-size:11pt">${ti.replace(/★/g,()=>gstar(15))} (${n})</h3><div class="tk">${Array.from({length:n},(_,j)=>`<i style="background:${col}">${typeof tx==='function'?tx(j):tx}</i>`).join('')}</div>`;
  pg(t('jetons','tokens','segnalini'),'<div style="padding-top:12mm">'+tk(t('Œil','Eye','Occhio'),1,'#7a1f6b','👁')+tk('Nazgûl · ★2',9,'#3a1e3a','N')+tk(t('Troll ou Grand Gobelin · ★2','Troll or Great Goblin · ★2','Troll o Grande Goblin · ★2'),1,'#5a4630','T')+tk(t('Capitaine · ★3','Captain · ★3','Capitano · ★3'),1,'#6b1010','C')+tk(t('Pions communs à tous les scénarios','Pawns shared by all scenarios','Pedine comuni a tutti gli scenari'),2,'#8b6a3e',j=>'●○'[j])+tk(t('Marqueurs numérotés (même dos)','Numbered markers (same back)','Segnalini numerati (stesso dorso)'),12,'#4a3a2a',j=>j+1)+tk(t('Corruption (sur un lieu)','Corruption (on a location)','Corruzione (su un luogo)'),8,'#5b2a66',ic('S',22)+ic('S',22))+tk(t('Haches de Gimli','Gimli’s Axes','Asce di Gimli'),3,'#7a4a22','⚒')+'</div>');pg(t('jetons','tokens','segnalini'),'<div style="padding-top:12mm">'+tk(t('Blessure (héros, Troll, Capitaine)','Wound (heroes, Troll, Captain)','Ferita (eroi, Troll, Capitano)'),27,'#b0302a','✕')+'</div>');
  const el=document.createElement('div');el.id='pnp';el.innerHTML=h;el.querySelectorAll('[filter]').forEach(e=>{if(e.tagName==='rect')e.remove();else e.removeAttribute('filter')});el.querySelectorAll('.hbs .cbs em').forEach(e=>e.textContent='max 4');el.querySelectorAll('.trz>b').forEach(e=>e.textContent=e.textContent.replace(/ · 0$/,''));document.body.append(el);return el.querySelectorAll('.pg').length}
 """

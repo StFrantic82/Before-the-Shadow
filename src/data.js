@@ -16,7 +16,7 @@ const DECKS={
   ['twins',c('Elladan & Elrohir, Sons of Elrond','char',1,'CC',[{op:'fightAdj'}])],
   ['friends',c("Strider's Friends",'char',1,'I',[{op:'gain',g:{I:1,R:1},if:['colonie']}])],
   ['sword',c("Ranger's Sword",'item',1,'C',[{op:'gain',g:{C:2},if:['sauvage']}]),2],
-  ['barahir',c('Ring of Barahir','item',1,'I',[{op:'cleanRing'}])],
+  ['barahir',c('Ring of Barahir','item',1,'I',[{op:'cleanRing',n:2,if:['fort']}])],
   ['narsil',c('The Sword that was Broken','item',1,'R',[{op:'gain',g:{C:3},to:'big',g2:{C:5},if2:['eye']}])],
   ['athelas',c('Athelas','item',1,'S',[{op:'athelas'}]),2],
   ['foresight',c('Foresight of the Dúnedain','event',1,'I',[{op:'face',act:'bottom'}])]],
@@ -24,7 +24,7 @@ const DECKS={
   ['h',c('Gandalf the Grey','hero',2,'ISS',[{op:'purge',from:'any'},{op:'gain',g:{S:1,C:1}}])],
   ['counsel',c('Counsel of the Wise','event',1,'S',[{op:'thrDisc',n:1}]),2],
   ['radagast',c('Quickbeam, the Ent','char',1,'V',[{op:'heal',n:2},{op:'purge',if:['foret']}])],
-  ['gwaihir',c('Gwaihir the Windlord','char',3,'V',[{op:'tele'}])],
+  ['gwaihir',c('Gwaihir the Windlord','char',3,'V',[{op:'tele',nf:1}])],
   ['glamdring',c('Glamdring, Foe-hammer','item',1,'CC',[{op:'gain',g:{C:4},to:'orc'}])],
   ['narya',c('Narya, the Ring of Fire','item',1,'R',[{op:'recDisc',n:1}])],
   ['staff',c('Staff of the Wizard','item',1,'S',[{op:'defeat',n:1,range:1,only:'orc'}])],
@@ -116,7 +116,8 @@ const SH={
  refugees:{t:'thr',sc:4,where:'bourg',cost:'CIV',n:['Le Bourg en péril','Woodmen-town in Peril','Il Villaggio in pericolo']},
  waters:{t:'thr',sc:4,where:'iris',cost:'SSV',n:['Eaux souillées des Iris','Fouled Waters of the Gladden','Acque contaminate degli Iris']},
  roads:{t:'thr',sc:4,where:'route',cost:'CCV',n:['Ténèbres sur la Vieille Route','Darkness on the Old Road','Tenebre sulla Vecchia Strada']}};
-const SN=k=>SH[k].n[LI()];
+// noms de cartes : toujours en anglais
+const SN=k=>SH[k].n[1];
 const SHT={mov:["Mouvement de l'Ombre",'Shadow Move',"Movimento dell'Ombra"],tre:['Traîtrise','Treachery','Tradimento'],thr:['Menace','Threat','Minaccia'],ene:['Ennemi','Enemy','Nemico']};
 const SHART={move:'sh_move',ambush:'sh_ambush',breath:'sh_whisper',doubt:'sh_tempt',call:'sh_tempt',scouts:'sh_orcs',rider:'sh_whisper',hunters:'sh_orcs',ford:'sh_raid',road:'sh_orcs',garrison:'sh_captain',wolves:'sh_raid',crossing:'sh_orcs',descent:'sh_raid',nest:'sh_spiders',brood:'sh_spiders',webs:'sh_spiders',troll:'sh_captain',whisper:'sh_move',sorcery:'sh_move',lost:'sh_dark',spies:'sh_whisper',despair:'sh_despair',nine:'sh_whisper',weary:'sh_tired',sting:'sh_spiders',tracks:'sh_ambush',spy:'sh_treason',rhos:'sh_radagast',refugees:'sh_raid',waters:'sh_dark',roads:'sh_dark',rumours:'sh_hoard'};
 

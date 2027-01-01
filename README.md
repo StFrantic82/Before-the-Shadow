@@ -15,14 +15,22 @@ Ouvre `index.html` dans un navigateur, ou utilise le lien GitHub Pages ci-dessus
 - Langues : français, anglais, italien (drapeaux sur l'accueil).
 - Un tutoriel guidé est disponible depuis l'accueil ; le bouton « ? » le relance en partie.
 - **Jouer en ligne** : un joueur crée la partie et donne le code (ou le lien) aux autres, chacun joue sur son écran, sans compte. Connexion directe entre navigateurs (PeerJS) ; l'hôte garde sa page ouverte. Après une coupure, « Jouer en ligne » propose de reprendre.
-- L'accueil donne aussi accès aux règles, à la liste des cartes, au print and play (PDF A4) et aux statistiques (gardées dans le navigateur).
+- L'accueil donne aussi accès aux règles, à la liste des cartes, au print and play (PDF A4) et aux statistiques.
+- Une partie locale interrompue se reprend depuis l'accueil.
+- **Statistiques** : parties terminées enregistrées dans le navigateur (décompte, cartes jouées, journal, export et import), simulateur de parties entre IA, et analyse de chaque deck héros : répartition de la gloire, stratégies, valeur des cartes.
+
+## Un tour
+
+1. **Actions** : jouer ses cartes, se déplacer, agir, dans l'ordre voulu. Les cartes Ombre attendent face cachée devant soi ; certains effets permettent de les regarder ou de les défausser.
+2. **Repos** : défausser ses cartes jouées (2 💍 ou plus : 1 Corruption), repiocher, subir les blessures.
+3. **Ombre** : révéler et résoudre ses cartes Ombre, puis en poser de nouvelles selon les 💍 utilisés.
 
 ## Contenu du prototype
 
 - **Icônes** : ⚔️ Combat, 👑 Influence, 📜 Sagesse, 🌿 Vigilance (passive), 💍 Anneau (n'importe quelle icône).
 - **Decks Alliés** : Béornides, Elfes sylvains, Galadhrim, Hommes des Bois, Hommes du Lac et de Dale, Fondcombe, Dúnedain (8 cartes et 6 illustrations chacun, coût en Influence, chaque carte rapporte 1 à 3 gloire).
-- **Héros** : boîte de base Aragorn ●○○, Legolas ●○○, Éowyn ●●○, Boromir ●●○, Bilbo ●●○, Gandalf ●●● ; extension Moria Gimli ●●○ et Galadriel ●●● ; extension Rohan Saroumane ●●●. Chaque deck compte 12 cartes et 10 illustrations, dont 1 carte qui reste en jeu.
-- **Deck Ombre** : 12 cartes communes à tous les scénarios (4 illustrations ×3) + 20 cartes propres au scénario (5 illustrations ×3, 1 boss, 4 Menaces uniques) + 4 à 6 Mouvements de l'Ombre, les mêmes à 2, 3 et 4 joueurs.
+- **Héros** : boîte de base Aragorn ●○○, Legolas ●○○, Éowyn ●●○, Boromir ●●○, Bilbo ●●○, Gandalf ●●● ; extension Moria Gimli ●●○ et Galadriel ●●● ; extension Rohan Saruman ●●●. Chaque deck compte 12 cartes et 10 illustrations, dont 1 carte qui reste en jeu.
+- **Deck Ombre** : 12 cartes communes à tous les scénarios (4 illustrations ×3) + 20 cartes propres au scénario (5 illustrations ×3, 1 boss, 4 Menaces uniques) + 4 à 8 Mouvements de l'Ombre, les mêmes à 2, 3 et 4 joueurs.
 - **Cartes Rencontre** : un seul deck de 24 cartes pour tous les scénarios. 3 sont visibles dans les encoches en bas du plateau ; un héros les résout depuis n'importe quel lieu du type indiqué, puis glisse la carte sous son plateau (1, 2, 4 ou 6 gloire).
 - **Illustrations** : 178 dans la boîte de base. Une partie vient des images fournies par l'auteur du projet, le reste est peint par `src/art/` dans le même style.
 - **Ennemis** : orques (cubes rouges), araignées (cubes noirs), Nazgûl, Troll des collines, Capitaine de Dol Guldur.
@@ -30,7 +38,9 @@ Ouvre `index.html` dans un navigateur, ou utilise le lien GitHub Pages ci-dessus
 
 ## Sources
 
-`python3 src/pnp.py` refait les PDF print and play, `node src/sim.js 200` simule des parties entre IA pour l'équilibrage. `src/peer.js` est PeerJS 1.5.5 (licence MIT).
+`python3 src/pnp.py` refait les PDF print and play, `node src/sim.js 4 3 200 fast 0 sortie.json` simule 200 parties du scénario 4 à 3 joueurs entre IA. `src/peer.js` est PeerJS 1.5.5 (licence MIT).
+
+**IA** (`src/ai.js`) : à chaque tour, elle essaie des tours entiers sur des copies de la partie où tout ce qu'elle ne voit pas est retiré au sort, puis garde le mieux noté par un petit réseau de neurones (`src/netw.js`). Ce réseau est entraîné par `src/gen.js` (parties entre IA) et `src/train.py`. L'IA n'a accès à aucune carte cachée.
 
 Le dossier `src/` contient les sources du moteur (`data.js`, `engine.js`, `text.js`, `ui.js`) ; `python3 src/build.py` reconstruit `index.html` à partir de `head.html`, `tail.html` et de ces fichiers.
 
