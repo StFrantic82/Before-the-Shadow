@@ -44,7 +44,7 @@ function renderMap(){const p=P(),human=!p.ai;
  $('map').querySelectorAll('.loc').forEach(g=>{const go=()=>{const l=g.dataset.l;if(reach.includes(l)&&l!==P().loc)travel(l);else if(!isDot(l)){G.sel=l;renderHere()}};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
 
 const RSLOT={beorn:{x:300,y:2,o:'top left'},thranduil:{x:808,y:158,o:'top right'},lorien:{x:22,y:380,o:'bottom left'}};
-function recSlots(){const X=T();return Object.keys(RECLOC).map(l=>{const d=RECLOC[l],deck=G.rec[d],S=RSLOT[l];return `<div class="mslot" style="left:${S.x/10}%;top:${S.y/6.5}%;--o:${S.o}" title="${esc(RECNAME[d][LI()]+' · '+LN(l)+' · '+deck.length+' '+X.cardsW)}"><div class="mh">${RECSYM[d]} ${deck.length}</div>${deck.length?cardHTML(deck[0],''):'<div class="mempty">—</div>'}</div>`}).join('')}
+function recSlots(){const X=T();return Object.keys(RECLOC).map(l=>{const d=RECLOC[l],deck=G.rec[d],S=RSLOT[l];return `<div class="mslot" style="left:${S.x/10}%;top:${S.y/6.5}%;--o:${S.o}" title="${esc(RECNAME[d][LI()]+' · '+LN(l)+' · '+deck.length+' '+X.cardsW)}">${deck.length?cardHTML(deck[0],''):'<div class="mempty">—</div>'}</div>`}).join('')}
 function recRow(){const X=T();return `<div class="recrow">${Object.keys(RECLOC).map(l=>{const d=RECLOC[l],deck=G.rec[d];return `<div class="recslot"><div class="rech">${RECSYM[d]} <b>${esc(RECNAME[d][LI()])}</b><br><span class="note">${esc(LN(l))} · ${deck.length} ${esc(X.cardsW)}</span></div>${deck.length?cardHTML(deck[0],''):`<p class="note">—</p>`}</div>`}).join('')}</div>`}
 function locInfo(l){const X=T(),out=[];const c=cubesAt(l);
  if(c.r)out.push(`<p>🟥 ${c.r} ${esc(X.orcsW)}</p>`);if(c.b)out.push(`<p>⬛ ${c.b} ${esc(X.blkW)}</p>`);
