@@ -16,19 +16,20 @@ const corruptCount=p=>[...p.hand,...p.deck,...p.discard,...p.played].filter(c=>c
 const handSize=p=>4+(p.tr.end>=1)+(p.tr.end>=2);
 const PN=p=>p.name;
 const isFort=l=>!isDot(l)&&LOCS[l].cat==='fort';
-const locOk=(l,cond)=>cond.some(t=>t==='fort'?isFort(l):t==='alone'?!G.players.some(q=>q!==P()&&q.loc===l):t==='life2'?P().hp<=2:t==='e3'?enemyCount(l)>=3:t==='hero2'?G.players.some(q=>q!==P()&&q.loc===l):t==='noCorHand'?!P().hand.some(c=>c.k==='cor'):t==='playedChar'?P().played.filter(c=>CARDS[c.k].ty==='char').length>=2:hasT(l,t));
+const locOk=(l,cond)=>cond.some(t=>t==='fort'?isFort(l):t==='alone'?!G.players.some(q=>q!==P()&&q.loc===l):t==='life2'?P().hp<=2:t==='e3'?enemyCount(l)>=3:t==='hero2'?G.players.some(q=>q!==P()&&q.loc===l):t==='eye'?G.players[G.eye]===P():t==='noCorHand'?!P().hand.some(c=>c.k==='cor'):t==='playedChar'?P().played.filter(c=>CARDS[c.k].ty==='char').length>=2:hasT(l,t));
 const cubesAt=l=>G.cubes[l]||{r:0,b:0};
 const enemyCount=l=>{const c=cubesAt(l);return c.r+c.b+G.naz.filter(x=>x===l).length+(G.chief===l?1:0)+G.trolls.filter(x=>x===l).length};
 const foesAt=l=>enemyCount(l)>0;
 const thrIn=k=>G.threats.some(t=>t.k===k);
 const addCor=(p,why)=>{p.discard.push(mk('cor'));if(G){G.corSrc=G.corSrc||{};G.corSrc[why||'?']=(G.corSrc[why||'?']||0)+1}};
-const ritMax=()=>({2:10,3:11,4:12})[G.players.length];
-const thrNeed=()=>G.players.length+1;
+const BAL={2:{m:4,r:12,t:4},3:{m:3,r:12,t:4},4:{m:3,r:12,t:4}}; // Mouvements de l'Ombre, cases du Rituel, Menaces pour ouvrir l'Assaut
+const ritMax=()=>BAL[G.players.length].r;
+const thrNeed=()=>BAL[G.players.length].t;
 const nazMax=()=>3;
 const glory=p=>score(p).total;
 
 function newGame(seats){
- const np=seats.length,moves={2:5,3:3,4:2}[np];
+ const np=seats.length,moves=BAL[np].m;
  const sh=[];for(const k in SH){if(k==='move')continue;for(let i=0;i<(SH[k].x||1);i++)sh.push(k)}for(let i=0;i<moves;i++)sh.push('move');
  const sec=shuffle(SECRETS.map(s=>s.k));
  G={lang:LANG,v:8,ev:[],evq:[],players:seats.map((s,i)=>({name:s.name||HEROES[s.hero].n,hero:s.hero,ai:s.ai,col:s.col??i,loc:'gue',hp:HEROES[s.hero].hp,deck:starter(s.hero),hand:[],discard:[],played:[],gone:[],face:[],stars:0,cu:{voy:0,end:0,her:0},mk:{},tr:{voy:0,end:0,her:0},per:0,trophies:0,enc:[],naz:0,chief:0,troll:0,thrDone:0,recDone:0,ritDone:0,steps:0,seen:['gue'],secret:sec[i],nazDone:0,decisive:0})),
@@ -65,11 +66,11 @@ function resolveShadow(k,done){const p=P(),S=SH[k],X=T(),title=SHT[S.t][LI()];
  fin()}
 function applyTre(k,done){const p=P(),X=T();
  if(k==='ambush'){if(!p.hand.length)return done();return pickHand(X.ambushT,p.hand,c=>{p.hand=p.hand.filter(x=>x!==c);p.discard.push(c);log('discards',{p:PN(p),c:CN(c.k)});done()})}
- if(k==='spies'){const n=drawShadow();if(n)p.face.push(n);log('spies',{p:PN(p)});return done()}
+ if(k==='spies'){for(let i=0;i<(G.players[G.eye]===p?2:1);i++){const n=drawShadow();if(n)p.face.push(n)}log('spies',{p:PN(p)});return done()}
  if(k==='lost'){const ns=ADJ[p.loc].flatMap(x=>isDot(x)?ADJ[x].filter(y=>y!==p.loc):[x]).filter(x=>!isDot(x)&&hasT(x,'foret')&&x!==p.loc);const c=[...new Set(ns)].sort((a,b)=>enemyCount(b)-enemyCount(a));const m=c.length?enemyCount(c[0]):0,b=c.filter(x=>enemyCount(x)===m);if(!b.length)return done();const go=x=>{p.loc=x;log('lostL',{p:PN(p),l:LN(x)});done()};if(b.length===1)return go(b[0]);return modal(SN(k),'',b.map(x=>({l:LN(x),s:locValue(x),f:()=>go(x)})))}
  if(k==='weary'){const c=[...p.hand].filter(c=>CARDS[c.k].m>0).sort((a,b)=>CARDS[b.k].m-CARDS[a.k].m||cardVal(a)-cardVal(b));if(!c.length)return done();const b=c.filter(x=>CARDS[x.k].m===CARDS[c[0].k].m);return pickHand(SN(k),b,x=>{p.hand=p.hand.filter(y=>y!==x);p.discard.push(x);log('discards',{p:PN(p),c:CN(x.k)});done()})}
- if(k==='breath'){wound(p,G.naz.includes(p.loc)?3:2);return done()}
- if(k==='doubt'||k==='sorcery'){addCor(p,'tre');log('takeCor',{p:PN(p)});if(k==='sorcery')wound(p,1);return done()}
+ if(k==='breath'){wound(p,G.naz.includes(p.loc)||G.players[G.eye]===p?3:2);return done()}
+ if(k==='doubt'||k==='sorcery'){addCor(p,'tre');log('takeCor',{p:PN(p)});if(k==='sorcery')wound(p,G.players[G.eye]===p?2:1);return done()}
  if(k==='whisper'){ritUp();log('ritUp',{n:G.rit});checkEnd();return done()}
  if(k==='call'){const rs=p.hand.filter(c=>CARDS[c.k].i.includes('R'));let i=0;const nx=()=>{if(i>=rs.length)return done();const c=rs[i++];
    modal(X.callT,`<p>${fmt(X.callTx,{c:esc(CN(c.k))})}</p>`,[{l:X.takeCorB,s:c.k==='cor'?9:CARDS[c.k].hero?5:1,f:()=>{addCor(p,'call');log('takeCor',{p:PN(p)});nx()}},{l:fmt(X.discardB,{c:CN(c.k)}),s:c.k==='cor'?0:3,f:()=>{p.hand=p.hand.filter(x=>x!==c);p.discard.push(c);nx()}}])};return nx()}
@@ -79,7 +80,7 @@ function applyTre(k,done){const p=P(),X=T();
  done()}
 function applyEne(k){const p=P();
  for(const[l,c,n]of SH[k].put||[])addCubes(l,c,n);
- if(k==='hunters')addCubes(p.loc,'r',2);
+ if(k==='hunters')addCubes(G.players[G.eye].loc,'r',2);
  if(k==='scouts'){addCubes(p.loc,'r',1);for(const a of neighLocs(p.loc))addCubes(a,'r',1)}
  if(k==='rider'){if(G.naz.length<nazMax()){G.naz.push('dolguldur');log('nazIn')}}
  if(k==='troll'){const l='monts';G.trolls.push(l);G.trollHp=G.trollHp||{};G.trollHp[l]=5;log('trollIn',{l:LN(l)})}}

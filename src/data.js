@@ -17,7 +17,7 @@ const DECKS={
   ['sword',c("Ranger's Sword",'item',1,'C',[{op:'gain',g:{C:2},if:['sauvage']}])],
   ['evenstar',c('The Evenstar','item',1,'S',[{op:'gain',g:{S:2},if:['fort','sanctuaire']}])],
   ['barahir',c('Ring of Barahir','item',1,'I',[{op:'cleanRing'}])],
-  ['narsil',c('The Sword that was Broken','item',1,'R',[{op:'gain',g:{C:3},to:'big'}])],
+  ['narsil',c('The Sword that was Broken','item',1,'R',[{op:'gain',g:{C:3},to:'big',g2:{C:5},if2:['eye']}])],
   ['athelas',c('Athelas','item',1,'S',[{op:'athelas'}])],
   ['path',c('Hidden Path','event',3,'',[{op:'mv',n:4,if:['passage']}]),2],
   ['trail',c('On the Trail','event',2,'V',[{op:'mv',n:3,if:['sauvage']}])],
@@ -35,7 +35,7 @@ const DECKS={
   ['leaf',c('Longbottom Leaf','item',1,'I',[{op:'heal',n:1},{op:'draw',n:1}])],
   ['fireworks',c('Fireworks','event',1,'S',[{op:'draw',n:2}]),2],
   ['pilgrim',c('The Grey Pilgrim','event',2,'',[{op:'mv',n:3,if:['colonie','sanctuaire']}]),2],
-  ['secretfire',c('Servant of the Secret Fire','event',0,'',[{op:'noWound'}])],
+  ['secretfire',c('Servant of the Secret Fire','event',0,'',[{op:'noWound'},{op:'draw',n:2,if:['eye']}])],
   ['counsel',c('Counsel of the Wise','event',1,'S',[{op:'thrDisc',n:1}])],
   ['archives',c('The Archives of Minas Tirith','event',1,'R',[{op:'top',n:3}])]],
  legolas:[
@@ -52,7 +52,7 @@ const DECKS={
   ['light',c('Light Step','event',3,'',[{op:'mv',n:4,if:['foret']}])],
   ['hunt',c('Hunt in the Woods','event',2,'',[{op:'defeat',n:2,range:0,n2:3,if2:['foret']}])],
   ['feast',c('Feast in the Forest','event',1,'',[{op:'heal',n:2},{op:'push',n:'orcs'}])],
-  ['longshot',c('Long Shot','event',1,'V',[{op:'defeat',n:1,range:2}])]],
+  ['longshot',c('Long Shot','event',1,'V',[{op:'defeat',n:1,range:2,n2:2,if2:['eye']}])]],
  eowyn:[
   ['h',c('Éowyn, Shieldmaiden of Rohan','hero',3,'CIV',[{op:'mv',n:2},{op:'gain',g:{C:1},g2:{C:2},if2:['alone']}])],
   ['riders',c('Riders of the Mark','char',3,'C',[{op:'mv',n:3,if:['sauvage']},{op:'gain',g:{C:1},if:['sauvage']}]),2],
@@ -64,7 +64,7 @@ const DECKS={
   ['swordr',c('Sword of Rohan','item',1,'C',[{op:'gain',g:{C:3},to:'big'},{op:'draw',n:1}])],
   ['horn',c('Horn of Eorl','item',1,'R',[{op:'push',n:'orcs'},{op:'gain',g:{R:1}}])],
   ['simbel',c('Simbelmynë','item',1,'S',[{op:'heal',n:2,n2:3,if2:['alone']}])],
-  ['dernhelm',c('Dernhelm','event',2,'',[{op:'face',act:'discard',ty:'tre'}])],
+  ['dernhelm',c('Dernhelm','event',2,'',[{op:'face',act:'discard',ty:'tre'},{op:'draw',n:1,if:['eye']}])],
   ['grima',c("Gríma's Whispers",'event',1,'R',[{op:'draw',n:3},{op:'discard',n:2},{op:'cor',n:1,if:['noCorHand']}])],
   ['noman',c('I Am No Man!','event',0,'C',[{op:'gain',g:{C:4},to:'big'}])],
   ['courage',c('Courage of the Eorlingas','event',1,'I',[{op:'gain',g:{C:3},if:['life2']},{op:'heal',n:1,if:['life2']}])]],
@@ -80,7 +80,7 @@ const DECKS={
   ['gold',c('Gold of Erebor','item',1,'R',[{op:'recFree'},{op:'cor',n:1}])],
   ['map',c("Thrór's Map",'item',1,'R',[{op:'recTop'},{op:'draw',n:1}])],
   ['stand',c('Last Stand','event',1,'',[{op:'defeat',n:1,range:0,n2:2,if2:['e3']}])],
-  ['stubborn',c('Dwarven Stubbornness','event',0,'',[{op:'minLife'}])],
+  ['stubborn',c('Dwarven Stubbornness','event',0,'',[{op:'minLife'},{op:'gain',g:{C:2},if:['eye']}])],
   ['baruk',c('Baruk Khazâd!','event',1,'',[{op:'gain',g:{C:2},g2:{C:4},if2:['hero2']}])],
   ['march',c('March of the Iron Hills','event',3,'',[{op:'mv',n:4,if:['montagne','passage']}])]]};
 const REC={
@@ -204,7 +204,7 @@ const pc=p=>PCOL[p.col??G.players.indexOf(p)][0];
 
 // noms des 3 pistes, imprimés en italique sur le plateau de chaque héros
 const LORE={aragorn:{voy:["Leçons d'Elrond",'Lessons of Elrond','Lezioni di Elrond'],end:['Endurance du Rôdeur',"The Ranger's Endurance",'Resistenza del Ramingo'],her:["Héritier d'Isildur",'Heir of Isildur','Erede di Isildur']},
- gandalf:{voy:['Glamdring au poing','Glamdring in Hand','Glamdring in pugno'],end:['Marche du Pèlerin gris',"The Grey Pilgrim's Road",'Cammino del Grigio Pellegrino'],her:['Serviteur du Feu Secret','Servant of the Secret Fire','Servitore del Fuoco Segreto']},
+ gandalf:{voy:['Flamme d’Anor','Flame of Anor','Fiamma di Anor'],end:['Marche du Pèlerin gris',"The Grey Pilgrim's Road",'Cammino del Grigio Pellegrino'],her:['Serviteur du Feu Secret','Servant of the Secret Fire','Servitore del Fuoco Segreto']},
  legolas:{voy:['Fils de Thranduil','Son of Thranduil','Figlio di Thranduil'],end:['Sens des Elfes','Senses of the Elves','Sensi degli Elfi'],her:['Archer de Mirkwood','Archer of Mirkwood','Arciere di Bosco Atro']},
  eowyn:{voy:['Conseils de Théoden','Counsels of Théoden','Consigli di Théoden'],end:["Fille d'Eorl",'Daughter of Eorl','Figlia di Eorl'],her:['Vierge au bouclier','Shieldmaiden','Fanciulla dello scudo']},
  gimli:{voy:['Longues routes','Long Roads','Lunghe strade'],end:['Robustesse des Nains','Hardiness of the Dwarves','Tempra dei Nani'],her:["Porte-hache d'Erebor",'Axe-bearer of Erebor','Portatore d’ascia di Erebor']}};

@@ -22,8 +22,6 @@ window.__pnp=lang=>{LANG=lang;const X=PX(),S=T(),i=LI(),t=(a,b,c)=>[a,b,c][i];
  demo(()=>{while(G.players.length<4)G.players.push({...G.players[0]});G.phase='shadow';G.turn=freshTurn();G.corrupt=[];G.rit=0;G.rec={beo:[],elf:[],gal:[]};G.shadow=[];G.shDiscard=[];G.blocks={};G.chief=null;G.round=1;G.players.forEach(p=>p.loc='none');
   renderMap();const sv=document.querySelector('#map svg').cloneNode(true);sv.querySelectorAll('.loc').forEach(g=>{});
   document.getElementById('map').innerHTML='';
-  // dernière case selon le nombre de joueurs
-  sv.querySelectorAll('text').forEach(e=>{const v=e.textContent.trim(),x=+e.getAttribute('x');if(x>940&&(v==='10'||v==='11'||v==='☠')){e.setAttribute('font-size','10');e.textContent='☠ '+({10:2,11:3}[v]||4)+t(' j.',' pl.',' g.')}});
   // étiquette R0 du Rituel : inutile à l'impression
   [...sv.querySelectorAll('[data-tip]')].filter(g=>/^R0$/.test(g.textContent.trim())).forEach(g=>g.remove());
   const sl=Object.values(RSLOT).map(s=>`<rect x="${s.x}" y="${s.y}" width="${s.sh?SHW:SLW}" height="${s.sh?SHH:SLH}" rx="4" fill="#f7f0de" fill-opacity=".8" stroke="#8b6a3e" stroke-width="1.5" stroke-dasharray="5 3"/>`).join('');
