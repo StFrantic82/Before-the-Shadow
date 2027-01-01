@@ -178,7 +178,7 @@ function mapBG(){if(BGC[LANG])return BGC[LANG];
  <text x="292" y="36" font-size="13" font-style="italic" transform="rotate(68 292 36)" letter-spacing="3">${esc(L[3])}</text>
  <text x="60" y="520" font-size="12" letter-spacing="4" transform="rotate(-90 60 520)">${esc(L[1]).toUpperCase()}</text>
  <text x="158" y="398" font-size="11" font-style="italic" letter-spacing="1.5" text-anchor="middle">${esc(L[0])}</text>
- <text x="770" y="472" font-size="26" letter-spacing="8" text-anchor="middle" fill="#2f3a20" opacity=".8" stroke="#e6d4a6" stroke-width="4" paint-order="stroke">${esc(L[2]).toUpperCase()}</text>
+ <text x="800" y="472" font-size="24" letter-spacing="6" text-anchor="middle" fill="#2f3a20" opacity=".8" stroke="#e6d4a6" stroke-width="4" paint-order="stroke">${esc(L[2]).toUpperCase()}</text>
  <text x="378" y="560" font-size="10" font-style="italic" text-anchor="end" fill="#e8d6b0">${esc(L[4])}</text></g>`;
  // rose des vents
  g+=`<g transform="translate(948 596)" stroke="#3b2a16" stroke-width="1"><circle r="24" fill="#e6d4a6" fill-opacity=".85"/><circle r="17" fill="none" stroke-width=".6"/><path d="M0 -30L5 0L0 30L-5 0Z" fill="#8e2a2a"/><path d="M-30 0L0 -5L30 0L0 5Z" fill="#d8c79c"/><text y="-33" font-size="10" text-anchor="middle" fill="#3b2a16" stroke="none" font-family="Cinzel">N</text></g>`;

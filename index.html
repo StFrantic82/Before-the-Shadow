@@ -33,6 +33,12 @@ table.sc{border-collapse:collapse;margin:8px 0;font-size:14px}table.sc td,table.
 
 #handbox .cards{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;padding-bottom:8px;scroll-snap-type:x proximity;scrollbar-width:thin}
 #handbox .cards>.card{flex:0 0 150px;scroll-snap-align:start}
+
+.recrow{display:flex;gap:10px;justify-content:space-around;align-items:flex-start;margin-top:10px;padding-top:8px;border-top:1px solid var(--rule)}
+.recslot{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;position:relative}
+.recslot .rech{font-size:13px;line-height:1.25}
+.recslot .card{zoom:.62;transition:transform .18s ease;transform-origin:bottom center;cursor:zoom-in}
+.recslot:hover .card,.recslot:focus-within .card{transform:scale(1.75);z-index:20;position:relative;box-shadow:0 10px 30px #0008}
 </style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.2 -0.25"/></filter></svg>
@@ -197,7 +203,7 @@ fr:{cred:"Un jeu de <b>Simone Luciani</b> &amp; <b>Matthieu Verdier</b><br>2 à 
  intro:"En 2951 du Troisième Âge, trois Nazgûl réoccupent Dol Guldur et le Nécromancien prépare un Rituel. Le Conseil Blanc hésite. Tu incarnes un héros face à un à trois héros menés par l'IA. Contenez ensemble le Rituel et lancez l'Assaut du Conseil Blanc : si l'Assaut réussit, le plus glorieux l'emporte ; si le Rituel s'achève, tout le monde perd.",
  you:'Ton héros',ally:'Héros IA',name:'Ton nom',np:'Joueurs',start:'Commencer',tutoB:'Tutoriel (Aragorn contre une IA)',resume:'Reprendre la partie',rulesT:'Règles en bref',log:'Chronique',home:'Accueil',newGame:'Nouvelle partie',ai:'IA',ext:'extension Moria',next:'Suivant',prev:'Précédent',quit:'Quitter le tutoriel',dupT:'Héros en double',dupM:'Chaque joueur doit choisir un héros différent.',ok:'OK',
  scenT:"L'Ombre de Dol Guldur",scenTx:"Dessein : le Rituel du Nécromancien avance à chaque Mouvement de l'Ombre ; plein, tout le monde perd. Objectif final : l'Assaut du Conseil Blanc, en 3 étapes ; il s'ouvre après 3 Menaces résolues (4 à 3 joueurs, 5 à 4) ou au 5e Mouvement de l'Ombre ; chacun peut verser ses icônes dans une étape. Les ennemis rapportent de la gloire, les Menaces et le scénario des étoiles.",
- map:'Carte',mapNote:'Survole un lieu pour le détail ; clique pour voir ou te déplacer.',here:'Ici',back:'Retour',nothing:'Rien de particulier.',noAct:'Aucune action possible ici.',cost:'Coût',pay:'Faire',
+ map:'Carte',cardsW:'cartes',mapNote:'Survole un lieu pour le détail ; clique pour voir ou te déplacer.',here:'Ici',back:'Retour',nothing:'Rien de particulier.',noAct:'Aucune action possible ici.',cost:'Coût',pay:'Faire',
  hand:'Ta main',played:'Cartes jouées ce tour',faceDown:'Cartes Ombre face cachée',hidden:'Main cachée',handOf:'{p} a {n} cartes en main.',oneUse:"Chaque carte sert une fois : son mouvement, ses icônes ou son effet. La 🌿 ne paie jamais : elle protège tant que la carte reste en main.",
  mvt:'Mvt',icons:'Icônes',effect:'Effet',endTurn:'Fin du tour',move:'Mouvement',think:"L'IA réfléchit…",board:'Plateau du héros',star:'étoile',stars:'étoiles',gloryW:'gloire',hpL:'Vie',deckN:'Deck',discard:'défausse',gone:'retirées',cors:'Corruption',trophies:'Trophées',secret:'Mission secrète',secretHid:'cachée',over:'Fin de partie',lostM:"L'Ombre l'emporte : tout le monde a perdu.",winBy:'{p} est le héros le plus glorieux !',round:'Manche',shDeck:'Deck Ombre',
  ritual:'Rituel',assault:'Assaut',closed:'fermé',openS:'étape {n}/3',nazL:'Nazgûl',threatsL:'Menaces',side:'à côté du plateau',sorc:'Sorcellerie',
@@ -221,7 +227,7 @@ en:{cred:"A game by <b>Simone Luciani</b> &amp; <b>Matthieu Verdier</b><br>2–4
  intro:"In 2951 of the Third Age, three Nazgûl reoccupy Dol Guldur and the Necromancer prepares a Ritual. The White Council hesitates. You play a hero against one to three AI heroes. Together, hold back the Ritual and launch the White Council's Assault: if the Assault succeeds, the most glorious hero wins; if the Ritual is completed, everyone loses.",
  you:'Your hero',ally:'AI hero',name:'Your name',np:'Players',start:'Start',tutoB:'Tutorial (Aragorn against an AI)',resume:'Resume game',rulesT:'Rules in brief',log:'Chronicle',home:'Home',newGame:'New game',ai:'AI',ext:'Moria expansion',next:'Next',prev:'Previous',quit:'Quit tutorial',dupT:'Duplicate heroes',dupM:'Each player must choose a different hero.',ok:'OK',
  scenT:'The Shadow of Dol Guldur',scenTx:"Scheme: the Necromancer's Ritual advances with each Shadow Move; when full, everyone loses. Final objective: the White Council's Assault, in 3 steps; it opens after 3 Threats are resolved (4 with 3 players, 5 with 4) or at the 5th Shadow Move; anyone may pour icons into a step. Enemies give glory; Threats and the scenario give stars.",
- map:'Map',mapNote:'Hover a location for details; click to view it or travel.',here:'Here',back:'Back',nothing:'Nothing special.',noAct:'No action possible here.',cost:'Cost',pay:'Do',
+ map:'Map',cardsW:'cards',mapNote:'Hover a location for details; click to view it or travel.',here:'Here',back:'Back',nothing:'Nothing special.',noAct:'No action possible here.',cost:'Cost',pay:'Do',
  hand:'Your hand',played:'Cards played this turn',faceDown:'Face-down Shadow cards',hidden:'Hidden hand',handOf:'{p} holds {n} cards.',oneUse:'Each card is used once: its movement, its icons or its effect. 🌿 never pays: it protects while the card stays in hand.',
  mvt:'Move',icons:'Icons',effect:'Effect',endTurn:'End turn',move:'Movement',think:'The AI is thinking…',board:'Hero board',star:'star',stars:'stars',gloryW:'glory',hpL:'Life',deckN:'Deck',discard:'discard',gone:'removed',cors:'Corruption',trophies:'Trophies',secret:'Secret mission',secretHid:'hidden',over:'Game over',lostM:'The Shadow prevails: everyone has lost.',winBy:'{p} is the most glorious hero!',round:'Round',shDeck:'Shadow deck',
  ritual:'Ritual',assault:'Assault',closed:'closed',openS:'step {n}/3',nazL:'Nazgûl',threatsL:'Threats',side:'beside the board',sorc:'Sorcery',
@@ -245,7 +251,7 @@ it:{cred:"Un gioco di <b>Simone Luciani</b> &amp; <b>Matthieu Verdier</b><br>2�
  intro:"Nel 2951 della Terza Era, tre Nazgûl rioccupano Dol Guldur e il Negromante prepara un Rituale. Il Bianco Consiglio esita. Interpreti un eroe contro da uno a tre eroi guidati dall'IA. Insieme contenete il Rituale e lanciate l'Assalto del Bianco Consiglio: se l'Assalto riesce, vince l'eroe più glorioso; se il Rituale si compie, perdono tutti.",
  you:'Il tuo eroe',ally:'Eroe IA',name:'Il tuo nome',np:'Giocatori',start:'Inizia',tutoB:'Tutorial (Aragorn contro un\'IA)',resume:'Riprendi la partita',rulesT:'Regole in breve',log:'Cronaca',home:'Home',newGame:'Nuova partita',ai:'IA',ext:'espansione Moria',next:'Avanti',prev:'Indietro',quit:'Esci dal tutorial',dupT:'Eroi doppi',dupM:'Ogni giocatore deve scegliere un eroe diverso.',ok:'OK',
  scenT:"L'Ombra di Dol Guldur",scenTx:"Disegno: il Rituale del Negromante avanza a ogni Movimento dell'Ombra; quando è pieno, perdono tutti. Obiettivo finale: l'Assalto del Bianco Consiglio, in 3 tappe; si apre dopo 3 Minacce risolte (4 con 3 giocatori, 5 con 4) o al 5° Movimento dell'Ombra; chiunque può versare icone in una tappa. I nemici danno gloria; le Minacce e lo scenario danno stelle.",
- map:'Mappa',mapNote:'Passa su un luogo per i dettagli; clicca per vederlo o spostarti.',here:'Qui',back:'Indietro',nothing:'Niente di particolare.',noAct:'Nessuna azione possibile qui.',cost:'Costo',pay:'Fai',
+ map:'Mappa',cardsW:'carte',mapNote:'Passa su un luogo per i dettagli; clicca per vederlo o spostarti.',here:'Qui',back:'Indietro',nothing:'Niente di particolare.',noAct:'Nessuna azione possibile qui.',cost:'Costo',pay:'Fai',
  hand:'La tua mano',played:'Carte giocate in questo turno',faceDown:'Carte Ombra coperte',hidden:'Mano nascosta',handOf:'{p} ha {n} carte in mano.',oneUse:'Ogni carta si usa una volta: movimento, icone o effetto. La 🌿 non paga mai: protegge finché la carta resta in mano.',
  mvt:'Mov',icons:'Icone',effect:'Effetto',endTurn:'Fine turno',move:'Movimento',think:"L'IA riflette…",board:"Plancia dell'eroe",star:'stella',stars:'stelle',gloryW:'gloria',hpL:'Vita',deckN:'Mazzo',discard:'scarti',gone:'rimosse',cors:'Corruzione',trophies:'Trofei',secret:'Missione segreta',secretHid:'nascosta',over:'Fine partita',lostM:"L'Ombra prevale: hanno perso tutti.",winBy:"{p} è l'eroe più glorioso!",round:'Round',shDeck:'Mazzo Ombra',
  ritual:'Rituale',assault:'Assalto',closed:'chiuso',openS:'tappa {n}/3',nazL:'Nazgûl',threatsL:'Minacce',side:'accanto alla plancia',sorc:'Stregoneria',
@@ -526,7 +532,7 @@ function mapBG(){if(BGC[LANG])return BGC[LANG];
  <text x="292" y="36" font-size="13" font-style="italic" transform="rotate(68 292 36)" letter-spacing="3">${esc(L[3])}</text>
  <text x="60" y="520" font-size="12" letter-spacing="4" transform="rotate(-90 60 520)">${esc(L[1]).toUpperCase()}</text>
  <text x="158" y="398" font-size="11" font-style="italic" letter-spacing="1.5" text-anchor="middle">${esc(L[0])}</text>
- <text x="770" y="472" font-size="26" letter-spacing="8" text-anchor="middle" fill="#2f3a20" opacity=".8" stroke="#e6d4a6" stroke-width="4" paint-order="stroke">${esc(L[2]).toUpperCase()}</text>
+ <text x="800" y="472" font-size="24" letter-spacing="6" text-anchor="middle" fill="#2f3a20" opacity=".8" stroke="#e6d4a6" stroke-width="4" paint-order="stroke">${esc(L[2]).toUpperCase()}</text>
  <text x="378" y="560" font-size="10" font-style="italic" text-anchor="end" fill="#e8d6b0">${esc(L[4])}</text></g>`;
  // rose des vents
  g+=`<g transform="translate(948 596)" stroke="#3b2a16" stroke-width="1"><circle r="24" fill="#e6d4a6" fill-opacity=".85"/><circle r="17" fill="none" stroke-width=".6"/><path d="M0 -30L5 0L0 30L-5 0Z" fill="#8e2a2a"/><path d="M-30 0L0 -5L30 0L0 5Z" fill="#d8c79c"/><text y="-33" font-size="10" text-anchor="middle" fill="#3b2a16" stroke="none" font-family="Cinzel">N</text></g>`;
@@ -1076,9 +1082,10 @@ function renderMap(){const p=P(),human=!p.ai;
   for(let i=0;i<mx;i++){const y=bot-(i+1)*st+3,on=i<G.rit,last=i===mx-1;s+=`<rect x="${x}" y="${y}" width="${w}" height="${st-6}" rx="5" fill="${on?'#7a1f6b':'#fffaf0'}" stroke="${last?'#b0302a':'#8b6a3e'}" stroke-width="${last?3:1.5}"/><text x="${x+w/2}" y="${y+(st-6)/2+4}" text-anchor="middle" font-size="12" font-weight="700" fill="${on?'#fff':'#5a3d1e'}">${last?'☠':i+1}</text>`}
   s+='</g>'}
  s+='</svg>';
- $('map').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${T().map}</h3><span class="note">${T().mapNote}</span></div>`+s;
+ $('map').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${T().map}</h3><span class="note">${T().mapNote}</span></div>`+s+recRow();
  $('map').querySelectorAll('.loc').forEach(g=>{const go=()=>{const l=g.dataset.l;if(reach.includes(l)&&l!==P().loc)travel(l);else if(!isDot(l)){G.sel=l;renderHere()}};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
 
+function recRow(){const X=T();return `<div class="recrow">${Object.keys(RECLOC).map(l=>{const d=RECLOC[l],deck=G.rec[d];return `<div class="recslot"><div class="rech">${RECSYM[d]} <b>${esc(RECNAME[d][LI()])}</b><br><span class="note">${esc(LN(l))} · ${deck.length} ${esc(X.cardsW)}</span></div>${deck.length?cardHTML(deck[0],''):`<p class="note">—</p>`}</div>`}).join('')}</div>`}
 function locInfo(l){const X=T(),out=[];const c=cubesAt(l);
  if(c.r)out.push(`<p>🟥 ${c.r} ${esc(X.orcsW)}</p>`);if(c.b)out.push(`<p>⬛ ${c.b} ${esc(X.blkW)}</p>`);
  const nz=G.naz.filter(x=>x===l).length;if(nz)out.push(`<p>Nazgûl ×${nz} · ${esc(X.nazSub)}</p>`);if(G.chief===l)out.push(`<p><b>${esc(X.fightChief)}</b> · ${esc(X.chiefSub)}</p>`);if(G.trolls.includes(l))out.push(`<p><b>${esc(SN('troll'))}</b> · ${esc(X.trollSub)}</p>`);
