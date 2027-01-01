@@ -17,26 +17,17 @@ const LAIRS=['gobelin','haut','framsburg','carrock','iris','porte'],LAIRCOST=['C
 Object.assign(SH,{
  move1:{t:'mov',sc:1,x:4,n:SH.move.n},
  // ennemis
- raid1:{t:'ene',sc:1,put:[['haut','r',3]],n:['Pillards gobelins','Goblin Raiders','Razziatori goblin']},
- drums1:{t:'ene',sc:1,put:[['gobelin','r',2]],n:['Les tambours de Goblinville','Drums of Goblin-town','I tamburi della Città dei Goblin']},
- ford1:{t:'ene',sc:1,put:[['gue','r',2]],n:['Le Gué attaqué','The Ford under Attack','Il Guado sotto attacco']},
- rocks1:{t:'ene',sc:1,put:[['carrock','r',2]],n:['Gobelins sur les rochers','Goblins on the Rocks','Goblin sulle rocce']},
- ruins1:{t:'ene',sc:1,put:[['framsburg','r',2]],n:['Les ruines occupées','The Occupied Ruins','Le rovine occupate']},
- gate1:{t:'ene',sc:1,put:[['porte','r',2]],n:['Orques à la lisière',"Orcs at the Forest's Edge",'Orchi al margine della foresta']},
- descent1:{t:'ene',sc:1,put:[['haut','r',1],['gue','r',1],['carrock','r',1]],n:['La nuit des gobelins','Night of the Goblins','La notte dei goblin']},
- hunters1:{t:'ene',sc:1,fx:'hunters',n:['Embuscade dans les rochers','Ambush in the Rocks','Imboscata tra le rocce']},
- wargs1:{t:'ene',sc:1,put:[['aire','b',2]],n:['Loups des Monts Brumeux','Wolves of the Misty Mountains','Lupi delle Montagne Nebbiose']},
- wargs2:{t:'ene',sc:1,put:[['iris','b',2]],n:['Meute des Champs aux Iris','Pack of the Gladden Fields','Branco dei Campi Iridati']},
+ raid1:{t:'ene',x:2,sc:1,put:[['haut','r',3]],n:['Pillards gobelins','Goblin Raiders','Razziatori goblin']},
+ gate1:{t:'ene',x:2,sc:1,put:[['porte','r',2]],n:['Orques à la lisière',"Orcs at the Forest's Edge",'Orchi al margine della foresta']},
+ descent1:{t:'ene',x:2,sc:1,put:[['haut','r',1],['gue','r',1],['carrock','r',1]],n:['La nuit des gobelins','Night of the Goblins','La notte dei goblin']},
+ hunters1:{t:'ene',x:2,sc:1,fx:'hunters',n:['Embuscade dans les rochers','Ambush in the Rocks','Imboscata tra le rocce']},
+ wargs1:{t:'ene',x:2,sc:1,put:[['aire','b',2]],n:['Loups des Monts Brumeux','Wolves of the Misty Mountains','Lupi delle Montagne Nebbiose']},
  grand:{t:'ene',sc:1,gl:2,fx:'troll',at:'gobelin',n:['Le Grand Gobelin','The Great Goblin','Il Grande Goblin']},
  // traîtrises
- storm1:{t:'tre',sc:1,v:1,fx:'sting',ty:'montagne',n:['Orage en montagne','Mountain Thunderstorm','Tempesta in montagna']},
- stolen1:{t:'tre',sc:1,v:1,echo:1,fx:'weary',n:['Poneys volés','Stolen Ponies','Pony rubati']},
- mist1:{t:'tre',sc:1,v:2,fx:'lost',ty:'montagne',zone:'montagne',n:['Perdus dans la brume','Lost in the Mist','Smarriti nella nebbia']},
- deep1:{t:'tre',sc:1,fx:'deep',n:['Du fond des tunnels','From the Deep Tunnels','Dal fondo delle gallerie']},
- gold1:{t:'tre',sc:1,sor:1,fx:'doubt',n:["La fièvre de l'or",'Gold-fever','La febbre dell’oro']},
- crows1:{t:'tre',sc:1,v:2,fx:'spies',n:['Les corbeaux espionnent','Watching Crows','I corvi spiano']},
- cold1:{t:'tre',sc:1,fx:'despair',n:['Nuit glaciale','Bitter Night','Notte gelida']},
- plunder1:{t:'tre',sc:1,sor:1,fx:'plunder',n:['Pillage','Plunder','Saccheggio']},
+ storm1:{t:'tre',x:2,sc:1,v:1,fx:'sting',ty:'montagne',n:['Orage en montagne','Mountain Thunderstorm','Tempesta in montagna']},
+ stolen1:{t:'tre',x:2,sc:1,v:1,echo:1,fx:'weary',n:['Poneys volés','Stolen Ponies','Pony rubati']},
+ deep1:{t:'tre',x:2,sc:1,fx:'deep',n:['Du fond des tunnels','From the Deep Tunnels','Dal fondo delle gallerie']},
+ plunder1:{t:'tre',x:2,sc:1,sor:1,fx:'plunder',n:['Pillage','Plunder','Saccheggio']},
  // menaces
  burn1:{t:'thr',sc:1,fx:'spy',at:'beorn',where:'gue',cost:'CIV',n:['Le Vieux Gué brûle','The Old Ford Burns','Il Vecchio Guado brucia']},
  pass1:{t:'thr',sc:1,fx:'roads',ty:'montagne',where:'haut',cost:'CS',n:['Le Col Haut fermé','The High Pass Closed','Il Passo Alto chiuso']},
@@ -127,16 +118,20 @@ it:{scenT:'Gli Orchi delle Montagne Nebbiose',blk:'Warg',blkW:'Warg',fightBlk:'C
 {for(const g in U1){const A=U[g],B=U1[g],cp=JSON.parse(JSON.stringify({sum:A.sum,learn:A.learn,learnV:A.learnV,tuto:A.tuto}));
   const s=cp.sum;s.lose=B.sumL;s.win=B.sumW;s.more=B.sumM;s.acts[1][3]=B.sumF;s.acts[3][1]=B.sumH;s.acts[5]=B.sumS;s.gl=[...s.gl.slice(0,2),...B.sumG,...s.gl.slice(4)];
   for(const a of cp.learn){if(a[0]==='goal')a[2]=B.goalL;if(a[0]==='deed')a[2]=B.deedL;if(a[0]==='glory')a[2]=B.glo}
-  const v=cp.learnV;v.foes=B.foes;v.scen={...v.scen,t:B.scenT,lead:B.S.lead};v.map[2][2]=B.mapF;v.sh=[['move1',B.shMove],['ambush',v.sh[1][1]],['council1',v.sh[2][1]],['ford1',v.sh[3][1]]];
+  const v=cp.learnV;v.foes=B.foes;v.scen={...v.scen,t:B.scenT,lead:B.S.lead};v.map[2][2]=B.mapF;v.sh=[['move1',B.shMove],['ambush',v.sh[1][1]],['council1',v.sh[2][1]],['raid1',v.sh[3][1]]];
   cp.tuto=cp.tuto.map((x,i)=>i<3?B.tuto[i]:x[0]==='#scores'?[x[0],x[1],B.glLast]:x);
   U1[g]={...A,...B,...cp,L:{...A.L,...B.L}}}}
 /* ---------- changement de scénario ---------- */
 const SNAP={},SCTAB=()=>({LOCS,EDGES,VIA,ADJ,RECLOC,...(typeof RSLOT==='undefined'?{}:{RSLOT,THSLOT,ASS})});
 const fill=(o,s)=>{if(Array.isArray(o)){o.length=0;o.push(...s)}else{for(const k in o)delete o[k];Object.assign(o,s)}};
 const copy=o=>Array.isArray(o)?[...o]:{...o};
-function setScen(n){n=n===1?1:4;const tab=SCTAB();if(!SNAP[4]){SNAP[4]={};for(const k in tab)SNAP[4][k]=copy(tab[k])}
+function setScen(n){n=[1,2,3].includes(n)?n:4;const tab=SCTAB();if(!SNAP[4]){SNAP[4]={};for(const k in tab)SNAP[4][k]=copy(tab[k])}
  if(n===SC)return;SC=n;
  if(SNAP[n]){for(const k in tab)fill(tab[k],SNAP[n][k]);return}
+ if(n>1){const D=SCD[n],L={};for(const k in D.locs){const o=D.locs[k];L[k]={...o,z:'vallee',cat:o.t==='forteresse'?'fort':o.t==='foyer'?'ombre':'base'}}
+  fill(LOCS,L);fill(VIA,D.via);fill(EDGES,(n===2?S2EDGES:S3EDGES).filter(k=>D.via[k]).map(k=>k.split('-')));fill(RECLOC,D.rec);buildDots();
+  if(tab.RSLOT){fill(RSLOT,D.rs);fill(THSLOT,Object.fromEntries(Object.keys(D.locs).map(k=>[k,[D.locs[k].x+(D.left.includes(k)?-92:34),D.locs[k].y-68]])));fill(ASS,D.ass)}
+  SNAP[n]={};for(const k in tab)SNAP[n][k]=copy(tab[k]);return}
  const L={};for(const k in S1LOCS){const o=S1LOCS[k];L[k]={...o,z:'vallee',cat:o.t==='forteresse'?'fort':o.t==='foyer'?'ombre':'base'}}
  fill(LOCS,L);fill(VIA,S1VIA);fill(EDGES,Object.keys(S1VIA).map(k=>k.split('-')));fill(RECLOC,{beorn:'beo',bourg:'men'});
  buildDots();

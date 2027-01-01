@@ -4,7 +4,7 @@ import asyncio,os,sys,tempfile
 from playwright.async_api import async_playwright
 d=os.path.dirname(os.path.abspath(__file__));out=sys.argv[1] if len(sys.argv)>1 else os.path.join(d,'..')
 rd=lambda f:open(os.path.join(d,f),encoding='utf-8').read()
-js='\n'.join(rd(f) for f in ['text.js','reuse.js','data.js','scen.js','engine.js','net.js','ui.js','panels.js'])
+js='\n'.join(rd(f) for f in ['text.js','reuse.js','data.js','scen.js','s23.js','s23t.js','engine.js','net.js','ui.js','s23ui.js','panels.js'])
 GEN=r"""
 window.__pnp=lang=>{LANG=lang;const X=PX(),S=T(),i=LI(),t=(a,b,c)=>[a,b,c][i];
  const css=`@page{size:A4;margin:0}html,body{background:#fff!important;margin:0}body>*:not(#pnp){display:none!important}
@@ -19,7 +19,7 @@ window.__pnp=lang=>{LANG=lang;const X=PX(),S=T(),i=LI(),t=(a,b,c)=>[a,b,c][i];
  const st=document.createElement('style');st.textContent=css;document.head.append(st);document.documentElement.dataset.theme='light';
  let h='';const pg=(c,b)=>{h+=`<div class="pg"><div class="cap">Before the Shadow · ${c}</div>${b}</div>`};
  // plateau central : état de départ vide
- for(const sn of[1,4]){setScen(sn);demo(()=>{while(G.players.length<4)G.players.push({...G.players[0]});G.phase='shadow';G.turn=freshTurn();G.corrupt=[];G.rit=0;G.rec={beo:[],elf:[],gal:[],men:[]};G.shadow=[];G.shDiscard=[];G.blocks={};G.chief=null;G.round=1;G.players.forEach(p=>p.loc='none');
+ for(const sn of[1,2,3,4]){setScen(sn);demo(()=>{while(G.players.length<4)G.players.push({...G.players[0]});G.phase='shadow';G.turn=freshTurn();G.corrupt=[];G.rit=0;G.rec=Object.fromEntries(Object.keys(REC).map(k=>[k,[]]));G.shadow=[];G.shDiscard=[];G.blocks={};G.chief=null;G.round=1;G.players.forEach(p=>p.loc='none');
   renderMap();const sv=document.querySelector('#map svg').cloneNode(true);sv.querySelectorAll('.loc').forEach(g=>{});
   document.getElementById('map').innerHTML='';
   // étiquette R0 du Rituel : inutile à l'impression

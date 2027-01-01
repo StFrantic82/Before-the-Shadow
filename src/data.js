@@ -2,11 +2,11 @@
 // ty : hero | char | item | event · i : icônes (C Combat, I Influence, V Vigilance, S Sagesse, R Anneau) · e : effet (liste d'étapes)
 // conditions (if) : tableau de types de lieu, ou 'fort' (Forteresse des Peuples libres), 'alone', 'life2', 'e3', 'hero2', 'playedChar'
 const HEROES={
- aragorn:{hp:5,col:'#c0392b',main:'C',lots:[5,4,3,3],n:'Aragorn',ti:["Héritier d'Isildur",'Heir of Isildur','Erede di Isildur'],sym:'★'},
- gandalf:{hp:6,col:'#7f8c8d',main:'S',lots:[6,5,4],n:'Gandalf',ti:['le Gris','the Grey','il Grigio'],sym:'ᚷ'},
- legolas:{hp:4,col:'#27ae60',main:'C',lots:[5,4,3,3],n:'Legolas',ti:['Prince de Mirkwood','Prince of Mirkwood','Principe di Bosco Atro'],sym:'➶'},
- eowyn:{hp:4,col:'#b8892a',main:'C',lots:[5,4,3,3],n:'Éowyn',ti:['Dame blanche du Rohan','White Lady of Rohan','Dama Bianca di Rohan'],sym:'♞'},
- gimli:{hp:6,col:'#d35400',main:'C',lots:[4,3,3,2],n:'Gimli',ti:['fils de Glóin','son of Glóin','figlio di Glóin'],sym:'⚒',ext:1}};
+ aragorn:{hp:5,col:'#c0392b',main:'C',lots:[5,4,3,3],n:'Aragorn',ti:["Héritier d'Isildur",'Heir of Isildur','Erede di Isildur'],sym:'hood'},
+ gandalf:{hp:6,col:'#7f8c8d',main:'S',lots:[6,5,4],n:'Gandalf',ti:['le Gris','the Grey','il Grigio'],sym:'hat'},
+ legolas:{hp:4,col:'#27ae60',main:'C',lots:[5,4,3,3],n:'Legolas',ti:['Prince de Mirkwood','Prince of Mirkwood','Principe di Bosco Atro'],sym:'bow'},
+ eowyn:{hp:4,col:'#b8892a',main:'C',lots:[5,4,3,3],n:'Éowyn',ti:['Dame blanche du Rohan','White Lady of Rohan','Dama Bianca di Rohan'],sym:'horse'},
+ gimli:{hp:6,col:'#d35400',main:'C',lots:[4,3,3,2],n:'Gimli',ti:['fils de Glóin','son of Glóin','figlio di Glóin'],sym:'anvil',ext:1}};
 const c=(n,ty,m,i,e,x={})=>({n,ty,m,i:i?i.split(''):[],e:e||[],...x});
 const DECKS={
  aragorn:[
@@ -124,25 +124,16 @@ const SH={
  scouts:{t:'ene',n:['Éclaireurs orques','Orc Scouts','Esploratori orchi']},
  rider:{t:'ene',n:['Cavalier noir','Black Rider','Cavaliere nero']},
  // ===== scénario 4 : Assaut sur Dol Guldur (symbole : œil) — 26 cartes
- hunters:{t:'ene',sc:4,n:['Chasseurs de Dol Guldur','Hunters from Dol Guldur','Cacciatori di Dol Guldur']},
- ford:{t:'ene',sc:4,put:[['gue','r',2]],n:['Pillards au Vieux Gué','Raiders at the Old Ford','Predoni al Vecchio Guado']},
- road:{t:'ene',sc:4,put:[['route','r',3]],n:['Orques sur la Vieille Route','Orcs on the Old Road','Orchi sulla Vecchia Strada']},
- garrison:{t:'ene',sc:4,put:[['dolguldur','r',1],['etroits','r',1]],n:['Garnison de Dol Guldur','Garrison of Dol Guldur','Guarnigione di Dol Guldur']},
- wolves:{t:'ene',sc:4,put:[['iris','r',2]],n:['Chevaucheurs de loups aux Iris','Wolf-riders of the Gladden','Cavalcalupi degli Iris']},
- crossing:{t:'ene',sc:4,put:[['carrock','r',2]],n:['Gobelins au Carrock','Goblins at the Carrock','Goblin al Carroccio']},
- descent:{t:'ene',sc:4,put:[['carrock','r',1],['gue','r',1],['iris','r',1]],n:['Descente des Monts Brumeux','Descent from the Misty Mountains','Calata dai Monti Nebbiosi']},
- nest:{t:'ene',sc:4,put:[['etroits','b',2]],n:['Nid des Étroits','Nest in the Narrows','Nido delle Strettoie']},
- brood:{t:'ene',sc:4,put:[['sentier','b',2]],n:["Couvée du Sentier des Elfes",'Brood of the Elf-path','Covata del Sentiero degli Elfi']},
- webs:{t:'ene',sc:4,put:[['bourg','b',1],['route','b',1]],n:['Toiles autour du Bourg','Webs around Woodmen-town','Ragnatele intorno al Villaggio']},
+ hunters:{t:'ene',x:2,sc:4,n:['Chasseurs de Dol Guldur','Hunters from Dol Guldur','Cacciatori di Dol Guldur']},
+ garrison:{t:'ene',x:2,sc:4,put:[['dolguldur','r',1],['etroits','r',1]],n:['Garnison de Dol Guldur','Garrison of Dol Guldur','Guarnigione di Dol Guldur']},
+ descent:{t:'ene',x:2,sc:4,put:[['carrock','r',1],['gue','r',1],['iris','r',1]],n:['Descente des Monts Brumeux','Descent from the Misty Mountains','Calata dai Monti Nebbiosi']},
+ nest:{t:'ene',x:2,sc:4,put:[['etroits','b',2]],n:['Nid des Étroits','Nest in the Narrows','Nido delle Strettoie']},
+ webs:{t:'ene',x:2,sc:4,put:[['bourg','b',1],['route','b',1]],n:['Toiles autour du Bourg','Webs around Woodmen-town','Ragnatele intorno al Villaggio']},
  troll:{t:'ene',sc:4,gl:2,n:['Troll des Monts de Mirkwood','Troll of the Mirkwood Mountains','Troll dei Monti di Bosco Atro']},
- whisper:{t:'tre',sc:4,sor:1,n:['Murmures du Nécromancien','Whispers of the Necromancer','Sussurri del Negromante']},
- sorcery:{t:'tre',sc:4,sor:1,n:['Sorcellerie noire','Dark Sorcery','Stregoneria oscura']},
- lost:{t:'tre',sc:4,v:2,zone:'foret',n:['Égarés dans Mirkwood','Lost in Mirkwood','Smarriti in Bosco Atro']},
- spies:{t:'tre',sc:4,v:2,n:['Espions de Dol Guldur','Spies of Dol Guldur','Spie di Dol Guldur']},
- despair:{t:'tre',sc:4,n:['Sommeil de la Rivière enchantée','Sleep of the Enchanted Stream','Sonno del Fiume incantato']},
- nine:{t:'tre',sc:4,n:['Le cri des Nazgûl','Cry of the Nazgûl','Il grido dei Nazgûl']},
- weary:{t:'tre',sc:4,v:1,echo:1,n:['Air étouffant de la forêt','Stifling Forest Air','Aria soffocante della foresta']},
- sting:{t:'tre',sc:4,v:1,n:['Dard empoisonné','Poisoned Sting','Pungiglione avvelenato']},
+ sorcery:{t:'tre',x:2,sc:4,sor:1,n:['Sorcellerie noire','Dark Sorcery','Stregoneria oscura']},
+ lost:{t:'tre',x:2,sc:4,v:2,zone:'foret',n:['Égarés dans Mirkwood','Lost in Mirkwood','Smarriti in Bosco Atro']},
+ nine:{t:'tre',x:2,sc:4,n:['Le cri des Nazgûl','Cry of the Nazgûl','Il grido dei Nazgûl']},
+ weary:{t:'tre',x:2,sc:4,v:1,echo:1,n:['Air étouffant de la forêt','Stifling Forest Air','Aria soffocante della foresta']},
  tracks:{t:'thr',sc:4,where:'sentier',cost:'CSV',n:["Traces sur le Sentier des Elfes",'Tracks on the Elf-path','Tracce sul Sentiero degli Elfi']},
  spy:{t:'thr',sc:4,where:'thranduil',cost:'IIC',n:['Un espion chez Thranduil','A Spy in Thranduil’s Halls','Una spia da Thranduil']},
  rhos:{t:'thr',sc:4,where:'rhosgobel',cost:'SSV',n:['Ombre sur Rhosgobel','Shadow over Rhosgobel','Ombra su Rhosgobel']},
@@ -187,7 +178,7 @@ const BTX={IS:['1 fois par tour : 1 👑 compte comme 1 📜','Once per turn: 1 
  forts:['2 gloire par lieu [[forteresse]] avec votre cube','2 glory per [[forteresse]] location with your cube','2 gloria per luogo [[forteresse]] con un tuo cubetto'],pure:['4 gloire sans Corruption, 2 avec une seule','4 glory with no Corruption, 2 with only one','4 gloria senza Corruzione, 2 con una sola'],forests:['1 gloire par lieu [[foret]] avec votre cube','1 glory per [[foret]] location with your cube','1 gloria per luogo [[foret]] con un tuo cubetto'],foes:['2 gloire par Nazgûl ou chef vaincu','2 glory per Nazgûl or chief defeated','2 gloria per Nazgûl o capo sconfitto'],bastion:['2 gloire par lieu avec 2 de vos cubes','2 glory per location with 2 of your cubes','2 gloria per luogo con 2 tuoi cubetti']};
 const boardKey=(h,k,i)=>k==='voy'?EPR[h][i]:k==='her'&&i===2?LEGS[h]:null,boardTx=(h,k,i)=>{const b=boardKey(h,k,i);return b?BTX[b][LI()]:T().prog[PROGK[k][i]]};
 const hasB=(p,b)=>{const i=EPR[p.hero].indexOf(b);return i>=0&&p.tr.voy>i},maxHp=p=>HEROES[p.hero].hp+(hasB(p,'life')?1:0);
-const SCN=[{n:['Les Orques des Monts Brumeux','Orcs of the Misty Mountains','Gli Orchi delle Montagne Nebbiose'],y:'2951',s:1,i:'⛰',on:1},{n:['La Traque de Gollum','The Hunt for Gollum','La Caccia a Gollum'],y:'3009–3017',s:2,i:'👣'},{n:['Les Archives de Fornost','The Archives of Fornost','Gli Archivi di Fornost'],y:'',s:3,i:'🏛'},{n:['Assaut sur Dol Guldur','Assault on Dol Guldur','Assalto a Dol Guldur'],y:'2951',s:4,i:'👁',on:1}];
+const SCN=[{n:['Les Orques des Monts Brumeux','Orcs of the Misty Mountains','Gli Orchi delle Montagne Nebbiose'],y:'2951',s:1,i:'⛰',on:1},{n:['La Traque de Gollum','The Hunt for Gollum','La Caccia a Gollum'],y:'3009–3017',s:2,i:'👣',on:1},{n:['Les Archives de Fornost','The Archives of Fornost','Gli Archivi di Fornost'],y:'',s:3,i:'🏛',on:1},{n:['Assaut sur Dol Guldur','Assault on Dol Guldur','Assalto a Dol Guldur'],y:'2951',s:4,i:'👁',on:1}];
 
 // couleurs des joueurs (jamais rouge ni noir : orques et ennemi du scénario)
 const PCOL=[['#2b6fd6',['Bleu','Blue','Blu']],['#dc9a00',['Jaune','Yellow','Giallo']],['#9a4fd8',['Violet','Purple','Viola']],['#8a5730',['Marron','Brown','Marrone']]];
@@ -211,8 +202,8 @@ function genTx(keys){const E={C:'⚔️',I:'👑',S:'📜'};
  const RES=[(c,v)=>`Résoudre ici : ${c}${v?' + défausser 1 🌿':''} → 1 accomplissement.`,(c,v)=>`Resolve here: ${c}${v?' + discard 1 🌿':''} → 1 deed.`,(c,v)=>`Risolvi qui: ${c}${v?' + scarta 1 🌿':''} → 1 impresa.`];
  Object.assign(SHRULE,{tracks:["Chaque Mouvement de l'Ombre y ajoute [[orc]].",'Each Shadow Move adds [[orc]] there.',"Ogni Movimento dell'Ombra vi aggiunge [[orc]]."],spy:['Y recruter coûte 1 👑 de plus.','Recruiting there costs 1 more 👑.','Reclutare lì costa 1 👑 in più.'],rhos:['La Veille de Radagast est impossible.','Radagast’s Watch is impossible.','La Veglia di Radagast è impossibile.'],refugees:["Au prochain Mouvement de l'Ombre, si cette carte est encore en jeu : +1 Rituel.",'At the next Shadow Move, if this card is still in play: +1 Ritual.',"Al prossimo Movimento dell'Ombra, se questa carta è ancora in gioco: +1 Rituale."],waters:['Y finir son tour donne 1 Corruption.','Ending your turn there gives 1 Corruption.','Finire il turno lì dà 1 Corruzione.'],roads:['Entrer dans un lieu [[passage]] coûte 1 pas de plus.','Entering a [[passage]] location costs 1 extra step.','Entrare in un luogo [[passage]] costa 1 passo in più.'],rumours:['Recruter coûte 1 👑 de plus.','Recruiting costs 1 more 👑.','Reclutare costa 1 👑 in più.']});
  const SIDE=['À côté du plateau central.','Beside the main board.','Accanto al tabellone centrale.'];
- for(const k of keys){const S=SH[k];if(S.put)SHTX[k]=[0,1,2].map(i=>{const a=S.put.map(([l,c,n])=>(c==='r'?'[[orc]]':SH[k].sc===1?'[[war]]':'[[spi]]').repeat(n)+' '+ONLOC[l][i]),z=a.pop();return `${PLACE[i]} ${a.length?a.join(', ')+ANDW[i]:''}${z}.`});
-  if(S.echo)SHTX[k]=SHTX[k].map((t,i)=>t+' '+ECHO[i]);
+ for(const k of keys){const S=SH[k];if(S.put)SHTX[k]=[0,1,2].map(i=>{const a=S.put.map(([l,c,n])=>(c==='r'?'[[orc]]':SH[k].sc===1?'[[war]]':SH[k].sc===3?'[[wgt]]':'[[spi]]').repeat(n)+' '+ONLOC[l][i]),z=a.pop();return `${PLACE[i]} ${a.length?a.join(', ')+ANDW[i]:''}${z}.`});
+  if(S.echo)SHTX[k]=SHTX[k].map((t,i)=>t.includes('[[echo]]')?t:t+' '+ECHO[i]);
   if(S.t==='thr')SHTX[k]=[0,1,2].map(i=>`${S.where==='side'?SIDE[i]:lnam(S.where)[i]+'.'} ${SHRULE[k][i]} ${RES[i](S.cost.split('').filter(c=>c!=='V').map(c=>E[c]).join(''),S.cost.includes('V'))}`.replace(/Résoudre ici|Resolve here|Risolvi qui/,m=>S.where==='side'?m.split(' ')[0]:m))}}
 genTx(Object.keys(SH));
 
