@@ -19,11 +19,11 @@ Ouvre `index.html` dans un navigateur, ou utilise le lien GitHub Pages ci-dessus
 
 ## Contenu du prototype
 
-- **Héros** : Aragorn, Gandalf, Legolas, Éowyn (boîte de base) et Gimli (extension Moria). Decks de 15 cartes (Personnages, Objets, Événements), plateau du héros, piste de trophées, missions personnelles et mission secrète.
-- **Icônes** : ⚔️ Combat, 👑 Influence, 📜 Sagesse, 🌿 Vigilance (passive), 💍 Anneau (joker qui attire l'Ombre).
-- **Decks Alliés** : Béornides, Elfes sylvains, Galadhrim (8 cartes chacun, coût en Influence, certaines cartes rapportent de la gloire).
-- **Deck Ombre** : 6 cartes communes à tous les scénarios + 26 cartes propres à Dol Guldur, liées à des lieux nommés + Mouvements de l'Ombre (5 à 2 joueurs, 3 à 3, 2 à 4).
-- **Cartes Rencontre** : 12 occasions uniques (44 × 68 mm). 3 sont révélées, chacune sur l'emplacement de son lieu ; le héros qui en résout une la garde et la suivante est révélée.
+- **Héros** : Aragorn, Gandalf, Legolas, Éowyn (boîte de base) et Gimli (extension Moria). Decks de 12 cartes (Personnages, Objets, Événements), plateau du héros, piste de trophées, missions personnelles et mission secrète.
+- **Icônes** : ⚔️ Combat, 👑 Influence, 📜 Sagesse, 🌿 Vigilance (passive), 💍 Anneau (n'importe quelle icône).
+- **Decks Alliés** : Béornides, Elfes sylvains, Galadhrim (8 cartes chacun, coût en Influence, chaque carte rapporte 1 à 3 gloire).
+- **Deck Ombre** : 6 cartes communes à tous les scénarios + 26 cartes propres à Dol Guldur, liées à des lieux nommés + Mouvements de l'Ombre (4 à 2 joueurs, 3 à 3 ou 4).
+- **Cartes Rencontre** : 12 occasions uniques (44 × 68 mm). 3 sont révélées, chacune sur l'emplacement de son lieu ; le héros qui en résout une la glisse sous son plateau (1, 2, 4 ou 6 gloire) et la suivante est révélée.
 - **Ennemis** : orques (cubes rouges), araignées (cubes noirs), Nazgûl, Troll des collines, Capitaine de Dol Guldur.
 - **Fin de partie** : défaite collective si le Rituel s'achève ; sinon décompte de gloire (plateau, trophées, Nazgûl, chef, cartes recrutées, mission secrète, moins la Corruption).
 
@@ -32,5 +32,7 @@ Ouvre `index.html` dans un navigateur, ou utilise le lien GitHub Pages ci-dessus
 `python3 src/pnp.py` refait les PDF print and play, `node src/sim.js 200` simule des parties entre IA pour l'équilibrage. `src/peer.js` est PeerJS 1.5.5 (licence MIT).
 
 Le dossier `src/` contient les sources du moteur (`data.js`, `engine.js`, `text.js`, `ui.js`) ; `python3 src/build.py` reconstruit `index.html` à partir de `head.html`, `tail.html` et de ces fichiers.
+
+Icônes orque, araignée et loup : [game-icons.net](https://game-icons.net), licence CC BY 3.0.
 
 Projet de jeu non officiel, non affilié à Middle-earth Enterprises ni au Tolkien Estate.

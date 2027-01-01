@@ -28,7 +28,7 @@ const CORMAX=24;
 const addCor=(p,why)=>{if(G&&G.players.reduce((s,q)=>s+corruptCount(q),0)>=CORMAX)return;p.discard.push(mk('cor'));if(G){G.corSrc=G.corSrc||{};G.corSrc[why||'?']=(G.corSrc[why||'?']||0)+1}};
 // seul réglage selon le nombre de joueurs : m Mouvements de l'Ombre
 const BAL={2:{m:4},3:{m:3},4:{m:3}},S1MOVES=4;
-const ritMax=()=>11;
+const ritMax=()=>12;
 const thrNeed=()=>4;
 const nazMax=()=>SC===1?0:3;
 const glory=p=>score(p).total;
@@ -58,18 +58,21 @@ function vig(p){return(hasB(p,'vig')?1:0)+p.hand.reduce((s,c)=>s+CARDS[c.k].i.fi
 const SHCOL={mov:'#7a1f6b',tre:'#2b2418',thr:'#8a5f14',ene:'#8e2a2a'};
 function shadowCardHTML(k){const S=SH[k];return `<div class="shcard ty-${S.t}"><div class="art sart">${art(SHART[k]||'sh_move',SN(k))}</div>${glo(S.gl||0)}<div class="tt">${esc(SN(k))}</div>${fxBox(shText(k),'p')}${foot(SHT[S.t][LI()],S.sc===1?'peak':S.sc?'eye':'moon',SHCOL[S.t])}</div>`}
 function resolveShadow(k,done){const p=P(),S=SH[k],X=T(),title=SHT[S.t][LI()];
- const fin=()=>{if(S.t!=='thr'&&fxOf(k)!=='troll')G.shDiscard.push(k);done()};
+ let echo=false; // Écho : révéler une autre carte Ombre après celle-ci
+ const fin=()=>{if(S.t!=='thr'&&fxOf(k)!=='troll')G.shDiscard.push(k);if(echo){const n=drawShadow();if(n){log('echoL',{n:SN(k),m:SN(n)});return resolveShadow(n,done)}}done()};
  const show=(extra,opts)=>modal(title,shadowCardHTML(k)+emo(extra||''),opts||[{l:X.ok,f:fin}]);
  if(S.t==='mov'){shadowMove();return show()}
- if(S.zone&&!hasT(p.loc,S.zone))return show(`<p class="note">${X.noEff}</p>`);
+ if(S.zone&&!hasT(p.loc,S.zone)){echo=true;return show(`<p class="note">${X.noEff}</p>`)}
  if(S.v){const v=vig(p);if(v>=S.v){log('vigOk',{p:PN(p),n:SN(k)});return show(`<p class="note">${fmt(X.vigOk,{v,n:S.v})}</p>`)}}
  if(S.sor){const sc=p.hand.filter(c=>CARDS[c.k].i.includes('S'));if(sc.length){const best=sc.sort((a,b)=>cardVal(a)-cardVal(b))[0];
-   return show(`<p class="note">${X.sorTx}</p>`,[{l:fmt(X.sorCancel,{c:CN(best.k)}),s:5,f:()=>{p.hand=p.hand.filter(x=>x!==best);p.discard.push(best);log('sorOk',{p:PN(p),n:SN(k)});fin()}},{l:X.suffer,s:0,f:()=>{applyTre(k,fin)}}])}}
- if(S.t==='tre')return show('',[{l:X.ok,f:()=>applyTre(k,fin)}]);
+   return show(`<p class="note">${X.sorTx}</p>`,[{l:fmt(X.sorCancel,{c:CN(best.k)}),s:5,f:()=>{p.hand=p.hand.filter(x=>x!==best);p.discard.push(best);log('sorOk',{p:PN(p),n:SN(k)});fin()}},{l:X.suffer,s:0,f:()=>{echo=echoes(k);applyTre(k,fin)}}])}}
+ if(S.t==='tre')return show('',[{l:X.ok,f:()=>{echo=echoes(k);applyTre(k,fin)}}]);
  if(S.t==='thr'){let loc=null;if(LOCS[S.where])loc=S.where;else if(S.where==='fort')loc=nearLoc(p.loc,isFort);else if(S.where!=='side')loc=nearLoc(p.loc,l=>hasT(l,S.where));
   G.threats.push({k,loc});{const o=G.encOn.find(x=>ENC[x].loc===loc);if(o){G.encOn=G.encOn.filter(x=>x!==o);G.enc.push(o);refillEnc()}}log('threat',{n:SN(k),l:loc?LN(loc):X.side});return show()}
- if(S.t==='ene'){applyEne(k);return show()}
+ if(S.t==='ene'){echo=echoes(k);applyEne(k);return show()}
  fin()}
+// une carte dont l'effet ne peut pas s'appliquer gagne Écho
+const echoes=k=>{const p=P(),f=fxOf(k);return!!SH[k].echo||f==='rider'&&G.naz.length>=nazMax()||f==='call'&&!p.hand.some(c=>CARDS[c.k].i.includes('R'))||f==='plunder'&&!Object.values(p.mk).some(n=>n>0)};
 function applyTre(k0,done){const p=P(),X=T(),k=fxOf(k0),zt=SH[k0].ty||'foret';
  if(k==='deep'){for(const r of G.lairs)addCubes(r.l,'r',1);return done()}
  if(k==='plunder'){const m=Object.entries(p.mk).sort((a,b)=>b[1]-a[1]||enemyCount(a[0])-enemyCount(b[0]))[0];if(m)addCubes(m[0],'r',2);return done()}
@@ -268,7 +271,7 @@ function optionsAt(l,p){const X=T(),O=[],t=G.turn||freshTurn();const cor=G.corru
  if(l==='rhosgobel'&&!thrIn('rhos')&&!cor)O.push({key:'rad',lab:X.radA,sub:X.radS,cost:['S','S'],v:4,once:1,fn:()=>{p.ritDone++;runSteps([{op:'top',n:3}],render)}});
  {const r=G.lairs.find(x=>x.l===l);if(r&&!scen)O.push({key:'lair',lab:X.lairA,sub:X.lairS,cost:[...LAIRCOST,...(thrIn('lairs')?['C']:[])],v:11,fn:()=>{G.lairs.splice(G.lairs.indexOf(r),1);p.lairs.push(r.n);log('lairL',{p:PN(p),l:LN(l),n:r.n,g:LAIRG(r.n)});gainDeed(1,render)}})}
  // Rencontre
- if(!scen&&!cor)for(const k of G.encOn)if(ENC[k].loc===l)O.push({key:'enc:'+k,lab:ENC[k].n[LI()],sub:ENC[k].tx[LI()],cost:ENC[k].c.split(''),v:ENC[k].v+(k==='feast'&&p.hp<=2?5:0),fn:()=>{G.encOn=G.encOn.filter(x=>x!==k);p.enc.push(k);log('encL',{p:PN(p),n:ENC[k].n[LI()]});runSteps(ENC[k].e.slice(),()=>{refillEnc();render()})}});
+ if(!scen&&!cor)for(const k of G.encOn)if(ENC[k].loc===l)O.push({key:'enc:'+k,lab:ENC[k].n[LI()],sub:ENC[k].tx[LI()],cost:ENC[k].c.split(''),v:ENC[k].v+1+(k==='feast'&&p.hp<=2?5:0),fn:()=>{G.encOn=G.encOn.filter(x=>x!==k);p.enc.push(k);log('encL',{p:PN(p),n:ENC[k].n[LI()]});runSteps(ENC[k].e.slice(),()=>{refillEnc();render()})}});
  if(G.open&&G.step<3){const ok=G.step===0?isFort(l)&&!cor:l==='dolguldur'&&(G.step===1?!cubesAt(l).r:G.chiefDown);
   if(ok)O.push({key:'st'+(G.step+1),lab:X['st'+(G.step+1)],sub:X['stS'+(G.step+1)]+' · '+X.shared,cost:STEPCOST[G.step].split(''),v:10+(G.step===2?10:0),fn:()=>doStep(p)})}
  return O}
@@ -323,13 +326,16 @@ function endTurn(){if(G.phase!=='main'||G.over)return;checkLast();const p=P(),t=
  beginTurn()}
 
 /* ---------- score ---------- */
+// Rencontres résolues, glissées dans les encoches sous le plateau de héros : 1, 2, 4 ou 6 gloire
+const ENCGL=[1,2,4,6],encGl=n=>n?ENCGL[Math.min(n,4)-1]:0;
 function score(p){const L=HEROES[p.hero].lots;const epr=p.tr.voy>=3?scoreCap(p,EPR[p.hero][2]):0,leg=p.tr.her>=3?scoreCap(p,LEGS[p.hero]):0;
  let tro=0,left=p.trophies;L.forEach((n,i)=>{if(left>=n){tro+=i+1;left-=n}else left=-1});
  const own=[...p.hand,...p.deck,...p.discard,...p.played];const cards=own.reduce((s,c)=>s+(CARDS[c.k].gl||0),0);
  const S=SECRETS.find(s=>s.k===p.secret);const sec=S&&S.ok(p)?S.g:0;const cor=corruptCount(p);
  const lair=(p.lairs||[]).reduce((s,n)=>s+LAIRG(n),0),maj=SC===1?majority(p):0;
- const total=epr+leg+tro+p.naz*2+p.chief*3+p.troll*2+cards+sec+lair+maj-cor;
- return{lair,maj,epr,leg,tro,naz:p.naz*2,chief:p.chief*3,troll:p.troll*2,cards,sec,cor,total}}
+ const enc=encGl(p.enc.length);
+ const total=epr+leg+tro+p.naz*2+p.chief*3+p.troll*2+cards+sec+enc+lair+maj-cor;
+ return{enc,lair,maj,epr,leg,tro,naz:p.naz*2,chief:p.chief*3,troll:p.troll*2,cards,sec,cor,total}}
 function ranking(){return G.players.map((p,i)=>({p,i,s:score(p)})).sort((a,b)=>b.s.total-a.s.total||corruptCount(a.p)-corruptCount(b.p)||b.p.decisive-a.p.decisive)}
 
 /* ---------- IA ---------- */
