@@ -314,7 +314,7 @@ function optionsAt(l,p){const X=T(),O=[],t=G.turn||freshTurn();const cor=G.corru
  if(SC===3&&!scen){if(!cor&&(G.arch[l]||[]).length&&p.arch.length<ARCMAX)O.push({key:'seek',lab:X.seekA,sub:fmt(X.seekS,{n:G.arch[l].length}),cost:SEEKC.split(''),v:10,fn:()=>{const ts=[...new Set(G.arch[l].map(ARCT))],has=t=>[...p.deliv,...p.arch].filter(n=>ARCT(n)===t).length;modal(X.seekA,'',ts.map(t=>({l:`${X.arcT[t]}`,s:-has(t),f:()=>{const n=G.arch[l].find(x=>ARCT(x)===t);G.arch[l]=G.arch[l].filter(x=>x!==n);p.arch.push(n);log('seekL',{p:PN(p),n:arcN(n)});render()}})))}});
   if(l==='fondcombe'&&p.arch.length)O.push({key:'hand',lab:X.handA,sub:fmt(X.handS,{n:dn(p.arch.length)}),cost:[],v:12+8*p.arch.length,fn:()=>{const k=p.arch.length;p.deliv.push(...p.arch);p.arch=[];log('handL',{p:PN(p),n:k});gainDeed(k,()=>{checkLast();render()})}})}
  // Rencontre
- if(!scen&&!cor)for(const k of G.encOn)if(hasT(l,ENC[k].ty))O.push({key:'enc:'+k,lab:ENC[k].n[1],sub:ENC[k].tx[LI()],cost:ENC[k].c.split('').slice(t.encDisc||0),v:ENC[k].v+1+(k==='pony3'&&p.hp<=2?5:0)+(p.hero==='bilbo'?3:0),fn:()=>{t.encDisc=0;encDo(k,render)}});
+ if(!scen&&!cor)for(const k of G.encOn)if(hasT(l,ENC[k].ty))O.push({key:'enc:'+k,lab:ENC[k].n[LI()],sub:ENC[k].tx[LI()],cost:ENC[k].c.split('').slice(t.encDisc||0),v:ENC[k].v+1+(k==='pony3'&&p.hp<=2?5:0)+(p.hero==='bilbo'?3:0),fn:()=>{t.encDisc=0;encDo(k,render)}});
  if(G.open&&G.step<3){const ok=G.step===0?isFort(l)&&!cor:l==='dolguldur'&&(G.step===1?!cubesAt(l).r:G.chiefDown);
   if(ok)O.push({key:'st'+(G.step+1),lab:X['st'+(G.step+1)],sub:X['stS'+(G.step+1)]+' · '+X.shared,cost:STEPCOST[G.step].split(''),v:10+(G.step===2?10:0),fn:()=>doStep(p)})}
  return O}
@@ -370,7 +370,7 @@ function finishTurn(){const p=P(),{rings,give,more=0}=G.pend||{rings:0,give:null
  let n=rings<=1?1:rings<=3?2:3;if(G.naz.includes(p.loc))n++;n+=more;
  for(let i=0;i<n;i++){const k=drawShadow();if(k)p.face.push(k)}
  if(give!=null&&p.face.length){const q=G.players[give];q.face.push(p.face.pop());hlog('give',{p:PN(p),q:PN(q)})}
- if(p.hero==='saruman'){const s=rings>=2?1:0;if(s!==p.side){p.side=s;hlog('flip',{p:PN(p),n:GEAR.saruman[s].n[1]})}}
+ if(p.hero==='saruman'){const s=rings>=2?1:0;if(s!==p.side){p.side=s;hlog('flip',{p:PN(p),n:GEAR.saruman.sp[s].n[LI()]})}}
  if(SIMQ&&--SIMQ.left<=0){SIMQ.end=1;return}
  G.cur=(G.cur+1)%G.players.length;if(G.cur===0){if(G.last){G.over={lost:false};log('won');return render()}G.round++}
  if(NET.on)return netPass();

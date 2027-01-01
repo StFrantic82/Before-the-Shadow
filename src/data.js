@@ -117,7 +117,7 @@ const SH={
  waters:{t:'thr',sc:4,where:'iris',cost:'SSV',n:['Eaux souillées des Iris','Fouled Waters of the Gladden','Acque contaminate degli Iris']},
  roads:{t:'thr',sc:4,where:'route',cost:'CCV',n:['Ténèbres sur la Vieille Route','Darkness on the Old Road','Tenebre sulla Vecchia Strada']}};
 // noms de cartes : toujours en anglais
-const SN=k=>SH[k].n[1];
+const SN=k=>SH[k].n[LI()];
 const SHT={mov:["Mouvement de l'Ombre",'Shadow Move',"Movimento dell'Ombra"],tre:['Traîtrise','Treachery','Tradimento'],thr:['Menace','Threat','Minaccia'],ene:['Ennemi','Enemy','Nemico']};
 const SHART={move:'sh_move',ambush:'sh_ambush',breath:'sh_whisper',doubt:'sh_tempt',call:'sh_tempt',scouts:'sh_orcs',rider:'sh_whisper',hunters:'sh_orcs',ford:'sh_raid',road:'sh_orcs',garrison:'sh_captain',wolves:'sh_raid',crossing:'sh_orcs',descent:'sh_raid',nest:'sh_spiders',brood:'sh_spiders',webs:'sh_spiders',troll:'sh_captain',whisper:'sh_move',sorcery:'sh_move',lost:'sh_dark',spies:'sh_whisper',despair:'sh_despair',nine:'sh_whisper',weary:'sh_tired',sting:'sh_spiders',tracks:'sh_ambush',spy:'sh_treason',rhos:'sh_radagast',refugees:'sh_raid',waters:'sh_dark',roads:'sh_dark',rumours:'sh_hoard'};
 

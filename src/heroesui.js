@@ -5,17 +5,25 @@ Object.assign(ARTK,{saruman_h:['wizard','hero'],saruman_crebain:['bird','evt'],s
  galadriel_h:['star','hero'],galadriel_rumil:['bow','gal'],galadriel_maidens:['gem','gal'],galadriel_weavers:['cloak','gal'],galadriel_nenya:['ring','gal'],galadriel_boat:['boat','gal'],galadriel_earth:['forest','gal'],galadriel_harp:['harp','gal'],galadriel_vision:['mirror','gal'],galadriel_song:['song','gal'],galadriel_refused:['ring','hero'],galadriel_stream:['path','gal']});
 for(const k in ARTK)if(!ARTMAP[k])ARTMAP[k]=ARTK[k];
 const SYH=h=>HEROES[h].sym;
-function gearCard(h,i=0){const g=GEAR[h][i];return `<div class="card gearc">${topT(g.n[1].replace(/’/g,"'"))}<div class="art">${cart(g.a,g.n[1])}</div>${fxBox(emo(esc(g.tx[LI()])))}${foot(HX().gear,SYH(h),'#6b4b27')}</div>`}
-function spellCard(i,off){const s=SPELLS[i];return `<div class="shcard ty-sp ${off?'spoff':''}"><div class="art sart">${art(s.k,s.n[1])}</div><div class="tt" style="font-size:${tsz(s.n[1],0,16,138)}px">${esc(s.n[1])}</div>${fxBox(spellTx(s),'p')}${foot(HX().spW,SYH('gandalf'),'#3f5f7a')}</div>`}
 const axeTok=(n,s=30,y='axe')=>Array.from({length:3},(_,i)=>`<i class="axt ${i<n?'':'no'}" style="width:${s}px;height:${s}px">${i<n?`<svg viewBox="0 0 512 512" width="${s*.66}" height="${s*.66}"><path d="${SYMP[y][0].slice(1)}" fill="currentColor"/></svg>`:''}</i>`).join('');
-// sous le plateau : cartes en jeu et matériel propre
-function gearHTML(p,human){const X=HX(),on=human&&G.phase==='main'&&G.cur===G.players.indexOf(p),t=G.turn||{used:{}},B=(id,l,ok=1)=>on?`<button data-g="${id}" ${ok?'':'disabled'}>${emo(esc(l))}</button>`:'',out=[];
- if((p.perm||[]).length)out.push(`<div class="gbox"><h3>${esc(X.perW)}</h3><div class="cards">${p.perm.map(c=>`<div class="cw">${cardHTML(c,'')}${CARDS[c.k].out?B('o'+c.u,X.outB):''}</div>`).join('')}</div></div>`);
- if(p.hero==='gimli')out.push(`<div class="gbox"><h3>${esc(X.axe)} · ${p.axe||0}/3</h3><div class="grow">${axeTok(p.axe||0)}${B('axe',X.axeB,p.axe)}</div><p class="note">${emo(esc(GEAR.gimli[0].tx[LI()]))}</p></div>`);
- if(p.hero==='treebeard')out.push(`<div class="gbox"><h3>${esc(X.wr)} · ${p.axe||0}/3</h3><div class="grow">${axeTok(p.axe||0,30,'ent')}${B('axe',X.wrB,p.axe)}${B('wst',X.wrM,p.axe)}</div><p class="note">${emo(esc(GEAR.treebeard[0].tx[LI()]))}</p></div>`);
- if(p.cou)out.push(`<div class="gbox"><h3>${esc(X.cou)} · ${p.cou.length}/3</h3>${p.cou.length?`<div class="cards">${p.cou.map(c=>`<div class="cw">${cardHTML(c,'')}<div class="grow">${['C','I','S'].map(k=>B('k'+k+c.u,'+1 '+({C:'⚔️',I:'👑',S:'📜'})[k])).join('')}</div></div>`).join('')}</div>`:`<p class="note">${esc(X.couN)}</p>`}<p class="note">${emo(esc(GEAR.elrond[0].tx[LI()]))}</p></div>`);
- if(p.hero==='eowyn'||p.hero==='saruman')out.push(`<div class="gbox"><h3>${esc(X.gear)}</h3><div class="cards"><div class="cw">${gearCard(p.hero,p.side?1:0)}${p.hero==='eowyn'?B('flip',X.flip,!t.used.flip):''}</div></div></div>`);
- if(p.sp)out.push(`<div class="gbox"><h3>${esc(X.spW)}</h3><div class="cards">${p.sp.map((v,i)=>`<div class="cw"><div class="smc sm8">${spellCard(i,!v)}</div>${B('s'+i,v?X.cast:X.used,v)}</div>`).join('')}</div></div>`);
- if(p.mir)out.push(`<div class="gbox"><h3>${esc(X.mirT)}</h3><div class="cards"><div class="smc sm8">${shadowCardHTML(p.mir)}</div></div></div>`);
- return out.length?`<div class="gear">${out.join('')}</div>`:''}
+function spellCard(i,off){const s=SPELLS[i],n=s.n[LI()];return `<div class="shcard ty-sp ${off?'spoff':''}"><div class="art sart">${art(s.k,n)}</div><div class="tt" style="font-size:${tsz(n,0,16,132)}px">${esc(n)}</div>${fxBox(spellTx(s),'p')}${foot(X0().spW,SYMG,'#3f5f7a')}</div>`}
+const X0=()=>HX(),SYMG='hat';
+const pTok=on=>`<i class="axt ${on?'':'no'}" style="width:24px;height:24px">${on?'✦':''}</i>`;
+// haut du plateau : l'encoche « En jeu » et la zone du Pouvoir
+function topStrip(p,human){const X=HX(),on=human&&G&&G.phase==='main'&&G.players[G.cur]===p,t=G&&G.turn||{used:{}},g=GEAR[p.hero],B=(id,l,ok=1)=>on?`<button data-g="${id}" ${ok?'':'disabled'}>${emo(esc(l))}</button>`:'',tx=a=>emo(esc(a[LI()]));
+ const inj=(p.perm||[])[0],not=(l,c,x='')=>`<div class="tno ${c?'on':''}">${c?`<b>${esc(c)}</b>`:`<em>${esc(l)}</em>`}${x}</div>`;let z='';
+ if(g){if(g.k==='tok')z=`<div class="grow">${axeTok(p.axe||0,26,p.hero==='gimli'?'axe':'ent')}${p.hero==='gimli'?B('axe','−1 : +1 ⚔️',p.axe):B('axe','−1 : +1 ⚔️',p.axe)+B('wst','−1 : +1 🥾',p.axe).replace('🥾',boot('',18))}</div>`;
+  if(g.k==='spl')z=`<div class="tns">${SPELLS.map((_,i)=>not(X.spW+' '+(i+1),'',p.sp&&!p.sp[i]?`<small style="display:block">${esc(X.used)}</small>`:'')).join('')}</div>`;
+  if(g.k==='two')z=`<div class="pws4">${g.sp.map((s,i)=>`<div class="psp ${p.side===null||i===(p.side?1:0)?'':'off'}">${pTok(p.side!==null&&i===(p.side?1:0))}<span><b>${esc(s.n[LI()])}</b>${tx(s.t)}</span></div>`).join('')}</div>`;
+  if(g.k==='cou')z=`<div class="tns">${[0,1,2].map(i=>{const c=(p.cou||[])[i];return not(typL('char'),c&&CARDS[c.k].n,c?`<span class="cgo">${['C','I','S'].map(k=>B('k'+k+c.u,{C:'⚔️',I:'👑',S:'📜'}[k])).join('')}</span>`:'')}).join('')}</div>`;
+  if(g.k==='mir')z=`<div class="tns">${not(SHN(),p.mir?SN(p.mir):'')}</div>`;}
+ return `<div class="tst ${g?'':'one'}"><div class="tsl"><div class="tns">${not(X.inP,inj&&CARDS[inj.k].n)}</div>${q0(p)}</div>${g?`<div class="pwz ${g.k}"><div class="pwh"><b>${esc(tx(g.n))}</b> ${g.k==='two'&&p.hero==='eowyn'?B('flip',X.flip,!t.used.flip):''}</div>${z}<p>${tx(g.r)}</p></div>`:''}</div>`}
+const q0=p=>p.hp==null?'':lifeHTML(p);
+const typL=t=>({char:['Personnage','Character','Personaggio']})[t][LI()],SHN=()=>['Carte Ombre','Shadow card','Carta Ombra'][LI()];
+// au-dessus du plateau, contre les encoches : la carte en jeu et la carte du Miroir
+function gearHTML(p,human){const X=HX(),on=human&&G.phase==='main'&&G.cur===G.players.indexOf(p),o=[];
+ for(const c of p.perm||[])o.push(`<div class="cw">${cardHTML(c,'')}${CARDS[c.k].out&&on?`<button data-g="o${c.u}">${esc(X.outB)}</button>`:''}</div>`);
+ if(p.mir)o.push(`<div class="cw"><div class="smc sm8">${shadowCardHTML(p.mir)}</div></div>`);
+ if(p.sp)p.sp.forEach((v,i)=>o.push(`<div class="cw"><div class="smc sm8">${spellCard(i,!v)}</div>${on?`<button data-g="s${i}" ${v?'':'disabled'}>${esc(v?X.cast:X.used)}</button>`:''}</div>`));
+ return o.length?`<div class="gear"><div class="gbox"><div class="cards">${o.join('')}</div></div></div>`:''}
 function wireGear(){document.querySelectorAll('#me [data-g]').forEach(b=>b.onclick=()=>{const k=b.dataset.g;if(k==='axe')useAxe();else if(k==='wst')wrathStep();else if(k[0]==='k')useCouncil(+k.slice(2),k[1]);else if(k==='flip')flipCard();else if(k[0]==='s')castSpell(+k.slice(1));else permOut(+k.slice(1))})}
