@@ -13,7 +13,7 @@ const nearLoc=(from,pred)=>{const r=bfs(from,l=>!isDot(l)&&pred(l));return r?r.l
 const neighLocs=l=>{const out=new Set();for(const d of ADJ[l]){if(!isDot(d))out.add(d);else for(const a of ADJ[d])if(a!==l)out.add(a)}if(isDot(l))for(const a of ADJ[l])out.add(a);out.delete(l);return[...out]};
 const within=(l,r)=>{if(r===0)return[l];const s=new Set([l]);let f=[l];for(let i=0;i<r;i++){const nf=[];for(const x of f)for(const y of neighLocs(x))if(!s.has(y)){s.add(y);nf.push(y)}f=nf}return[...s]};
 const corruptCount=p=>[...p.hand,...p.deck,...p.discard,...p.played].filter(c=>c.k==='cor').length;
-const handSize=p=>4+(p.tr.end>=1)+(p.tr.end>=2);
+const handSize=p=>BAL[G.players.length].c+(p.tr.end>=1)+(p.tr.end>=2);
 const PN=p=>p.name;
 const isFort=l=>!isDot(l)&&LOCS[l].cat==='fort';
 const locOk=(l,cond)=>cond.some(t=>t==='fort'?isFort(l):t==='alone'?!G.players.some(q=>q!==P()&&q.loc===l):t==='life2'?P().hp<=2:t==='e3'?enemyCount(l)>=3:t==='hero2'?G.players.some(q=>q!==P()&&q.loc===l):t==='eye'?G.players[G.eye]===P():t==='noCorHand'?!P().hand.some(c=>c.k==='cor'):t==='playedChar'?P().played.filter(c=>CARDS[c.k].ty==='char').length>=2:hasT(l,t));
@@ -22,7 +22,8 @@ const enemyCount=l=>{const c=cubesAt(l);return c.r+c.b+G.naz.filter(x=>x===l).le
 const foesAt=l=>enemyCount(l)>0;
 const thrIn=k=>G.threats.some(t=>t.k===k);
 const addCor=(p,why)=>{p.discard.push(mk('cor'));if(G){G.corSrc=G.corSrc||{};G.corSrc[why||'?']=(G.corSrc[why||'?']||0)+1}};
-const BAL={2:{m:4,r:12,t:4},3:{m:3,r:12,t:4},4:{m:3,r:12,t:4}}; // Mouvements de l'Ombre, cases du Rituel, Menaces pour ouvrir l'Assaut
+// par nombre de joueurs : m Mouvements de l'Ombre, r cases du Rituel, t Menaces pour ouvrir l'Assaut, h force du Capitaine, c cartes en main
+const BAL={2:{m:7,r:10,t:4,h:8,c:5},3:{m:3,r:10,t:4,h:6,c:4},4:{m:2,r:10,t:4,h:8,c:4}};
 const ritMax=()=>BAL[G.players.length].r;
 const thrNeed=()=>BAL[G.players.length].t;
 const nazMax=()=>3;
@@ -36,7 +37,7 @@ function newGame(seats){
   cur:0,round:1,shadow:shuffle(sh),shDiscard:[],cubes:{etroits:{r:2,b:0},route:{r:1,b:0}},naz:[],chief:null,trolls:[],threats:[],thrRes:[],enc:shuffle(Object.keys(ENC)),encOn:[],eye:0,corrupt:['dolguldur','etroits'],rit:0,moves:0,open:false,step:0,blocks:{},
   rec:{beo:shuffle(REC.beo.map(x=>mk(x[0]))),elf:shuffle(REC.elf.map(x=>mk(x[0]))),gal:shuffle(REC.gal.map(x=>mk(x[0])))},log:[],turn:null,phase:'shadow',over:null};
  refillEnc();
- for(const p of G.players)draw(p,4);
+ for(const p of G.players)draw(p,handSize(p));
  log('start',{n:np,m:moves});
  if(NET.on)return netStart();
  if(tutoPending)beginTurn();else briefing();
@@ -92,13 +93,13 @@ function addCubes(l,col,n){if(!l||l==='dolguldur'&&col==='b')return;const c=G.cu
 function drawShadow(){if(!G.shadow.length){if(!G.shDiscard.length)return null;G.shadow=shuffle(G.shDiscard);G.shDiscard=[];log('reshuffle')}return G.shadow.pop()}
 const canCorrupt=l=>!isDot(l)&&hasT(l,'foret')&&!G.corrupt.includes(l)&&neighLocs(l).some(a=>G.corrupt.includes(a))&&(l!=='thranduil'||(G.corrupt.includes('sentier')&&G.corrupt.includes('monts')));
 // le Rituel ne recule jamais : ses événements sont imprimés sur la piste
-const RITEV=[2,4,6,8];
+const RITEV=[1,2,4,6],evk=n=>[2,4,6,8][RITEV.indexOf(n)]; // cases du Rituel qui portent un événement
 const canRit=()=>G.shDiscard.includes('move');
-function ritUp(){G.rit++;if(!RITEV.includes(G.rit)||G.ev.includes(G.rit)||G.rit>=ritMax())return;const n=G.rit;G.ev.push(n);G.evq.push(n);log('evL',{n,t:T().ev[n][0]});
- if(n===2)spreadCor();if((n===4||n===8)&&G.naz.length<nazMax()){G.naz.push('dolguldur');log('nazIn')}if(n===6)openAssault()}
+function ritUp(){G.rit++;if(!RITEV.includes(G.rit)||G.ev.includes(G.rit)||G.rit>=ritMax())return;const n=G.rit;G.ev.push(n);G.evq.push(n);log('evL',{n,t:T().ev[evk(n)][0]});
+ const k=evk(n);if(k===2)spreadCor();if((k===4||k===8)&&G.naz.length<nazMax()){G.naz.push('dolguldur');log('nazIn')}if(k===6)openAssault()}
 function spreadCor(){const cand=Object.keys(LOCS).filter(canCorrupt);if(cand.length){const l=cand[Math.floor(Math.random()*cand.length)];G.corrupt.push(l);log('corSpread',{l:LN(l)})}}
-function ritEvent(n,done){const X=T(),human=G.players.some(p=>!p.ai),next=n===8?()=>veil(done):done;render();
- if(!human)return next();modal(`${X.ritual} · ${n}`,`<div class="evcard"><b>${esc(X.ev[n][0])}</b><p>${esc(X.ev[n][1])}</p></div>`,[{l:X.ok,f:next}],true)}
+function ritEvent(n,done){const X=T(),human=G.players.some(p=>!p.ai),next=evk(n)===8?()=>veil(done):done;render();
+ if(!human)return next();modal(`${X.ritual} · ${n}`,`<div class="evcard"><b>${esc(X.ev[evk(n)][0])}</b><p>${esc(X.ev[evk(n)][1])}</p></div>`,[{l:X.ok,f:next}],true)}
 function veil(done){const X=T();let i=0;const drop=(q,c)=>{q.hand=q.hand.filter(x=>x!==c);q.discard.push(c);log('discards',{p:PN(q),c:CN(c.k)})};
  const nx=()=>{if(i>=G.players.length)return done();const q=G.players[i++],cor=()=>{addCor(q,'veil');log('takeCor',{p:PN(q)});nx()};
   if(q.hand.length<2)return cor();
@@ -119,7 +120,7 @@ function shadowMove(){G.moves++;ritUp();log('move',{n:G.moves,r:G.rit});
  G.naz=G.naz.map(l=>stepToward(l,hunted.loc));
  const ref=G.threats.filter(t=>t.k==='refugees');for(const t of ref){ritUp();G.threats=G.threats.filter(x=>x!==t);G.shDiscard.push(t.k);log('refFall',{l:t.loc?LN(t.loc):''})}
  checkEnd()}
-function openAssault(){if(G.open)return;G.open=true;G.chief='dolguldur';G.chiefHp=6;log('assault')}
+function openAssault(){if(G.open)return;G.open=true;G.chief='dolguldur';G.chiefHp=BAL[G.players.length].h;log('assault')}
 function checkEnd(){if(G.over)return;if(G.rit>=ritMax()){G.over={lost:true};log('lost')}}
 
 /* ---------- jouer une carte ---------- */
