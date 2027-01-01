@@ -42,13 +42,23 @@ table.sc{border-collapse:collapse;margin:8px 0;font-size:14px}table.sc td,table.
 
 .mapwrap{position:relative}
 .mapwrap>svg{display:block}
-.mslot{position:absolute;width:9.2%;z-index:3;border:2px dashed #5a3d1e;border-radius:8px;background:#f7f0dee6;padding:3px;box-shadow:0 2px 6px #0004;line-height:0}
-.mslot .mh{font-size:11px;font-weight:700;text-align:center;line-height:1.2;color:#2b2418}
-.mslot .card{zoom:.44;width:150px;max-width:none;transition:transform .18s ease;transform-origin:var(--o);cursor:zoom-in}
-.mslot .card .b{display:none}
-.mslot:hover{z-index:30}
-.mslot:hover .card{transform:scale(2.3);position:relative;z-index:30;box-shadow:0 10px 30px #0009}
-.mempty{height:60px;display:flex;align-items:center;justify-content:center}
+.mslot{position:absolute;z-index:3;box-sizing:border-box;border:2px solid var(--fc);border-radius:6px;background:#f7f0deee;box-shadow:0 1px 4px #0005;padding:2px;cursor:zoom-in}
+.mslot::after{content:"";position:absolute;inset:2px;border:1px dashed #8b6a3e88;border-radius:4px;pointer-events:none}
+.mini{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.mini .mart{flex:1 1 auto;min-height:0;border-radius:3px;overflow:hidden}
+.mini .mart svg,.mini .mart img{width:100%;height:100%;object-fit:cover;display:block}
+.mini .mn{font-family:Cinzel,serif;font-weight:700;font-size:8.5px;line-height:1.1;text-align:center;color:#2b2418;padding:2px 1px 0;max-height:2.3em;overflow:hidden}
+.mini .mc{display:flex;justify-content:center;align-items:center;gap:0;padding:1px 0 1px;min-height:12px}
+.mini .mc .ic img{vertical-align:middle}
+.mini .mg{font-size:8.5px;font-weight:700;color:#8a5f14;margin-left:1px;white-space:nowrap}
+.mslot .pop{display:none;position:absolute;z-index:40;width:150px}
+.mslot.pop-right .pop{left:calc(100% + 8px)}.mslot.pop-left .pop{right:calc(100% + 8px)}
+.mslot.v-top .pop{top:-4px}.mslot.v-bottom .pop{bottom:-4px}
+.mslot .pop .card{box-shadow:0 10px 30px #0009}
+.mslot .pop .card .b{display:none}
+.mslot:hover,.mslot:focus{z-index:30;outline:none;border-color:#e2b33a}
+.mslot:hover .pop,.mslot:focus .pop{display:block}
+.mempty{height:100%;display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.2 -0.25"/></filter></svg>

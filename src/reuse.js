@@ -176,7 +176,7 @@ function mapBG(){if(BGC[LANG])return BGC[LANG];
  // libellés
  g+=`<g font-family="Cinzel,Georgia,serif" fill="#4a3518" opacity=".8">
  <text x="292" y="36" font-size="13" font-style="italic" transform="rotate(68 292 36)" letter-spacing="3">${esc(L[3])}</text>
- <text x="60" y="520" font-size="12" letter-spacing="4" transform="rotate(-90 60 520)">${esc(L[1]).toUpperCase()}</text>
+ <text x="60" y="410" font-size="12" letter-spacing="4" transform="rotate(-90 60 410)">${esc(L[1]).toUpperCase()}</text>
  <text x="158" y="398" font-size="11" font-style="italic" letter-spacing="1.5" text-anchor="middle">${esc(L[0])}</text>
  <text x="800" y="472" font-size="24" letter-spacing="6" text-anchor="middle" fill="#2f3a20" opacity=".8" stroke="#e6d4a6" stroke-width="4" paint-order="stroke">${esc(L[2]).toUpperCase()}</text>
  <text x="378" y="560" font-size="10" font-style="italic" text-anchor="end" fill="#e8d6b0">${esc(L[4])}</text></g>`;
