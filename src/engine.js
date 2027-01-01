@@ -227,16 +227,13 @@ function optionsAt(l,p){const X=T(),O=[],t=G.turn||freshTurn();const cor=G.corru
  if(l==='dolguldur'&&G.rit>0)O.push({key:'rit',lab:X.ritA,sub:X.ritS,cost:['S','S','C','?'],v:9,once:1,fn:()=>{G.rit--;p.ritDone++;log('ritDown',{p:PN(p)});gainStar(1,render)}});
  if(l==='rhosgobel'&&G.rit>0&&!thrIn('rhos')&&!cor)O.push({key:'rad',lab:X.radA,sub:X.radS,cost:['S','S','S'],v:7,once:1,fn:()=>{G.rit--;p.ritDone++;log('ritDown',{p:PN(p)});render()}});
  if(G.open&&G.step<3){const ok=G.step===0?isFort(l)&&!cor:l==='dolguldur'&&(G.step===1?!cubesAt(l).r:G.chiefDown);
-  if(ok){const rem=stepRem();O.push({key:'st'+(G.step+1),lab:X['st'+(G.step+1)],sub:X['stS'+(G.step+1)]+' · '+X.shared,cost:rem,partial:1,v:10+(G.step===2?10:0),fn:()=>contribute(p)})}}
+  if(ok)O.push({key:'st'+(G.step+1),lab:X['st'+(G.step+1)],sub:X['stS'+(G.step+1)]+' · '+X.shared,cost:STEPCOST[G.step].split(''),v:10+(G.step===2?10:0),fn:()=>doStep(p)})}
  return O}
 const STEPCOST=['IIS','CCCV','SSCC'];
-function stepRem(){if(G.stepRem==null||G.stepFor!==G.step){const extra=['?','C','?'][G.step];G.stepRem=STEPCOST[G.step].split('').concat(Array(Math.max(0,G.players.length-2)).fill(extra));G.stepFor=G.step;G.stepBy=[]}return G.stepRem}
-function contribute(p){const rem=stepRem();let paid=0;for(const sl of [...rem]){const plan=payPlan([sl]);if(plan){doPay(plan);rem.splice(rem.indexOf(sl),1);paid++}}
- if(paid&&!G.stepBy.includes(G.cur)){G.stepBy.push(G.cur);p.steps++}log('contrib',{p:PN(p),n:paid,r:rem.length});
- if(!rem.length){const n=G.step+1;G.step++;G.stepRem=null;log('stepL',{p:PN(p),n});if(n===3)p.decisive=1;return gainStar(n===3?3:1,()=>{if(G.step>=3)finishWin();render()})}render()}
+function doStep(p){const n=++G.step;p.steps++;log('stepL',{p:PN(p),n});if(n===3)p.decisive=1;gainStar(n===3?3:1,()=>{if(G.step>=3)finishWin();render()})}
 function finishWin(){for(const q of G.players)if(q.steps)placeStarAuto(q);G.over={lost:false};log('won')}
 function placeStarAuto(q){const k=['voy','end','her'].find(x=>q.tr[x]<3);if(k){q.tr[k]++;q.stars++}}
-function actions(){const p=P(),t=G.turn;return optionsAt(p.loc,p).filter(a=>!(a.once&&t.used[a.key])).map(a=>({...a,ok:a.partial?a.cost.some(sl=>payPlan([sl])):!!payPlan(a.cost,a.ctx)}))}
+function actions(){const p=P(),t=G.turn;return optionsAt(p.loc,p).filter(a=>!(a.once&&t.used[a.key])).map(a=>({...a,ok:!!payPlan(a.cost,a.ctx)}))}
 function bossHp(b){return b.kind==='chief'?Math.max(0,G.chiefHp-G.turn.weak):((G.trollHp||{})[b.l]||5)}
 function hitBoss(b,n){const p=P();if(b.kind==='chief'){G.chiefHp-=n;log('hitL',{p:PN(p),n,h:Math.max(0,G.chiefHp-G.turn.weak)});if(G.chiefHp-G.turn.weak<=0){G.chief=null;G.chiefDown=true;p.chief++;feat(p,1);log('chiefDown',{p:PN(p)})}}
  else{G.trollHp[b.l]-=n;if(G.trollHp[b.l]<=0){G.trolls.splice(G.trolls.indexOf(b.l),1);delete G.trollHp[b.l];p.troll++;feat(p,1);log('trollDown',{p:PN(p)})}}}
@@ -245,7 +242,7 @@ function doAction(key){const a=actions().find(x=>x.key===key);if(!a||!a.ok)retur
  if(a.boss){const o=bossOpts(a);if(o.length===1){doPay(o[0].plan);hitBoss(a.boss,o[0].n);return render()}return modal(a.lab,`<p>${fmt(T().bossTx,{h:bossHp(a.boss)})}</p>`,o.map(x=>({l:fmt(T().hitN,{n:x.n}),s:x.n,f:()=>{doPay(x.plan);hitBoss(a.boss,x.n);render()}})).concat([{l:T().cancel,s:-1,f:render}]))}
  if(a.fight){const{l,col}=a.fight;const max=cubesAt(l)[col];const opts=[];for(let n=max;n>=1;n--){const plan=payPlan(fightCost(col,n),a.ctx);if(plan)opts.push({l:fmt(T().defeatN,{n}),s:n,f:()=>{doPay(plan);killCubes(l,col,n);render()}})}
   if(opts.length===1)return opts[0].f();return modal(a.lab,`<p>${T().howMany}</p>`,opts.concat([{l:T().cancel,s:-1,f:render}]))}
- if(a.partial)return a.fn();const plan=payPlan(a.cost,a.ctx);doPay(plan);G.turn.used[key]=1;a.fn()}
+ const plan=payPlan(a.cost,a.ctx);doPay(plan);G.turn.used[key]=1;a.fn()}
 function gainStar(n,cb){const p=P();let i=0;const one=()=>{if(i>=n)return cb();i++;const open=['voy','end','her'].filter(k=>p.tr[k]<3);if(!open.length){log('starLost',{p:PN(p)});return one()}
   modal(T().starT,`<p>${T().starTx}</p>`,open.map(k=>({l:`${T().prog[k]} : ${T().prog[PROGK[k][p.tr[k]]]} (+${p.tr[k]} ${T().gloryW})`,s:k==='end'&&p.tr.end<2?3:k==='voy'?2:1,f:()=>{p.tr[k]++;p.stars++;log('star',{p:PN(p),t:T().prog[k]});one()}})))};one()}
 
@@ -292,12 +289,12 @@ function ranking(){return G.players.map((p,i)=>({p,i,s:score(p)})).sort((a,b)=>b
 /* ---------- IA ---------- */
 function estPlan(cost,ctx){const t=G.turn,keep=t.pool;const pool={...keep};for(const c of P().hand)if(c.k!=='cor')for(const k of CARDS[c.k].i)if(k!=='V')pool[k]=(pool[k]||0)+1;t.pool=pool;const r=payPlan(cost,ctx);t.pool=keep;return!!r}
 function aiActVal(a){let v=a.v;if(/^st\d/.test(a.key))v+=10;if(a.boss&&a.boss.kind==='chief')v+=8;if(G.open&&a.fight&&a.fight.l==='dolguldur')v+=8;if((a.key==='rit'||a.key==='rad')&&G.rit>=ritMax()-3)v+=12;if(a.fight){const c=cubesAt(a.fight.l)[a.fight.col];if(c>=4)v+=5;}if(a.key==='heal'&&P().hp<=2)v+=6;return v}
-function aiLocVal(l){const p=P();if(isDot(l))return 0;const acts=optionsAt(l,p).filter(a=>!(a.once&&G.turn.used[a.key])).map(a=>({a,v:aiActVal(a)})).filter(x=>x.v>0&&(x.a.partial?x.a.cost.some(sl=>estPlan([sl])):estPlan(x.a.cost,x.a.ctx))).sort((x,y)=>y.v-x.v);
+function aiLocVal(l){const p=P();if(isDot(l))return 0;const acts=optionsAt(l,p).filter(a=>!(a.once&&G.turn.used[a.key])).map(a=>({a,v:aiActVal(a)})).filter(x=>x.v>0&&estPlan(x.a.cost,x.a.ctx)).sort((x,y)=>y.v-x.v);
  let v=(acts[0]?acts[0].v:0)+(acts[1]?acts[1].v*0.3:0);
  if(G.corrupt.includes(l)&&!acts.some(x=>x.a.key==='clean'))v-=2;if(p.hp<=2&&foesAt(l))v-=6;return v}
 function locValue(l){return aiLocVal(l)}
 function aiTryAction(){const p=P();const acts=optionsAt(p.loc,p).filter(a=>!(a.once&&G.turn.used[a.key])).map(a=>({a,v:aiActVal(a)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v);
- for(const{a}of acts){if(a.partial){const can=a.cost.some(sl=>payPlan([sl]));const useful=P().hand.filter(c=>c.k!=='cor'&&CARDS[c.k].i.some(k=>k!=='V'&&(a.cost.includes(k)||k==='R')));if(useful.length&&!useful.every(c=>CARDS[c.k].ty==='hero'&&P().hand.length>1)){const c=useful.sort((x,y)=>(CARDS[x.k].ty==='hero')-(CARDS[y.k].ty==='hero')||CARDS[x.k].i.includes('R')-CARDS[y.k].i.includes('R'))[0];play(c.u,'i');return true}if(can){contribute(P());return true}continue}if(payPlan(a.cost,a.ctx)){if(a.boss){const o=bossOpts(a);const need=bossHp(a.boss);if(o[0].n<need&&P().hand.some(c=>CARDS[c.k].i.includes('C')))continue;doPay(o[0].plan);hitBoss(a.boss,o[0].n);return true}if(a.fight){const{l,col}=a.fight;for(let n=cubesAt(l)[col];n>=1;n--){const plan=payPlan(fightCost(col,n),a.ctx);if(plan){doPay(plan);killCubes(l,col,n);return true}}continue}doAction(a.key);return true}
+ for(const{a}of acts){if(payPlan(a.cost,a.ctx)){if(a.boss){const o=bossOpts(a);const need=bossHp(a.boss);if(o[0].n<need&&P().hand.some(c=>CARDS[c.k].i.includes('C')))continue;doPay(o[0].plan);hitBoss(a.boss,o[0].n);return true}if(a.fight){const{l,col}=a.fight;for(let n=cubesAt(l)[col];n>=1;n--){const plan=payPlan(fightCost(col,n),a.ctx);if(plan){doPay(plan);killCubes(l,col,n);return true}}continue}doAction(a.key);return true}
   if(!estPlan(a.cost,a.ctx))continue;
   const need=a.cost.filter(x=>x!=='V');const have={...G.turn.pool};const miss={};for(const k of need){const kk=k==='CS'?'C':k;if(kk==='?')continue;if(have[kk]>0)have[kk]--;else miss[kk]=(miss[kk]||0)+1}
   const cand=p.hand.filter(c=>c.k!=='cor'&&CARDS[c.k].i.some(k=>k!=='V')).map(c=>{const ic=CARDS[c.k].i;let sc=ic.filter(k=>miss[k]).length*3+ic.filter(k=>k!=='V'&&k!=='R').length;if(ic.includes('V'))sc-=1.5;if(ic.includes('R'))sc-=1;if(CARDS[c.k].ty==='hero')sc-=2;return{c,sc}}).sort((x,y)=>y.sc-x.sc);

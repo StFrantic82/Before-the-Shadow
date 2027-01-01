@@ -78,6 +78,9 @@ function trackHTML(){const X=T(),mx=ritMax();
  h+=`<span style="width:auto;padding:0 8px;margin-left:6px">${X.nazL} ${G.naz.length}/${nazMax()}</span>`;
  for(const t of G.threats.filter(t=>!t.loc))h+=`<span style="width:auto;padding:0 8px;margin-left:6px;border-color:#c0504d" data-tip="${esc('<b>'+esc(SN(t.k))+'</b><br>'+esc(SHTX[t.k][LI()]))}">${esc(SN(t.k))}</span>`;
  return h}
+function deedsHTML(p){const V=T().deeds,col=HEROES[p.hero].col,cb=on=>`<i class="dc${on?' on':''}"${on?` style="background:${col}"`:''}></i>`;
+ const row=(lab,n,mx)=>`<span class="dd"><span>${esc(lab)}</span>${Array.from({length:mx},(_,i)=>cb(n>i)).join('')}</span>`;
+ return `<div class="deeds"><b>${esc(V[0])}</b><div>${LTYPES5.map(t=>`<span class="dd">${cb(p.seen.some(l=>hasT(l,t)))}<span>${esc(TN(t))}</span></span>`).join('')}</div><div>${row(V[1],p.thrDone,3)}${row(V[2],p.recDone,3)}${row(V[3],p.ritDone,2)}${row(V[4],p.cleanDone||0,2)}${row(V[5],(p.bestTurn||0)>=4?1:0,1)}${row(V[6],p.steps,3)}</div></div>`}
 function scoreTable(){const X=T(),R=ranking();const rows=[['sB','board'],['sF','full'],['sE','every'],['sT','tro'],['sN','naz'],['sC','chief'],['sTr','troll'],['sCa','cards'],['sS','sec'],['sCo','cor']];
  return `<table class="sc"><tr><th></th>${R.map(r=>`<th>${esc(r.p.name)}</th>`).join('')}</tr>${rows.map(([lab,k])=>`<tr><td>${esc(X[lab])}</td>${R.map(r=>`<td>${k==='cor'?'−':''}${r.s[k]}</td>`).join('')}</tr>`).join('')}<tr><td><b>${X.sTot}</b></td>${R.map(r=>`<td><b>${r.s.total}</b></td>`).join('')}</tr></table>`}
 function render(){if(!G)return;const X=T();
@@ -96,7 +99,7 @@ function render(){if(!G)return;const X=T();
  ${p.ai&&G.phase==='main'?`<p id="think">${X.think}</p>`:''}
  <div class="pool" style="margin-top:8px"><span data-tip="${esc(X.tip.move)}">${X.move} : ${mpLeft()}</span>${['C','I','S'].map(k=>`<span>${ic(k)} ${t.pool[k]}</span>`).join('')}${t.rp.big?`<span>+${t.rp.big} ${ic('C')} Nazgûl/chef</span>`:''}${t.rp.orc?`<span>+${t.rp.orc} ${ic('C')} orques</span>`:''}${t.rp.adj?`<span>+${t.rp.adj} ${ic('C')} ↔</span>`:''}<span data-tip="${esc(X.tip.roles.V)}">${ic('V')} ${vig(p)}</span><span>${ic('R')} ${t.pool.R+t.pool.Rc}</span><span data-tip="${esc(T().tip.roles.R)}">${ic("R",14)} → ${t.rings}</span></div>
  <details style="margin-top:8px" open><summary>${X.board}</summary><div class="prog">${['voy','end','her'].map(k=>`<b>${X.prog[k]}</b>`+PROGK[k].map((x,i)=>`<div class="${p.tr[k]>i?'on':''}">${esc(X.prog[x])} <i>(${i} ${X.gloryW})</i></div>`).join('')).join('')}</div>
- <p class="note">${X.trophies} : ${p.trophies} · <span class="lots">${lotHTML}</span><br>${X.perA} : ${PERSO[p.hero].map((m,i)=>`${i<p.per?'✓':'○'} ${esc(m.n[LI()])} (${esc(m.t==='fort'?TFORT[LI()]:TN(m.t))} · ${m.c.split('').map(k=>ic(k,13)).join('')})`).join(' → ')}<br>${X.secret} : ${human?`<b>${esc(S.n[LI()])}</b> (${S.g} ${X.gloryW}) · ${esc(S.tx[LI()])}`:X.secretHid}</p></details>
+ <p class="note">${X.trophies} : ${p.trophies} · <span class="lots">${lotHTML}</span><br>${X.perA} : ${PERSO[p.hero].map((m,i)=>`${i<p.per?'✓':'○'} ${esc(m.n[LI()])} (${esc(m.t==='fort'?TFORT[LI()]:TN(m.t))} · ${m.c.split('').map(k=>ic(k,13)).join('')})`).join(' → ')}<br>${X.secret} : ${human?`<b>${esc(S.n[LI()])}</b> (${S.g} ${X.gloryW}) · ${esc(S.tx[LI()])}`:X.secretHid}</p>${deedsHTML(p)}</details>
  ${human?`<div class="row" style="margin-top:10px"><button class="pri" id="end" ${G.phase!=='main'?'disabled':''}>${X.endTurn}</button></div>`:''}`;
  if(human)$('end').onclick=endTurn;
  renderHere();
@@ -162,10 +165,10 @@ function learnVis(k){const V=T().learnV,X=T();
  if(k==='shadow')return `<div class="lv-sh">${V.sh.map(([s,d])=>`<div><div class="shz">${shadowCardHTML(s)}</div><b>${esc(SHT[SH[s].t][LI()])}</b><span>${esc(d)}</span></div>`).join('')}</div>`;
  if(k==='glory')return `<div class="lv-rows">${V.glory.map(([s,n,d])=>`<div class="lr"><span class="gs">${s==='🟥'?'<i class="cube r"></i>':s==='N'?'<i class="nz">N</i>':esc(s)}</span><div><b>${esc(n)}</b><span>${esc(d)}</span></div></div>`).join('')}</div>`;
  return ''}
-function scenVis(){const S=T().learnV.scen,mx=ritMax(),extra=Math.max(0,G.players.length-2),add=['?','C','?'];
+function scenVis(){const S=T().learnV.scen,mx=ritMax();
  return `<div class="lv-scen"><div class="sc-rit"><b>${esc(T().ritual)}</b><div class="rrow">${Array.from({length:mx},(_,i)=>`<i class="${i<G.rit?'on':''}">${i===mx-1?'☠':i+1}</i>`).join('')}</div><span>${emo(esc(S.rit))}</span></div>
- <div class="sc-ass"><b>${esc(T().assault)}</b><span>${esc(S.ass)}</span><div class="srow">${S.steps.map((s,i)=>`<div class="stp"><span class="rn">${['I','II','III'][i]}</span>${locPic(i?'foyer':'forteresse')}<small>${esc(s)}</small><div class="cost">${(STEPCOST[i]+add[i].repeat(extra)).split('').map(k=>k==='?'?'<span class="any">?</span>':ic(k,22)).join('')}</div></div>`).join('<span class="arr">›</span>')}</div>
- <p class="note">${esc(fmt(S.open,{n:thrNeed()}))}${extra?' '+esc(S.more):''}</p><p><b>${esc(S.win)}</b></p></div></div>`}
+ <div class="sc-ass"><b>${esc(T().assault)}</b><span>${esc(S.ass)}</span><div class="srow">${S.steps.map((s,i)=>`<div class="stp"><span class="rn">${['I','II','III'][i]}</span>${locPic(i?'foyer':'forteresse')}<small>${esc(s)}</small><div class="cost">${STEPCOST[i].split('').map(k=>ic(k,22)).join('')}</div></div>`).join('<span class="arr">›</span>')}</div>
+ <p class="note">${esc(fmt(S.open,{n:thrNeed()}))}</p><p><b>${esc(S.win)}</b></p></div></div>`}
 function briefing(){if(P().ai){return beginTurn()}const S=T().learnV.scen;
  $('mbody').innerHTML=`<div class="learn"><h2>${esc(S.t)}</h2><p class="lead">${esc(S.lead)}</p>${scenVis()}<div class="opts"><button id="lrules">${esc(T().rulesT)}</button><button class="pri" id="lgo">${esc(T().ok)}</button></div></div>`;
  $('mbody').classList.add('wide');$('modal').classList.add('open');
