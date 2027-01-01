@@ -16,7 +16,7 @@ const corruptCount=p=>[...p.hand,...p.deck,...p.discard,...p.played].filter(c=>c
 const handSize=p=>4+(p.tr.end>=1)+(p.tr.end>=2);
 const PN=p=>p.name;
 const isFort=l=>!isDot(l)&&LOCS[l].cat==='fort';
-const locOk=(l,cond)=>cond.some(t=>t==='fort'?isFort(l):t==='alone'?!G.players.some(q=>q!==P()&&q.loc===l):t==='life2'?P().hp<=2:t==='e3'?enemyCount(l)>=3:t==='hero2'?G.players.some(q=>q!==P()&&q.loc===l):t==='playedChar'?P().played.filter(c=>CARDS[c.k].ty==='char').length>=2:hasT(l,t));
+const locOk=(l,cond)=>cond.some(t=>t==='fort'?isFort(l):t==='alone'?!G.players.some(q=>q!==P()&&q.loc===l):t==='life2'?P().hp<=2:t==='e3'?enemyCount(l)>=3:t==='hero2'?G.players.some(q=>q!==P()&&q.loc===l):t==='noCorHand'?!P().hand.some(c=>c.k==='cor'):t==='playedChar'?P().played.filter(c=>CARDS[c.k].ty==='char').length>=2:hasT(l,t));
 const cubesAt=l=>G.cubes[l]||{r:0,b:0};
 const enemyCount=l=>{const c=cubesAt(l);return c.r+c.b+G.naz.filter(x=>x===l).length+(G.chief===l?1:0)+G.trolls.filter(x=>x===l).length};
 const foesAt=l=>enemyCount(l)>0;

@@ -65,7 +65,7 @@ const DECKS={
   ['horn',c('Horn of Eorl','item',1,'R',[{op:'push',n:'orcs'},{op:'gain',g:{R:1}}])],
   ['simbel',c('Simbelmynë','item',1,'S',[{op:'heal',n:2,n2:3,if2:['alone']}])],
   ['dernhelm',c('Dernhelm','event',2,'',[{op:'face',act:'discard',ty:'tre'}])],
-  ['grima',c("Gríma's Whispers",'event',1,'R',[{op:'draw',n:3},{op:'discard',n:2},{op:'cor',n:1}])],
+  ['grima',c("Gríma's Whispers",'event',1,'R',[{op:'draw',n:3},{op:'discard',n:2},{op:'cor',n:1,if:['noCorHand']}])],
   ['noman',c('I Am No Man!','event',0,'C',[{op:'gain',g:{C:4},to:'big'}])],
   ['courage',c('Courage of the Eorlingas','event',1,'I',[{op:'gain',g:{C:3},if:['life2']},{op:'heal',n:1,if:['life2']}])]],
  gimli:[
