@@ -41,7 +41,7 @@ window.__pnp=lang=>{LANG=lang;const X=PX(),S=T(),i=LI(),t=(a,b,c)=>[a,b,c][i];
   document.getElementById('map').innerHTML='';
   // étiquette R0 du Rituel : inutile à l'impression
   [...sv.querySelectorAll('[data-tip]')].filter(g=>/^R0$/.test(g.textContent.trim())).forEach(g=>g.remove());
-  const sl=Object.values(RSLOT).map(s=>`<rect x="${s.x}" y="${s.y}" width="${s.sh?SHW:SLW}" height="${s.sh?SHH:SLH}" rx="4" fill="#f7f0de" fill-opacity=".8" stroke="#8b6a3e" stroke-width="1.5" stroke-dasharray="5 3"/>`).join('');
+  const sl='';
   const vb=sv.innerHTML+sl,W=190,H=247;let n=0;
   for(let r=0;r<2;r++)for(let c=0;c<4;c++){n++;pg(t('plateau central','main board','tabellone centrale')+` ${t('scénario','scenario','scenario')} ${sn}`+` · ${n}/8 · ${t('ligne','row','riga')} ${r+1}, ${t('colonne','column','colonna')} ${c+1}`,`<div style="position:absolute;left:10mm;top:25mm;width:${W}mm;height:${H}mm;overflow:hidden;outline:.2mm solid #999"><svg viewBox="0 0 1000 650" style="position:absolute;left:${-c*W}mm;top:${-r*H}mm;width:760mm;height:494mm;max-width:none">${vb}</svg></div>`)}
   if(sn===4)for(let a=0;a<HK.length;a+=2)pg(t('plateaux de héros','hero boards','plance degli eroi'),HK.slice(a,a+2).map((k,z)=>{const q=G.players[0];q.hero=k;q.hp=HEROES[k].hp;q.trophies=0;q.axe=0;q.perm=[];q.cou=null;q.mir=null;q.side=null;return `<div class="hbp" style="top:${z?108:9}mm">${playerBoard(q,false)}</div>`}).join(''),'ls')

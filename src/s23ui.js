@@ -11,8 +11,8 @@ function scenTokens(l,L){if(SC===6)return tokens6(l,L);const X=T(),x=L.x+(SLEFT(
   const h=G.hunt===l,g=LOCS[G.gol]&&G.gol===l||h&&G.gol==='h',b=l==='thranduil'||l==='esgaroth'?-4:0;if(g)s+=pawn(x+(h?-10:0),y+b,0,'gol',X.golN);if(h)s+=pawn(x+(g?10:0),y+(G.mrk&&G.mrk[l]!=null?-22:0),1,'hunt',X.huntN)}
  if(SC===3&&G.arch&&(G.arch[l]||[]).length){const c=[0,1,2].map(t=>G.arch[l].filter(n=>ARCT(n)===t).length);let i=0;s+=`<g data-tip="${esc(esc(X.arcs+' : '+c.map((n,t)=>n?X.arcT[t]+' ×'+n:'').filter(Boolean).join(', ')))}">`+c.map((n,t)=>n?arcTok(x,y-16+17*i++,t,n):'').join('')+'</g>'}
  if(SC===5){const n=(G.arch[l]||[]).length;if(n)s+=`<g data-tip="${esc(esc(X.arcs+' : '+n))}">`+Array.from({length:n},(_,i)=>tkAt(tokB(5),x+i*6,y-i*4,28)).join('')+`</g>`;
-  if(l===COLL)s+=Array.from({length:S5LOST},(_,i)=>`<g data-tip="${esc(esc(X.colL+' '+G.lost.length+'/'+S5LOST))}"><circle cx="${L.x-36+i*24}" cy="${L.y+64}" r="10" fill="#fff8e8" stroke="#8e2a2a" stroke-width="1.3" stroke-dasharray="3 2"/>${i<G.lost.length?tkAt(lossTok(),L.x-36+i*24,L.y+64,24):`<text x="${L.x-36+i*24}" y="${L.y+68}" text-anchor="middle" font-size="11" font-weight="700" fill="#8e2a2a">${i+1}</text>`}</g>`).join('')}
- if(barOn(l))s+=`<g data-tip="${esc(esc(T().blockW))}">${tkAt(barTok(),L.x-(SLEFT(l)?1:-1)*52,L.y+64,28)}</g>`;
+  if(l===COLL)s+=Array.from({length:S5LOST},(_,i)=>`<g data-tip="${esc(esc(X.colL+' '+G.lost.length+'/'+S5LOST))}"><circle cx="${L.x-36+i*24}" cy="${L.y+68}" r="10" fill="#fff8e8" stroke="#8e2a2a" stroke-width="1.3" stroke-dasharray="3 2"/>${i<G.lost.length?tkAt(lossTok(),L.x-36+i*24,L.y+68,24):`<text x="${L.x-36+i*24}" y="${L.y+68}" text-anchor="middle" font-size="11" font-weight="700" fill="#8e2a2a">${i+1}</text>`}</g>`).join('')}
+ if(barOn(l))s+=`<g data-tip="${esc(esc(T().blockW))}">${tkAt(barTok(),L.x-(SLEFT(l)?1:-1)*52,L.y+68,28)}</g>`;
  return s}
 // scénario 6 : le Fléau (repoussé : verso du jeton), les marqueurs, les Runes posées sur le Pont
 const runeTok=(x,y,on,i)=>on?tkAt(tokF(6,i+1),x,y,28):`<path d="${TKS.sh.hex}" transform="translate(${x} ${y}) scale(.8)" fill="#fff8e8" fill-opacity=".8" stroke="#2f6474" stroke-width="1.6" stroke-dasharray="3 2"/><path d="${RUNEP[i]}" transform="translate(${x} ${y}) scale(.75)" fill="none" stroke="#2f6474" stroke-width="2" opacity=".5"/>`;
@@ -20,7 +20,7 @@ const banePawn=(x,y,up,tip)=>`<g data-tip="${esc(esc(tip))}">${tkAt(up?baneF():b
 function tokens6(l,L){const X=T(),s1=SLEFT(l)?1:-1,cor=G.corrupt.includes(l),x=L.x+s1*(cor?66:44),y=L.y+2,n=(G.arch&&G.arch[l]||[]).length;let s='';
  if(n)s+=`<g data-tip="${esc(esc(X.mrkL+' ×'+n))}">`+Array.from({length:n},(_,i)=>tkAt(tokB(6),x+i*6,y-i*4,30)).join('')+`</g>`;
  if(l==='pont')s+=`<g data-tip="${esc(esc(X.runesL+' '+(G.runes||0)+'/3'))}">`+[0,1,2].map(i=>runeTok(L.x-28+i*28,L.y+80,i<(G.runes||0),i)).join('')+'</g>';
- if(barOn(l))s+=`<g data-tip="${esc(esc(T().blockW))}">${tkAt(barTok(),L.x-s1*52,L.y+64,28)}</g>`;
+ if(barOn(l))s+=`<g data-tip="${esc(esc(T().blockW))}">${tkAt(barTok(),L.x-s1*52,L.y+68,28)}</g>`;
  if(flAt()===l)s+=banePawn(L.x,L.y-30,G.fl.up,(G.fl.up?X.flN:X.flD)+' · '+X.flS);
  return s}
 // flèches rouges : la route du Fléau, imprimée sur le plateau
@@ -41,7 +41,7 @@ function scenLots(p){const X=T(),sv=b=>`<svg viewBox="-14 -14 28 28" width="24" 
  if(SC===5){const tr=a=>a.map(n=>tkSvg(tokF(5,n),26,trN(n))).join('');if(p.arch.length)s+=`<span class="lot" data-n="">${esc(X.carryL)} ${tr(p.arch)}</span>`;if(p.deliv.length)s+=`<span class="lot on" data-n="">${esc(X.delivLb)} ${tr(p.deliv)} <em>${gst(trVal(p),12)}</em></span>`}
  return s}
 function scen23Vis(){const X=T(),sv=(b,w=32)=>`<svg viewBox="-16 -16 32 32" width="44" height="44" style="flex:none">${b}</svg>`,I={mrk:sv(SC===5?tokB(5):SC===6?tokB(6):tokB(2,1)),gol:sv(pawn(0,0,0,'gol','')),fl:sv(baneF()),hold:sv(baneB()),bar:sv(barTok()),brk:sv(runeTok(-24,0,1,0)+runeTok(0,0,1,1)+runeTok(24,0,1,2)).replace('-16 -16 32 32','-36 -36 72 72'),dlv:`<span style="display:inline-flex;width:44px;justify-content:center">${locPic('forteresse')}</span>`,hunt:sv(pawn(0,0,1,'hunt','')),arc:sv(tokB(3)),set:sv(tkAt(tokF(3,1),-13,6,24)+tkAt(tokF(3,5),0,-9,24)+tkAt(tokF(3,9),13,6,24)).replace('-16 -16 32 32','-27 -24 54 48'),cor:sv(corTok(0,0)),col:sv(lossTok())};
- return `<div class="lv-rows">${X.rows.map(([i,t,x,c])=>`<div class="lr">${I[i]}<div><b>${esc(t)}</b>${c?`<span style="display:flex;gap:3px;margin:3px 0">${c.split('').map(k=>ic(k,22)).join('')}</span>`:''}<span>${emo(esc(x))}</span></div></div>`).join('')}</div><p class="note">${esc(X.endN)}</p>`}
+ return `<div class="lv-rows">${X.rows.map(([i,t,x,c])=>`<div class="lr">${I[i]}<div><b>${esc(t)}</b>${c?`<span style="display:flex;align-items:center;gap:3px;margin:3px 0">${c.split('').map(k=>ic(k,22)).join('')}${(SCGAIN[SC]||{})[i]?ARW+CUB.repeat(SCGAIN[SC][i]):''}</span>`:''}<span>${emo(esc(x))}</span></div></div>`).join('')}</div><p class="note">${esc(X.endN)}</p>`}
 /* fonds de carte */
 const TER={
  6:{cave:['M60 200C100 120 210 90 300 66C400 30 520 40 620 76C720 110 760 150 750 240C760 330 770 380 744 440C700 520 620 620 520 626C400 640 200 630 110 580C50 520 40 420 50 340C48 290 50 240 60 200Z'],river:['M985 290C930 320 900 390 930 430C950 470 900 500 905 650'],mt:[[20,130,110,200],[640,20,800,80],[750,300,800,470],[20,600,120,640],[600,600,700,640]],hills:[790,30,980,140,12],marsh:[840,440,980,640,30],forest:'M690 640C690 560 730 500 800 484C880 470 950 500 986 560L988 640Z',fpoly:[[690,640],[700,560],[740,505],[800,484],[880,478],[986,560],[988,640]],lab:[['khazad',470,28,0,0],['dale',905,300,0,0]]},
@@ -69,8 +69,10 @@ Object.assign(SYMP,{fire:['@'+PIC.flame,SYMP.axe[1]],gate:['@M96 492V220C96 110 
 
 /* ---------- plateau central : ce que font les cartes Mouvement de l'Ombre, et le coût des actions du scénario ---------- */
 const MOVK=()=>SC===1?'move1':SCD[SC]?SCD[SC].mv:'move';
-const INFP={1:[[566,14,212],[798,340,188]],2:[[800,298,190],[410,14,176]],3:[[752,14,206],[24,22,214]],4:[[716,346,214],[318,12,240]],5:[[752,14,236],[532,14,206]],6:[[706,8,284],[482,8,212]]};
-const SCACT=()=>{const X=T();return SC===1?[[X.lairA,LAIRCOST.join('')]]:SC===4?[[X.ritA,'SSC?'],[X.radA,'SS']]:X.rows.filter(r=>r[3]).map(r=>[r[1],r[3]])};
+const INFP={1:[[574,14,206],[798,340,188]],2:[[800,298,190],[398,14,182]],3:[[752,14,206],[24,22,214]],4:[[721,346,197],[312,12,240]],5:[[752,14,236],[532,14,206]],6:[[706,8,284],[474,8,212]]};
+const gainI=g=>`<u class="gn">${ARW}${CUB.repeat(g)}</u>`;
+const SCACT=()=>{const X=T();return SC===1?[[X.lairA,LAIRCOST.join(''),1]]:SC===4?[[X.ritA,'SSC?',1],[X.radA,'SS',0]]:X.rows.filter(r=>r[3]).map(r=>[r[1],r[3],(SCGAIN[SC]||{})[r[0]]||0])},
+ SCGAIN={2:{mrk:1,gol:2,hunt:1},6:{mrk:1,hold:1,brk:3}};
 const INFT={mv:["Mouvement de l’Ombre",'Shadow Move','Movimento dell’Ombra'],ac:['Actions du scénario','Scenario actions','Azioni dello scenario']};
 // panneaux en parchemin : coins creusés, double filet, titre sur un ruban
 const plqP=(x,y,w,h,r)=>`M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 0 ${x+w} ${y+r}V${y+h-r}A${r} ${r} 0 0 0 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 0 ${x} ${y+h-r}V${y+r}A${r} ${r} 0 0 0 ${x+r} ${y}Z`;
@@ -82,5 +84,5 @@ const sign=(x,y,w,h,col)=>`<path d="M${x+2} ${y}H${x+w-2}L${x+w+6} ${y+h/2}L${x+
 // hauteur exacte d'un texte de panneau : aucune zone vide
 const MSR={};function msr(b,w){const k=w+b+(document.fonts&&document.fonts.status);if(MSR[k])return MSR[k];const e=document.createElement('div');e.className='infp';e.style.cssText=`position:absolute;visibility:hidden;left:0;top:0;width:${w}px`;e.innerHTML=b;document.body.append(e);const h=e.offsetHeight;e.remove();return h?MSR[k]=h:60}
 const infBox=([x,y,w],col,ti,b,tip)=>{const h=msr(b,w-20),H=h+21;return `<g data-tip="${esc(esc(tip))}">${plq(x,y+8,w,H,col,ti.toUpperCase())}<foreignObject x="${x+10}" y="${y+21}" width="${w-20}" height="${h+2}"><div xmlns="http://www.w3.org/1999/xhtml" class="infp">${b}</div></foreignObject></g>`};
-function infoPanels(){const[m,a]=INFP[SC],L=LI();return infBox(m,'#5b2a66',INFT.mv[L],`<p>${shText(MOVK())}</p>`,INFT.mv[L]+' : '+plain(String(SHTX[MOVK()][L])))+infBox(a,'#8a4b14',INFT.ac[L],SCACT().map(([n,c])=>`<div><span>${esc(n)}</span><i>${c.split('').map(k=>ic(k,11)).join('')}</i></div>`).join(''),INFT.ac[L])}
+function infoPanels(){const[m,a]=INFP[SC],L=LI();return infBox(m,'#5b2a66',INFT.mv[L],`<p>${shText(MOVK())}</p>`,INFT.mv[L]+' : '+plain(String(SHTX[MOVK()][L])))+infBox(a,'#8a4b14',INFT.ac[L],SCACT().map(([n,c,g])=>`<div><span>${esc(n)}</span><i>${c.split('').map(k=>ic(k,11)).join('')}${g?gainI(g):''}</i></div>`).join(''),INFT.ac[L])}
 function endPanel(){const X=T(),{x,y,w}=ASS;return infBox([x,y,w],'#3d5a36',G.last?X.lastT:X.endT,(X.endsP||X.ends).map((e,i)=>`<div${G.last===i+1?' class="on"':''}><span>${esc(e)}</span></div>`).join(''),X.scenTx)}

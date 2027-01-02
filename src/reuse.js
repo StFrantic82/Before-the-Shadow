@@ -1,18 +1,18 @@
 /* lieux : [fr, en, it] */
 const LOCS={
- carrock:{t:'passage',z:'vallee',x:180,y:100,n:['Le Carrock','The Carrock','Il Carroccio']},
+ carrock:{t:'passage',z:'vallee',x:172,y:100,n:['Le Carrock','The Carrock','Il Carroccio']},
  beorn:{t:'forteresse',z:'vallee',x:350,y:190,n:['Maison de Beorn',"Beorn's House",'Casa di Beorn']},
  gue:{t:'colonie',z:'vallee',x:150,y:270,n:['Vieux Gué','Old Ford','Vecchio Guado']},
  iris:{t:'sauvage',z:'vallee',x:212,y:400,n:['Champs aux Iris','Gladden Fields','Campi Iridati']},
  lorien:{t:'sanctuaire',z:'vallee',x:150,y:574,n:['Lothlórien','Lothlórien','Lothlórien']},
  sentier:{t:'passage',z:'foret',x:530,y:120,n:['Sentier des Elfes','Elf-path','Sentiero degli Elfi']},
  thranduil:{t:'forteresse',z:'foret',x:800,y:130,n:['Palais de Thranduil',"Thranduil's Halls",'Sale di Thranduil']},
- route:{t:'passage',z:'foret',x:500,y:290,n:['Vieille Route','Old Road','Vecchia Strada']},
+ route:{t:'passage',z:'foret',x:514,y:290,n:['Vieille Route','Old Road','Vecchia Strada']},
  monts:{t:'sauvage',z:'foret',x:690,y:280,n:['Monts de Mirkwood','Mountains of Mirkwood','Monti di Bosco Atro']},
  rhosgobel:{t:'sanctuaire',z:'foret',x:390,y:420,n:['Rhosgobel','Rhosgobel','Rhosgobel']},
  bourg:{t:'colonie',z:'foret',x:620,y:440,n:['Bourg des Hommes','Woodmen-town','Villaggio dei Boschi']},
- etroits:{t:'passage',z:'foret',x:620,y:575,n:['Étroits de la Forêt','Narrows of the Forest','Strettoie della Foresta']},
- dolguldur:{t:'foyer',z:'foret',x:380,y:575,n:['Dol Guldur','Dol Guldur','Dol Guldur']}};
+ etroits:{t:'passage',z:'foret',x:620,y:568,n:['Étroits de la Forêt','Narrows of the Forest','Strettoie della Foresta']},
+ dolguldur:{t:'foyer',z:'foret',x:380,y:568,n:['Dol Guldur','Dol Guldur','Dol Guldur']}};
 const LNAMES={};for(const k in LOCS)LNAMES[k]=LOCS[k].n;
 const lnam=l=>(LOCS[l]||S1LOCS[l]||{n:LNAMES[l]}).n,LN=l=>lnam(l)[LI()];
 const EDGES=[['carrock','beorn'],['carrock','gue'],['beorn','sentier'],['sentier','thranduil'],['sentier','monts'],['gue','route'],['gue','iris'],['route','monts'],['monts','thranduil'],['route','bourg'],['rhosgobel','bourg'],['iris','rhosgobel'],['iris','lorien'],['rhosgobel','etroits'],['bourg','etroits'],['etroits','dolguldur'],['lorien','dolguldur']];

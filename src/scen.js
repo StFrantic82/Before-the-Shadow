@@ -9,7 +9,7 @@ const S1LOCS={
  carrock:{t:'passage',ty:['passage','riviere'],x:440,y:250,n:['Le Carrock','The Carrock','Il Carroccio']},
  beorn:{t:'forteresse',ty:['forteresse'],x:690,y:270,n:['Maison de Beorn',"Beorn's House",'Casa di Beorn']},
  gue:{t:'colonie',ty:['colonie','riviere'],x:470,y:420,n:['Vieux Gué','Old Ford','Vecchio Guado']},
- iris:{t:'sauvage',ty:['sauvage','riviere'],x:450,y:575,n:['Champs aux Iris','Gladden Fields','Campi Iridati']},
+ iris:{t:'sauvage',ty:['sauvage','riviere'],x:450,y:568,n:['Champs aux Iris','Gladden Fields','Campi Iridati']},
  porte:{t:'passage',ty:['passage','foret'],x:850,y:110,n:['Porte de la Forêt','Forest Gate','Porta della Foresta']},
  bourg:{t:'forteresse',ty:['forteresse','foret'],x:790,y:500,n:['Bourg des Hommes','Woodmen-town','Villaggio dei Boschi']}};
 const S1VIA={"aire-framsburg":[259,148,279,148,373,133,393,133],"aire-gobelin":[137,165,137,181,150,255,150,271],"aire-carrock":[243,165,243,193,326,288,382,288],"gobelin-haut":[227,355,227,368,250,428,250,441],"framsburg-carrock":[440,150,440,161,440,210,440,221],"framsburg-porte":[547,133,582,133,712,148,783,148],"carrock-gue":[462,305,462,318,470,378,470,391],"carrock-beorn":[498,288,518,288,610,308,630,308],"haut-gue":[310,508,328,508,400,458,418,458],"gue-beorn":[522,458,612,458,644,352,644,325],"gue-iris":[450,475,450,486,450,535,450,546],"beorn-porte":[690,241,690,221,763,148,783,148],"gue-bourg":[522,458,554,458,684,538,716,538],"iris-bourg":[527,613,557,613,614,538,716,538],"porte-bourg":[799,165,799,211,790,425,790,471]};
@@ -111,12 +111,12 @@ function setScen(n){n=[1,2,3,5,6].includes(n)?n:4;const tab=SCTAB();if(!SNAP[4])
  if(SNAP[n]){for(const k in tab)fill(tab[k],SNAP[n][k]);return}
  if(n>1){const D=SCD[n],L={};for(const k in D.locs){const o=D.locs[k];L[k]={...o,z:'vallee',cat:o.t==='forteresse'?'fort':o.t==='foyer'?'ombre':'base'}}
   fill(LOCS,L);fill(VIA,D.via);fill(EDGES,(D.edges||(n===2?S2EDGES:S3EDGES)).filter(k=>D.via[k]).map(k=>k.split('-')));fill(RECLOC,D.rec);buildDots();
-  if(tab.RSLOT){fill(RSLOT,D.rs);fill(THSLOT,Object.fromEntries(Object.keys(D.locs).filter(k=>thrAt(n).includes(k)).map(k=>[k,[D.locs[k].x+(D.left.includes(k)?-92:34),D.locs[k].y-68]])));fill(ASS,D.ass)}
+  if(tab.RSLOT){fill(RSLOT,Object.fromEntries(Object.entries(D.rs).map(([k,s])=>[k,{...s,y:s.y-4}])));fill(THSLOT,Object.fromEntries(Object.keys(D.locs).filter(k=>thrAt(n).includes(k)).map(k=>[k,[D.locs[k].x+(D.left.includes(k)?-92:34),D.locs[k].y-71]])));fill(ASS,D.ass)}
   SNAP[n]={};for(const k in tab)SNAP[n][k]=copy(tab[k]);return}
  const L={};for(const k in S1LOCS){const o=S1LOCS[k];L[k]={...o,z:'vallee',cat:o.t==='forteresse'?'fort':o.t==='foyer'?'ombre':'base'}}
  fill(LOCS,L);fill(VIA,S1VIA);fill(EDGES,Object.keys(S1VIA).map(k=>k.split('-')));fill(RECLOC,{beorn:'beo',bourg:'men'});
  buildDots();
- if(tab.RSLOT){fill(RSLOT,{beorn:{x:582,y:177,pop:'right',v:'top'},bourg:{x:682,y:407,pop:'left',v:'bottom'}});
-  fill(THSLOT,Object.fromEntries(Object.keys(S1LOCS).filter(k=>thrAt(1).includes(k)).map(k=>[k,[S1LOCS[k].x+(['aire','gobelin','haut','carrock'].includes(k)?-92:34),S1LOCS[k].y-68]])));fill(ASS,{x:36,y:548,w:250,h:86})}
+ if(tab.RSLOT){fill(RSLOT,{beorn:{x:582,y:173,pop:'right',v:'top'},bourg:{x:682,y:403,pop:'left',v:'bottom'}});
+  fill(THSLOT,Object.fromEntries(Object.keys(S1LOCS).filter(k=>thrAt(1).includes(k)).map(k=>[k,[S1LOCS[k].x+(['aire','gobelin','haut','carrock'].includes(k)?-92:34),S1LOCS[k].y-71]])));fill(ASS,{x:36,y:548,w:250,h:86})}
  SNAP[n]={};for(const k in tab)SNAP[n][k]=copy(tab[k])}
 genTx(Object.keys(SH).filter(k=>SH[k].sc===1));

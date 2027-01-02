@@ -30,7 +30,7 @@ akd:['1 🥾 = 1 pas','1 ⚔️ : orque, araignée · 4 : Nazgûl · Champion : 
  more:'',
  wh:['Action','Où','Coût','Résultat'],
  acts:[['Se déplacer','partout','B','1 pas par point de mouvement'],['Combattre','là où il y a des ennemis ; rien d’autre n’est possible tant qu’ils sont là','C','1 ⚔️ : 1 orque ou araignée · 4 : un Nazgûl · 4 ou 5 : un Champion · 6 : le Capitaine'],['Recruter','Forteresse des Peuples libres','I','la carte visible du lieu va sur le dessus de votre deck ; coût : 1 à 5 👑'],['Guérir','partout sauf Dol Guldur ; un lieu corrompu doit d’abord être guéri','S','chaque 📜, au choix : +2 ❤, ou retirez du jeu 1 Corruption de votre main. 📜📜 : guérit un lieu corrompu (1 accomplissement)'],['Résoudre une Menace, une Rencontre ou une mission','le lieu ou type de lieu indiqué','?','coût indiqué ; 1 ou 2 accomplissements'],['Action du scénario','indiquée par le scénario','?','ici : troubler le Rituel, mener l’Assaut']],
- gl:[['Les 3 scores en haut de votre plateau de héros','indiqué sur chaque score'],['Lots de trophées complets','1 / 2 / 3 / 4'],['Nazgûl vaincu','2'],['Champion vaincu','1 / 2 (★)'],['Capitaine vaincu','3'],['Cartes recrutées','1 à 3 (★)'],['Rencontres résolues','gloire de la dernière encoche remplie'],['Mission secrète remplie','3'],['Chaque Corruption dans votre deck','−1']],
+ gl:[['Les 3 scores en haut de votre plateau de héros','indiqué sur chaque score'],['Lots de trophées complets','1 / 2 / 3 / 4'],['Nazgûl vaincu','2'],['Champion vaincu','1 / 2 (★)'],['Capitaine vaincu','3'],['Cartes recrutées','1 à 3 (★)'],['Rencontres résolues','gloire de chaque encoche remplie'],['Mission secrète remplie','3'],['Chaque Corruption dans votre deck','−1']],
  tie:'Égalité : le moins de Corruption, puis le héros du coup décisif.'},
 learn:[
  ['goal',"Le but du jeu","Vous affrontez ensemble le scénario, mais un seul héros gagne.",null],
@@ -83,7 +83,7 @@ akd:['1 🥾 = 1 step','1 ⚔️: orc, spider · 4: Nazgûl · Champion: its str
  more:'',
  wh:['Action','Where','Cost','Result'],
  acts:[['Move','anywhere','B','1 step per movement point'],['Fight','where there are enemies; nothing else is possible while they stand','C','1 ⚔️: 1 orc or spider · 4: a Nazgûl · 4 or 5: a Champion · 6: the Captain'],['Recruit','Free Peoples’ fortress','I','the location’s visible card goes on top of your deck; cost: 1 to 5 👑'],['Heal','anywhere except Dol Guldur; a corrupted location must be healed first','S','each 📜, your choice: +2 ❤, or remove 1 Corruption in your hand from the game. 📜📜: heals a corrupted location (1 deed)'],['Resolve a Threat, an Encounter or a mission','the location or location type shown','?','cost shown; 1 or 2 deeds'],['Scenario action','given by the scenario','?','here: disrupt the Ritual, lead the Assault']],
- gl:[['The 3 scores at the top of your hero board','shown on each score'],['Complete trophy lots','1 / 2 / 3 / 4'],['Nazgûl defeated','2'],['Champion defeated','1 / 2 (★)'],['Captain defeated','3'],['Recruited cards','1 to 3 (★)'],['Encounters resolved','glory of the last filled notch'],['Secret mission fulfilled','3'],['Each Corruption in your deck','−1']],
+ gl:[['The 3 scores at the top of your hero board','shown on each score'],['Complete trophy lots','1 / 2 / 3 / 4'],['Nazgûl defeated','2'],['Champion defeated','1 / 2 (★)'],['Captain defeated','3'],['Recruited cards','1 to 3 (★)'],['Encounters resolved','glory of each filled notch'],['Secret mission fulfilled','3'],['Each Corruption in your deck','−1']],
  tie:'Tie: fewest Corruption, then the hero of the decisive blow.'},
 learn:[
  ['goal',"The goal","You face the scenario together, but only one hero wins.",null],
@@ -136,7 +136,7 @@ akd:['1 🥾 = 1 passo','1 ⚔️: orco, ragno · 4: Nazgûl · Campione: la sua
  more:'',
  wh:['Azione','Dove','Costo','Risultato'],
  acts:[['Muoversi','ovunque','B','1 passo per punto movimento'],['Combattere','dove ci sono nemici; finché ci sono, non si può fare altro','C','1 ⚔️: 1 orco o ragno · 4: un Nazgûl · 4 o 5: un Campione · 6: il Capitano'],['Reclutare','Fortezza dei Popoli Liberi','I','la carta visibile del luogo va in cima al tuo mazzo; costo: da 1 a 5 👑'],['Guarire','ovunque tranne Dol Guldur; un luogo corrotto va prima guarito','S','ogni 📜, a scelta: +2 ❤, o rimuovi dal gioco 1 Corruzione della mano. 📜📜: guarisce un luogo corrotto (1 impresa)'],['Risolvere una Minaccia, un Incontro o una missione','il luogo o tipo di luogo indicato','?','costo indicato; 1 o 2 imprese'],['Azione dello scenario','indicata dallo scenario','?','qui: turbare il Rituale, guidare l’Assalto']],
- gl:[['I 3 punteggi in alto sulla plancia eroe','indicato su ogni punteggio'],['Lotti di trofei completi','1 / 2 / 3 / 4'],['Nazgûl sconfitto','2'],['Campione sconfitto','1 / 2 (★)'],['Capitano sconfitto','3'],['Carte reclutate','da 1 a 3 (★)'],['Incontri risolti','gloria dell’ultima tacca riempita'],['Missione segreta compiuta','3'],['Ogni Corruzione nel mazzo','−1']],
+ gl:[['I 3 punteggi in alto sulla plancia eroe','indicato su ogni punteggio'],['Lotti di trofei completi','1 / 2 / 3 / 4'],['Nazgûl sconfitto','2'],['Campione sconfitto','1 / 2 (★)'],['Capitano sconfitto','3'],['Carte reclutate','da 1 a 3 (★)'],['Incontri risolti','gloria di ogni tacca riempita'],['Missione segreta compiuta','3'],['Ogni Corruzione nel mazzo','−1']],
  tie:'Parità: meno Corruzione, poi l’eroe del colpo decisivo.'},
 learn:[
  ['goal',"Lo scopo del gioco","Affrontate insieme lo scenario, ma vince un solo eroe.",null],
@@ -230,7 +230,7 @@ function stepTxt(s){const F=FX[LANG];const alt=(a)=>s.if2?F.alt(a,condTxt(s.if2)
   case'top':return s.n===1&&F.top1||F.top(s.n);case'tele':return s.nf?F.teleN:F.tele;
   case'capture':if(s.n>50)return F.capAll;case'recDisc':case'weak':case'ignW':case'cor':case'wound':return F[s.op](s.n);
   default:{const a=ALT(s);if(a)return a}return typeof F[s.op]==='function'?F[s.op](s.n):F[s.op]||''}}
-function fxText(k){const D=CARDS[k];if(D.perm)return permTx(D);if(D.mx)return`<span class="mxt">${emo(starTx(k))}</span>`+(D.e.length?'<hr class="fxl">'+fxT0(D):'');return fxT0(D)}
+function fxText(k){const D=CARDS[k];if(D.perm)return permTx(D);if(D.mx)return`<span class="mxt">${emo(starTx(k)).split('<br>').map(x=>`<span class="ml">${x}</span>`).join('')}</span>`+(D.e.length?'<hr class="fxl">'+fxT0(D):'');return fxT0(D)}
 function fxT0(D){if(!D.e.length)return'';const F=FX[LANG];const groups=[];
  for(const s of D.e){const key=JSON.stringify(s.if||null);const g=groups[groups.length-1];if(g&&g.key===key)g.steps.push(s);else groups.push({key,cond:s.if,steps:[s]})}
  return emo(groups.map(g=>{const low=(x,i)=>(i||g.cond)?x.replace(/^[A-ZÀ-Ý](?=[a-zà-ÿ' ])/,c=>c.toLowerCase()):x;let t=g.steps.map(stepTxt).filter(Boolean).map(low).join(F.and);if(g.cond)t=F.if(condTxt(g.cond))+t;return t.charAt(0).toUpperCase()+t.slice(1)+'.'}).join(' '))}

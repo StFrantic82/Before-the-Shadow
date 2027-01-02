@@ -4,7 +4,7 @@ const S6LOCS={
  miroir:{t:'sanctuaire',ty:['sanctuaire','riviere'],x:880,y:365,n:['Lac du Miroir','Mirrormere','Mirolago']},
  oree:{t:'forteresse',ty:['forteresse','foret'],x:800,y:560,n:['Orée de la Lórien','Eaves of Lórien','Margine di Lórien']},
  pont:{t:'passage',ty:['passage'],x:660,y:350,n:['Pont de Khazad-dûm','Bridge of Khazad-dûm','Ponte di Khazad-dûm']},
- salle2:{t:'sauvage',ty:['sauvage'],x:580,y:160,n:['Deuxième Salle','Second Hall','Seconda Sala']},
+ salle2:{t:'sauvage',ty:['sauvage'],x:580,y:170,n:['Deuxième Salle','Second Hall','Seconda Sala']},
  mazarbul:{t:'colonie',ty:['colonie'],x:375,y:130,n:['Chambre de Mazarbul','Chamber of Mazarbul','Camera di Mazarbul']},
  forges:{t:'colonie',ty:['colonie','montagne'],x:420,y:345,n:['Forges abandonnées','Abandoned Forges','Fucine abbandonate']},
  niveau7:{t:'sauvage',ty:['sauvage','montagne'],x:180,y:250,n:['Septième Niveau','Seventh Level','Settimo Livello']},

@@ -30,12 +30,14 @@ const topT=(s,w)=>{const z=tsz(s,0,16,w);if(z>=10||!s.includes(' '))return `<div
 // un effet qui n'est fait que d'icônes ne prend pas de point
 const icOnly=h=>h&&!h.includes('<hr')&&!h.includes('orn')&&/^[\s.]*$/.test(h.replace(/<text[\s\S]*?<\/text>/g,'').replace(/<[^>]*>/g,''));
 const noDot=h=>{h=String(h||'');const t=h.slice(h.lastIndexOf('<hr')+1).replace(/^hr[^>]*>/,'').replace(/<text[\s\S]*?<\/text>/g,'').replace(/<[^>]*>/g,'');return/^[\s.]*$/.test(t)?h.replace(/\.(\s*)$/,'$1'):h};
-const fxBox=(h,tag='div')=>fxB(noDot(reps(h)),tag),fxB=(h,tag)=>`<${tag} class="fx ${fit(h)} ${icOnly(h)?'fxi':''}"><span>${h||'<i class="orn">❦</i>'}</span></${tag}>`;
+// une ponctuation reste accrochée à l'icône ou au mot qui la précède
+const glue=h=>h.replace(/(<span class="ic[^"]*"[^>]*>(?:<img[^>]*>|<svg(?:(?!<\/svg>)[\s\S])*<\/svg>)<\/span>)((?:<\/span>)?)(\s?[:;,.])/g,(_,a,b,c)=>b?a+'\u2060'+b+'\u2060'+c.replace(/\s/,'\u00a0'):`<span class="nb">${a}${c}</span>`).split(/(<[^>]*>)/).map(x=>x[0]==='<'?x:x.replace(/ ([:;!?])/g,'\u00a0$1')).join('');
+const fxBox=(h,tag='div')=>fxB(glue(noDot(reps(h))),tag),fxB=(h,tag)=>`<${tag} class="fx ${fit(h)} ${icOnly(h)?'fxi':''}"><span>${h||'<i class="orn">❦</i>'}</span></${tag}>`;
 function cardHTML(c,btns){if(btns)return `<div class="cw">${cardHTML(c,'')}${btns}</div>`;const D=CARDS[c.k];const cls=D.ty==='hero'?'hero':c.k==='cor'?'cor':'';const X=T();
  const [s0,sc]=D.hero?[HEROES[D.hero].sym,'#6b4b27']:D.d?[RECSYM[D.d],'#2f5f8f']:['eye','#7a3f8a'];
  const ttl=D.n.replace(/’/g,"'"),ico=D.i.length&&c.k!=='cor'?`<span class="ibar" role="img" aria-label="${D.i.length}">${icons(D.i)}</span>`:'';
 const bt=D.m||D.mx||c.k!=='cor'?`<span class="mv" title="${X.move}">${boot(D.mx?'✱':D.m,29)}</span>`:'';
- return `<div class="card ${cls} ${bt?'hasb':''} ${D.cost!=null?'hasc':''} ${ico?'hasi':''}">${bt}${topT(ttl,bt?116:148)}<div class="art">${cart(c.k,D.n)}${D.cost!=null?`<span class="ccost" role="img" aria-label="${X.cost} ${D.cost}"><b>${D.cost}</b>${ic('I',17)}</span>`:''}</div><div class="abar">${ico}</div>${fxBox(c.k==='cor'?icons(D.i):fxText(c.k)||(ico?' ':''))}${foot(TYPENAME[D.ty][LI()],s0,sc,glo(c.k==='cor'?-1:D.gl||0))}</div>`}
+ return `<div class="card ${cls} ${bt?'hasb':''} ${D.cost!=null?'hasc':''} ${ico?'hasi':''}">${bt}${topT(ttl,bt?107:140)}<div class="art">${cart(c.k,D.n)}${D.cost!=null?`<span class="ccost" role="img" aria-label="${X.cost} ${D.cost}"><b>${D.cost}</b>${ic('I',17)}</span>`:''}</div><div class="abar">${ico}</div>${fxBox(c.k==='cor'?icons(D.i):fxText(c.k)||(ico?' ':''))}${foot(TYPENAME[D.ty][LI()],s0,sc,glo(c.k==='cor'?-1:D.gl||0))}</div>`}
 
 function evPic(n,x,y){const a={2:'<path d="M0 -7L5 1H2L6 6H1V8H-1V6H-6L-2 1H-5Z" fill="#b98ad0"/>',4:'<path d="M-6 7C-6 -1 -4 -7 0 -7C4 -7 6 -1 6 7L3 5L0 7L-3 5Z" fill="#e8d6a0"/><path d="M-2.4 -1H-.8M.8 -1H2.4" stroke="#8e2a2a" stroke-width="1.6"/>',6:'<path d="M-5 -6L5 5M5 -6L-5 5M-6 3L-3 6M6 3L3 6" stroke="#f1d58b" stroke-width="1.8" stroke-linecap="round"/>',8:'<path d="M-7 0C-4 -5 4 -5 7 0C4 5 -4 5 -7 0Z" fill="#e0752a"/><path d="M0 -3.6C1.4 -1 1.4 1 0 3.6C-1.4 1 -1.4 -1 0 -3.6Z" fill="#1d1017"/>'}[n];return `<g transform="translate(${x} ${y})">${a}</g>`}
 const evI=n=>`<svg viewBox="-12 -12 24 24" width="26" height="26"><circle r="11" fill="#3a1e24" stroke="#e2b33a" stroke-width="1.8"/>${evPic(n,0,0)}</svg>`;
@@ -59,7 +61,7 @@ function renderMap(){const p=P(),human=mine(p);
   G.players.forEach((pl,i)=>{if(pl.loc===l)s+=`<circle cx="${L.x+9+i*13}" cy="${L.y+12}" r="7" fill="${pc(pl)}" stroke="${i===G.cur?'#fff':'#2b2418'}" stroke-width="${i===G.cur?2.5:1.5}"/>`})}
  for(const l in LOCS){const L=LOCS[l];if(L.dot)continue;const cor=G.corrupt.includes(l),r=reach.includes(l),nm=LN(l);
   const dark=L.t==='foyer',pt=L.ty[0],col=cor?'#9b59b6':TCOL[pt],sub=[L.ty.map(TN).join(' · '),RECLOC[l]?RECSYM[RECLOC[l]]:''].filter(Boolean).join(' · ');
-  const lw=Math.max(nm.length*6.6,sub.length*5.4)+16,ly=L.y+23;
+  const lw=Math.max(nm.length*6.6,sub.length*5.4)+16,ly=L.y+25;
   s+=`<g class="loc" data-l="${l}" data-tipf="loc:${l}" tabindex="0" role="button" aria-label="${esc(nm)}">`+(r?`<circle cx="${L.x}" cy="${L.y}" r="27" fill="#e2b33a" opacity=".35"/><circle cx="${L.x}" cy="${L.y}" r="27" fill="none" stroke="#e2b33a" stroke-width="3"/>`:'')+
    `<g transform="translate(${L.x} ${L.y})"><path d="${SHAPE[L.cat==='base'?'sanctuaire':L.t]}" fill="${dark?'#3a1e24':'#f7f0de'}" stroke="${col}" stroke-width="3.2" ${cor?'stroke-dasharray="5 3"':''}/><path d="${PICTO[pt]}" fill="${dark?'#e8a0a0':'none'}" stroke="${dark?'#e8a0a0':col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" transform="scale(.95)"/></g>`+L.ty.slice(1).map((t,i)=>`<g transform="translate(${L.x+21} ${L.y-17+i*15})" data-tip="${esc(esc(TN(t)))}"><circle r="7" fill="#f7f0de" stroke="${TCOL[t]}" stroke-width="1.4"/><path d="${PICTO[t]}" transform="scale(.48)" fill="none" stroke="${TCOL[t]}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g>`).join('')+
    `${sign(L.x-lw/2,ly,lw,29,col)}<text x="${L.x}" y="${ly+12}" text-anchor="middle" font-family="Cinzel" font-weight="700" font-size="10.5" fill="#2b2418">${esc(nm)}</text><text x="${L.x}" y="${ly+24}" text-anchor="middle" font-size="9" fill="${col}">${esc(sub)}</text></g>`+(cor&&!dark?corTok(L.cat==='fort'?L.x:L.x+(SLEFT(l)?33:-33),L.y+(L.cat==='fort'?10:8)):'')+(G.lairs||[]).filter(r=>r.l===l).map(()=>lairTok(L.x+(SLEFT(l)?1:-1)*(cor?64:40),L.y+5)).join('')+(SCD[SC]?scenTokens(l,L):'')+badges(l,L.x-22,L.y-22);
@@ -75,9 +77,9 @@ function renderMap(){const p=P(),human=mine(p);
  fitSlots();
  $('map').querySelectorAll('.loc').forEach(g=>{const go=()=>{const l=g.dataset.l;if(reach.includes(l)&&l!==P().loc)travel(l);else if(!isDot(l)){G.sel=l;renderHere()}};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
 
-const RSLOT={beorn:{x:242,y:97,pop:'right',v:'top'},thranduil:{x:692,y:37,pop:'left',v:'top'},lorien:{x:42,y:481,pop:'right',v:'bottom'}},BOARDMM=[760,494],CARDMM=[56,87],SLW=CARDMM[0]/BOARDMM[0]*1000,SLH=CARDMM[1]/BOARDMM[1]*650;
+const RSLOT={beorn:{x:240,y:93,pop:'right',v:'top'},thranduil:{x:692,y:33,pop:'left',v:'top'},lorien:{x:42,y:477,pop:'right',v:'bottom'}},BOARDMM=[760,494],CARDMM=[56,87],SLW=CARDMM[0]/BOARDMM[0]*1000,SLH=CARDMM[1]/BOARDMM[1]*650;
 // cartes Ombre : 44 × 68 mm, pour pouvoir les poser sur le plateau à côté d'un lieu
-const SHMM=[44,68],SHW=SHMM[0]/BOARDMM[0]*1000,SHH=SHMM[1]/BOARDMM[1]*650,THSLOT={carrock:[88,32],gue:[58,202],route:[408,222],dolguldur:[288,507],beorn:[384,122],sentier:[564,52],thranduil:[834,62],monts:[724,212],rhosgobel:[424,352],iris:[246,332],lorien:[184,506],bourg:[654,372],etroits:[654,507]},SLEFT=l=>THSLOT[l]&&THSLOT[l][0]<LOCS[l].x,ASS={x:738,y:474,w:188,h:104};
+const SHMM=[44,68],SHW=SHMM[0]/BOARDMM[0]*1000,SHH=SHMM[1]/BOARDMM[1]*650,THSLOT={carrock:[88,32],gue:[58,202],route:[422,219],dolguldur:[288,507],beorn:[384,122],sentier:[564,49],thranduil:[834,59],monts:[724,212],rhosgobel:[424,352],iris:[246,329],lorien:[184,506],bourg:[654,369],etroits:[654,507]},SLEFT=l=>THSLOT[l]&&THSLOT[l][0]<LOCS[l].x,ASS={x:720,y:470,w:192,h:127};
 for(const k in THSLOT)if(!thrAt(4).includes(k))delete THSLOT[k];
 // 3 encoches imprimées en bas du plateau : les Rencontres visibles y sont glissées, le texte dépasse
 const ENX=[405,471,537],ENY=630;
@@ -86,10 +88,13 @@ function encRow(){return `<div class="encrow">${ENX.map((x,i)=>{const k=G.encOn[
 // scénario 1 : marqueur de Repaire (générique, face cachée) et conditions de fin imprimées
 const lairTok=(x,y)=>`<g data-tip="${esc(esc(T().lair+' · '+T().lairS))}">${tkAt(tokB(1),x,y,30)}</g>`;
 // emplacement imprimé d'une petite carte à côté de chaque lieu
+// gain d'une action : flèche et cubes posés
+const gainS=(n,x,y)=>`<g fill="#5a2416"><path d="M${x} ${y-1.6}h5v-2.6l5 4.2-5 4.2v-2.6h-5z"/></g>`+Array.from({length:n},(_,j)=>`<svg x="${x+12+j*10}" y="${y-6}" width="12" height="12" viewBox="0 0 24 24">${CUB.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`).join('');
+const STEPN=[2,2,3];
 function assPanel(){const X=T(),{x,y,w,h}=ASS,tx=X.assP;let s=`<g data-tip="${esc(esc(X.scenTx))}">${plq(x-4,y+6,w+8,h,'#3d5a36',X.assault.toUpperCase())}`;
- STEPCOST.forEach((c,i)=>{const yy=y+25+i*25,done=G.step>i,cur=G.open&&G.step===i;s+=`<rect x="${x+6}" y="${yy}" width="${w-12}" height="21" rx="4" fill="${done?'#cfe0c4':cur?'#f4dc92':'#fffaf0'}" stroke="#8b6a3e" stroke-width="${cur?2:1}"/><text x="${x+12}" y="${yy+14}" font-family="Cinzel" font-weight="700" font-size="10" fill="#2f4a29">${done?'✓':['I','II','III'][i]}</text><text x="${x+30}" y="${yy+14}" font-size="8" fill="#2b2418">${esc(tx[i])}</text>`+c.split('').map((k,j)=>`<image href="${ICIMG[k]}" x="${x+w-9-(c.length-j)*12}" y="${yy+4.5}" width="12" height="12"/>`).join('')});
+ STEPCOST.forEach((c,i)=>{const yy=y+25+i*34,done=G.step>i,cur=G.open&&G.step===i;s+=`<rect x="${x+6}" y="${yy}" width="${w-12}" height="30" rx="4" fill="${done?'#cfe0c4':cur?'#f4dc92':'#fffaf0'}" stroke="#8b6a3e" stroke-width="${cur?2:1}"/><text x="${x+14}" y="${yy+19}" font-family="Cinzel" font-weight="700" font-size="11" fill="#2f4a29">${done?'✓':['I','II','III'][i]}</text><text x="${x+34}" y="${yy+11}" font-size="8.4" fill="#2b2418">${esc(tx[i])}</text>`+c.split('').map((k,j)=>`<image href="${ICIMG[k]}" x="${x+34+j*13}" y="${yy+15}" width="12" height="12"/>`).join('')+gainS(STEPN[i],x+34+c.length*13+5,yy+21)});
  // jeton Assaut : sur le cercle du panneau, puis sur l'étape en cours
- const cx=x+2,c0=y+13;s+=`<circle cx="${cx}" cy="${c0}" r="12" fill="#fffaf0" stroke="#3d5a36" stroke-width="1.6" stroke-dasharray="3 2"/>`;return s+tkAt(assTok(),cx,G.open?y+35.5+Math.min(G.step,2)*25:c0,22)+'</g>'}
+ const cx=x+2,c0=y+12;s+=`<circle cx="${cx}" cy="${c0}" r="12" fill="#fffaf0" stroke="#3d5a36" stroke-width="1.6" stroke-dasharray="3 2"/>`;return s+tkAt(assTok(),cx,G.open?y+40+Math.min(G.step,2)*34:c0,22)+'</g>'}
 // emplacements des cartes Menace (cartes Ombre qui restent sur leur lieu)
 
 // emplacement imprimé du deck Alliés, à côté de chaque Forteresse où l'on recrute
@@ -252,9 +257,9 @@ function learnVis(k){const V=T().learnV,X=T();
  return ''}
 function scenVis(){if(SC===1)return scen1Vis();if(SCD[SC])return scen23Vis();const S=T().learnV.scen,mx=ritMax();
  return `<div class="lv-scen"><div class="sc-rit"><b>${esc(T().ritual)}</b><div class="rrow">${Array.from({length:mx},(_,i)=>`<i class="${i<G.rit?'on':''}${RITEV.includes(i+1)?' evc':''}">${i===mx-1?'☠':i+1}</i>`).join('')}</div><span>${emo(esc(S.rit))} ${esc(T().evT)}</span><div class="evs">${RITEV.map(n=>`<div>${evI(evk(n))}<div><b>${n}. ${esc(T().ev[evk(n)][0])}</b><small>${esc(T().ev[evk(n)][1])}</small></div></div>`).join('')}</div></div>
- <div class="sc-ass"><b>${esc(T().assault)}</b><span>${esc(S.ass)}</span><div class="srow">${S.steps.map((s,i)=>`<div class="stp"><span class="rn">${['I','II','III'][i]}</span>${locPic(i?'foyer':'forteresse')}<small>${esc(s)}</small><div class="cost">${STEPCOST[i].split('').map(k=>ic(k,22)).join('')}</div></div>`).join('<span class="arr">›</span>')}</div>
+ <div class="sc-ass"><b>${esc(T().assault)}</b><span>${esc(S.ass)}</span><div class="srow">${S.steps.map((s,i)=>`<div class="stp"><span class="rn">${['I','II','III'][i]}</span>${locPic(i?'foyer':'forteresse')}<small>${esc(s)}</small><div class="cost">${STEPCOST[i].split('').map(k=>ic(k,22)).join('')}</div><div class="cost gn">${ARW}${CUB.repeat(STEPN[i])}</div></div>`).join('<span class="arr">›</span>')}</div>
  <p class="note">${esc(fmt(S.open,{n:thrNeed()}))}</p><p><b>${esc(S.win)}</b></p></div></div>`}
-function scen1Vis(){const X=T(),S=X.S,it=(i,t,x,c)=>`<div class="lr">${i}<div><b>${esc(t)}</b>${c?`<span style="display:flex;gap:3px;margin:3px 0">${c.map(k=>ic(k,22)).join('')}</span>`:''}<span>${emo(esc(x))}</span></div></div>`,tk=`<svg viewBox="-16 -16 32 32" width="44" height="44">${lairTok(0,0)}</svg>`;
+function scen1Vis(){const X=T(),S=X.S,it=(i,t,x,c)=>`<div class="lr">${i}<div><b>${esc(t)}</b>${c?`<span style="display:flex;align-items:center;gap:3px;margin:3px 0">${c.map(k=>ic(k,22)).join('')}${ARW+CUB}</span>`:''}<span>${emo(esc(x))}</span></div></div>`,tk=`<svg viewBox="-16 -16 32 32" width="44" height="44">${lairTok(0,0)}</svg>`;
  return `<div class="lv-rows">${it(tk,S.l1,S.l1x,LAIRCOST)}${it(`<span style="display:inline-flex;gap:3px;width:44px;justify-content:center">${cubI('#2b6fd6',15)}${cubI('#2b6fd6',15)}</span>`,S.l2,S.l2x)}${it('<span style="display:inline-flex;gap:3px;width:44px;justify-content:center"><i class="cube r"></i><i class="cube b"></i></span>',S.l3,S.l3x)}</div><p><b>${esc(S.l4)}</b></p><ul class="lpts">${X.ends.map(e=>`<li>${esc(e)}</li>`).join('')}</ul><p class="note">${esc(X.endN)}</p>`}
 function briefing(cb=beginTurn){if(SIMQ){SIMQ.push(cb);return}if(!NET.on&&P().ai){return beginTurn()}const S=T().learnV.scen;
  $('mbody').innerHTML=`<div class="learn"><h2>${esc(S.t)}</h2><p class="lead">${esc(S.lead)}</p>${scenVis()}<div class="opts"><button id="lrules">${esc(PX().rules)}</button><button class="pri" id="lgo">${esc(T().ok)}</button></div></div>`;
