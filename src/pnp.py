@@ -4,7 +4,7 @@ import asyncio,os,sys,tempfile
 from playwright.async_api import async_playwright
 d=os.path.dirname(os.path.abspath(__file__));out=sys.argv[1] if len(sys.argv)>1 else os.path.join(d,'..')
 rd=lambda f:open(os.path.join(d,f),encoding='utf-8').read()
-js='\n'.join(rd(f) for f in ['text.js','art.js','reuse.js','data.js','scen.js','s23.js','s23t.js','s5.js','s6.js','heroes.js','deckval.js','names.js','engine.js','ai.js','netw.js','refs.js','stats.js','net.js','ui.js','s23ui.js','tokens.js','heroesui.js','guide.js','statsui.js','panels.js'])
+js='\n'.join(rd(f) for f in ['text.js','art.js','reuse.js','data.js','scen.js','s23.js','s23t.js','s5.js','s6.js','heroes.js','deckval.js','names.js','allies.js','encs.js','engine.js','ai.js','netw.js','refs.js','stats.js','net.js','ui.js','s23ui.js','tokens.js','heroesui.js','guide.js','statsui.js','panels.js'])
 # illustrations en JPEG : Chrome les intègre telles quelles, le PDF reste léger
 import re,base64,io
 from PIL import Image

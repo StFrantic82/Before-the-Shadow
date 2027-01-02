@@ -17,7 +17,7 @@ const corruptCount=p=>[...p.hand,...p.deck,...p.discard,...p.played].filter(c=>c
 const handSize=p=>4+(p.tr.end>=1)+(p.tr.end>=2);
 const PN=p=>p.name;
 const isFort=l=>!isDot(l)&&LOCS[l].cat==='fort';
-const locOk=(l,cond)=>cond.some(t=>t==='fort'?isFort(l):t==='alone'?!G.players.some(q=>q!==P()&&q.loc===l):t==='life2'?P().hp<=2:t==='e3'?enemyCount(l)>=3:t==='hero2'?G.players.some(q=>q!==P()&&q.loc===l):t==='eye'?G.players[G.eye]===P():t==='noCorHand'?!P().hand.some(c=>c.k==='cor'):t==='playedChar'?P().played.filter(c=>CARDS[c.k].ty==='char').length>=2:hasT(l,t));
+const locOk=(l,cond)=>cond.some(t=>ALC[t]?ALC[t]():t==='fort'?isFort(l):t==='alone'?!G.players.some(q=>q!==P()&&q.loc===l):t==='life2'?P().hp<=2:t==='e3'?enemyCount(l)>=3:t==='hero2'?G.players.some(q=>q!==P()&&q.loc===l):t==='eye'?G.players[G.eye]===P():t==='noCorHand'?!P().hand.some(c=>c.k==='cor'):t==='playedChar'?P().played.filter(c=>CARDS[c.k].ty==='char').length>=2:hasT(l,t));
 const cubesAt=l=>G.cubes[l]||{r:0,b:0};
 const enemyCount=l=>{const c=cubesAt(l);return c.r+c.b+(G.hunt===l?1:0)+(flAt()===l?1:0)+G.naz.filter(x=>x===l).length+(G.chief===l?1:0)+G.trolls.filter(x=>x===l).length};
 const foesAt=l=>enemyCount(l)>0;
@@ -41,7 +41,7 @@ function newGame(seats){if(!SIMQ)aiWait=0;
  const sh=[];for(const k in SH){if(SH[k].t==='mov'||SH[k].sc&&SH[k].sc!==SC)continue;for(let i=0;i<(SH[k].x||1);i++)sh.push(k)}for(let i=0;i<moves;i++)sh.push(SC===1?'move1':SCD[SC]?SCD[SC].mv:'move');
  const sec=shuffle(SECRETS.map(s=>s.k));
  G={lang:LANG,v:9,sc:SC,lairs:[],last:null,ev:[],evq:[],players:seats.map((s,i)=>({name:s.name||HEROES[s.hero].n,hero:s.hero,ai:s.ai,col:s.col??i,loc:start,hp:HEROES[s.hero].hp,deck:starter(s.hero),hand:[],discard:[],played:[],gone:[],face:[],stars:0,cu:{voy:0,end:0,her:0},mk:{},tr:{voy:0,end:0,her:0},per:0,trophies:0,enc:[],naz:0,chief:0,troll:0,thrDone:0,recDone:0,ritDone:0,steps:0,lairs:[],mrk:[],arch:[],deliv:[],seen:[start],secret:sec[i],nazDone:0,decisive:0})),
-  cur:0,round:1,shadow:shuffle(sh),shDiscard:[],cubes:{etroits:{r:2,b:0},route:{r:1,b:0}},naz:[],chief:null,trolls:[],threats:[],thrRes:[],enc:shuffle(Object.keys(ENC)),encOn:[],eye:0,corrupt:['dolguldur','etroits'],rit:0,moves:0,open:false,step:0,blocks:{},
+  cur:0,round:1,shadow:shuffle(sh),shDiscard:[],cubes:{etroits:{r:2,b:0},route:{r:1,b:0}},naz:[],chief:null,trolls:[],threats:[],thrRes:[],enc:shuffle(encDeck()),encOn:[],eye:0,corrupt:['dolguldur','etroits'],rit:0,moves:0,open:false,step:0,blocks:{},
   rec:Object.fromEntries(Object.values(RECLOC).map(d=>[d,shuffle(REC[d].flatMap(x=>Array.from({length:x[2]||1},()=>mk(x[0]))))])),log:[],tel:seats.map(()=>({})),turn:null,phase:'start',over:null};
  if(SC===1){const v=shuffle([1,2,3,4,5,6]);G.cubes={};G.corrupt=[];G.lairs=LAIRS.map((l,i)=>({l,n:v[i]}));for(const l of LAIRS)G.cubes[l]={r:1,b:0}}
  if(SCD[SC]){const D=SCD[SC];G.cubes=JSON.parse(JSON.stringify(D.cubes));G.corrupt=[...D.corrupt];
@@ -146,7 +146,7 @@ function shadowMove(){G.moves++;ritUp();log('move',{n:G.moves,r:G.rit});
  const near=l=>G.players.map(q=>q.loc).sort((a,b)=>dist(l,a)-dist(l,b))[0];
  const nc={};for(const l in G.cubes){const c=G.cubes[l];if(c.b){let to=l;if(SC===1){const h=near(l);to=stepToward(stepToward(l,h),h)}(nc[to]||(nc[to]={r:0,b:0})).b+=c.b}if(!c.r)continue;
   if(SC===1){const h=nearLoc(l,x=>hasT(x,'colonie')||isFort(x)),to=h&&h!==l?stepToward(l,h):l;(nc[to]||(nc[to]={r:0,b:0})).r+=c.r;continue}
-  const tgt=G.players.map(q=>q.loc).sort((a,b)=>dist(l,a)-dist(l,b))[0];let to=tgt&&tgt!==l?stepToward(l,tgt):l;
+  const tgt=G.players.map(q=>q.loc).sort((a,b)=>dist(l,a)-dist(l,b))[0];let to=tgt&&tgt!==l?barStop(l,stepToward(l,tgt)):l;
   (nc[to]||(nc[to]={r:0,b:0})).r+=c.r}
  G.cubes=nc;
  if(SC===1){for(const l in G.cubes)if(G.cubes[l].r>=6)overrun1(l);for(const r of G.lairs)if(!cubesAt(r.l).r)addCubes(r.l,'r',1)}
@@ -197,7 +197,7 @@ function runSteps(steps,done){if(!steps.length)return done();const s=steps.shift
  const next=()=>runSteps(steps,done);
  if(s.if&&!locOk(l,s.if))return next();
  const alt=s.if2&&locOk(l,s.if2);const n=alt&&s.n2!=null?s.n2:s.n;
- if(heroStep(s,next))return;
+ if(heroStep(s,next)||allyStep(s,next))return;
  switch(s.op){
   case'gain':{const g=alt&&s.g2?s.g2:s.g;for(const k in g){if(s.to){if(k==='C')t.rp[s.to]+=g[k];else addIcon(k,g[k])}else addIcon(k,g[k])}if(s.to==='adj')t.fightAdj=true;return next()}
   case'choice':return modal(X.chooseIc,'',s.g.map(k=>({l:ICN[k][LI()],s:k===HEROES[p.hero].main?3:1,f:()=>{addIcon(k);next()}})));
@@ -325,7 +325,7 @@ function optionsAt(l,p){const X=T(),O=[],t=G.turn||freshTurn();const cor=G.corru
  if(SC===5&&!scen&&!cor){if((G.arch[l]||[]).length&&p.arch.length<S5MAX)O.push({key:'dig',lab:X.digA,sub:fmt(X.digS,{n:G.arch[l].length}),cost:DIGC.split(''),v:11,fn:()=>dig5(l)});
   if(l===COLL&&p.arch.length)O.push({key:'hand',lab:X.handA,sub:fmt(X.handS,{n:dn(p.arch.length)}),cost:[],v:12+8*p.arch.length,fn:()=>{const k=p.arch.length;p.deliv.push(...p.arch);p.arch=[];log('handL',{p:PN(p),n:k});gainDeed(k,()=>{checkLast();render()})}})}
  // Rencontre
- if(!scen&&!cor)for(const k of G.encOn)if(hasT(l,ENC[k].ty))O.push({key:'enc:'+k,lab:ENC[k].n[LI()],sub:ENC[k].tx[LI()],cost:ENC[k].c.split('').slice(t.encDisc||0),v:ENC[k].v+1+(k==='pony3'&&p.hp<=2?5:0)+(p.hero==='bilbo'?3:0),fn:()=>{t.encDisc=0;encDo(k,render)}});
+ if(!scen&&!cor&&encRoom(p))for(const k of G.encOn)if(hasT(l,ENC[k].ty))O.push({key:'enc:'+k,lab:ENC[k].n[LI()],sub:ENC[k].tx[LI()],cost:ENC[k].c.split('').slice(t.encDisc||0),v:ENC[k].v+1+(k==='pony3'&&p.hp<=2?5:0)+(p.hero==='bilbo'?3:0),fn:()=>{t.encDisc=0;encDo(k,render)}});
  if(G.open&&G.step<3){const ok=G.step===0?isFort(l)&&!cor:l==='dolguldur'&&(G.step===1?!cubesAt(l).r:G.chiefDown);
   if(ok)O.push({key:'st'+(G.step+1),lab:X['st'+(G.step+1)],sub:X['stS'+(G.step+1)]+' · '+X.shared,cost:STEPCOST[G.step].split(''),v:10+(G.step===2?10:0),fn:()=>doStep(p)})}
  return O}
@@ -389,13 +389,13 @@ function finishTurn(){const p=P(),{rings,give,more=0}=G.pend||{rings:0,give:null
 
 /* ---------- score ---------- */
 // Rencontres résolues, glissées dans les encoches sous le plateau de héros : 1, 2, 4 ou 6 gloire
-const ENCGL=[1,2,4,6],encGl=n=>n?ENCGL[Math.min(n,4)-1]:0;
+
 function score(p){const L=HEROES[p.hero].lots;const epr=p.tr.voy>=3?scoreCap(p,EPR[p.hero][2]):0,leg=p.tr.her>=3?scoreCap(p,LEGS[p.hero]):0;
  let tro=0,left=p.trophies;L.forEach((n,i)=>{if(left>=n){tro+=i+1;left-=n}else left=-1});
  const own=ownAll(p);const cards=own.reduce((s,c)=>s+(CARDS[c.k].gl||0),0);
  const S=SECRETS.find(s=>s.k===p.secret);const sec=S&&S.ok(p)?S.g:0;const cor=corruptCount(p);
  const lair=(p.lairs||[]).reduce((s,n)=>s+LAIRG(n),0),maj=SC===1?majority(p):0,mrk=(p.mrk||[]).length,sets=SC===3?3*arcSets(p):0,trs=SC===5?trVal(p):0;
- const enc=encGl(p.enc.length);
+ const enc=encGl(p);
  const total=epr+leg+tro+p.naz*2+p.chief*3+p.troll*2+cards+sec+enc+lair+maj+mrk+sets+trs-cor;
  return{enc,lair,maj,mrk,sets,trs,epr,leg,tro,naz:p.naz*2,chief:p.chief*3,troll:p.troll*2,cards,sec,cor,total}}
 function ranking(){return G.players.map((p,i)=>({p,i,s:score(p)})).sort((a,b)=>b.s.total-a.s.total||corruptCount(a.p)-corruptCount(b.p)||b.p.decisive-a.p.decisive)}

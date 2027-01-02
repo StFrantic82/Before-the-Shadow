@@ -28,6 +28,7 @@ function tokB(sc,n){
 const baneF=()=>tkart('S_flame6','#ff7a2a'),baneB=()=>`<circle r="14" fill="#2b3440" stroke="#8fa3b5" stroke-width="2"/>${pic('flame',0,-1,18,'#5f7285')}<path d="M-9 7A11.5 11.5 0 0 1 -6 -9.5M-10.5 -7.5L-5.6 -9.9L-4 -4.8M9 -7A11.5 11.5 0 0 1 6 9.5M10.5 7.5L5.6 9.9L4 4.8" fill="none" stroke="#dbe7f0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
 const lossTok=()=>`<circle r="14" fill="#7a1f1a" stroke="#f0c8a0" stroke-width="1.8"/><path d="M-8 8L3 -3M1 -9C6 -9 9 -6 9 -1L4.5 1L-1 -4.5Z" fill="#f0c8a0" stroke="#f0c8a0" stroke-width="2" stroke-linejoin="round"/><path d="M-7 -6L-3 -2L-6 1L-1 6" fill="none" stroke="#2b0c08" stroke-width="2"/>`;
 const ritTok=()=>`<circle r="14" fill="#2a0f2e" stroke="#c98ae0" stroke-width="2"/><path d="M-10 0C-6 -7 6 -7 10 0C6 7 -6 7 -10 0Z" fill="#e0752a"/><path d="M0 -5.4C2.2 -1.6 2.2 1.6 0 5.4C-2.2 1.6 -2.2 -1.6 0 -5.4Z" fill="#1d1017"/>`,assTok=()=>`<circle r="14" fill="#eef2ea" stroke="#3d5a36" stroke-width="2"/><path d="M-6 10V-10M-6 -9.5H8L5 -5L8 -.5H-6Z" fill="#3d5a36" stroke="#3d5a36" stroke-width="1.6" stroke-linejoin="round"/>`;
+const barTok=()=>`<path d="${TKS.sh.hex}" fill="#d8c49a" stroke="#5b3a20" stroke-width="1.6"/><g fill="#8b6a3e" stroke="#3b2412" stroke-width="1.1" stroke-linejoin="round"><path d="M-8 7V-6L-5.5 -9L-3 -6V7ZM-2.5 7V-7L0 -10L2.5 -7V7ZM3 7V-6L5.5 -9L8 -6V7Z"/><path d="M-10 -3H10V0H-10ZM-10 3H10V6H-10Z"/></g>`;
 const huntTok=()=>tkart('S_uruk2','#e0752a');
 // pose d'un jeton sur un dessin : (x, y), largeur w
 const tkAt=(s,x,y,w=28)=>`<g transform="translate(${x} ${y}) scale(${w/32})">${s}</g>`,tkSvg=(s,w=24,tip='')=>`<svg viewBox="-16 -16 32 32" width="${w}" height="${w}" ${tip?`data-tip="${esc(esc(tip))}"`:''} style="flex:none;vertical-align:middle">${s}</svg>`;
@@ -38,5 +39,5 @@ function tokSheet(sc){const t=(a,b,c)=>[a,b,c][LI()],N=(a,b)=>Array.from({length
  if(sc===3){set(t('Archives','Archives','Archivi'),1,12);boss('troll3')}
  if(sc===4){O.push([t('Rituel','Ritual','Rituale'),20,ritTok(),ritTok()],[t('Assaut','Assault','Assalto'),20,assTok(),assTok()],[t('Capitaine','Captain','Capitano'),26,tkart('S_nine','#6b1010'),tkart('S_nine','#6b1010')]);boss('troll')}
  if(sc===5){set(t('Exploration','Exploration','Esplorazione'),1,12);for(let i=0;i<4;i++)O.push([t('Pertes de la Colonie','Colony losses','Perdite della Colonia'),20,lossTok(),lossTok()]);boss('troll5')}
- if(sc===6){set(t('Pierres gravées','Carved stones','Pietre incise'),1,6);O.push([T().flN,30,baneF(),baneB()]);boss('troll6')}
+ if(sc===6){set(t('Pierres gravées','Carved stones','Pietre incise'),1,6);O.push([T().flN,30,baneF(),baneB()]);for(let i=0;i<BARMAX;i++)O.push([t('Barricades','Barricades','Barricate'),20,barTok(),barTok()]);boss('troll6')}
  return O}

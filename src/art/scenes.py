@@ -569,6 +569,12 @@ def M_none(c,P):pass
 def M_dark(c,P):
     for i in range(5):a=i*1.256-.6;c.line([(W/2,H*.9),(W/2+180*math.cos(a-1.57)*.6,H*.5),(W/2+320*math.cos(a-1.57),H*.5-240*abs(math.sin(a-.3)))],38,mix(P[3],(10,6,14),.5),al=.55,blur=9,edge=0)
     c.ell(W/2,H*.34,54,54,(16,10,20),blur=3);c.ring(W/2,H*.34,58,5,P[4],al=.9);c.glow(W/2,H*.34,140,P[4],.5)
+def M_mush(c,P,v):
+    shadow(c,rx=170)
+    for x,y,k in((W*.34,H*.86,.75),(W*.66,H*.87,.9),(W*.5,H*.9,1.35)):
+        c.poly([(x-14*k,y),(x-9*k,y-70*k),(x+9*k,y-70*k),(x+14*k,y)],(238,230,206),ang=90,shade='h')
+        c.poly([(x-52*k,y-62*k),(x-44*k,y-92*k),(x-18*k,y-116*k),(x+18*k,y-116*k),(x+44*k,y-92*k),(x+52*k,y-62*k),(x,y-54*k)],(206,222,214),ang=0,shade='v')
+        for dx,dy in((-22,-88),(4,-100),(24,-82)):c.ell(x+dx*k,y+dy*k,6*k,4.5*k,(246,250,240))
 MOT={k[2:]:v for k,v in globals().items() if k.startswith('M_')}
 def scene(key,mot,st,pal,v=0,fg=1):
     c=C(key);P=PAL[pal];SET[st](c,P)

@@ -166,11 +166,11 @@ function heroStep(s,next){const p=P(),t=G.turn,l=p.loc,X=HX(),pick=(o,f)=>modal(
   case'ringGain':t.pool.C+=Math.min(s.n,t.rings);next();return true;
   case'giveCor':{const h=p.hand.find(c=>c.k==='cor')||p.discard.find(c=>c.k==='cor');if(!h)next();else pickHero(X.gvC,q=>{p.hand=p.hand.filter(x=>x!==h);p.discard=p.discard.filter(x=>x!==h);q.discard.push(h);hlog('givC',{p:PN(p),q:PN(q)});next()});return true}
   case'encDisc':t.encDisc=(t.encDisc||0)+s.n;next();return true;
-  case'encRe':{const o=[...new Set(p.enc)];if(!o.length)next();else pick(o,k=>runSteps(ENC[k].e.slice(),next));return true}
+  case'encRe':{const o=[...new Set(p.enc)].filter(k=>!ENC[k].e.some(x=>x.op==='encRe'));if(!o.length)next();else pick(o,k=>runSteps(ENC[k].e.slice(),next));return true}
   case'encDraw':draw(p,Math.min(s.n,p.enc.length));next();return true;
   case'encSwap':{if(!G.encOn.length||!G.enc.length)next();else pick(G.encOn,k=>{G.encOn=G.encOn.filter(x=>x!==k);refillEnc();G.enc.push(k);refillEnc();next()});return true}
   case'encGain':{const n=Math.min(s.n,(s.b||0)+p.enc.length);if(!n)next();else modal(T().chooseIc,'',['C','I','S'].map(k=>({l:`+${n} ${ICN[k][LI()]}`,s:k==='C'?(foesAt(l)?3:0):1,f:()=>{addIcon(k,n);next()}})));return true}
-  case'encFree':{const k=G.encOn.filter(x=>hasT(l,ENC[x].ty)).sort((a,b)=>ENC[b].v-ENC[a].v)[0];if(k)encDo(k,next);else next();return true}
+  case'encFree':{const k=!encRoom(p)?null:G.encOn.filter(x=>hasT(l,ENC[x].ty)).sort((a,b)=>ENC[b].v-ENC[a].v)[0];if(k)encDo(k,next);else next();return true}
   case'eyeMe':G.eye=G.cur;log('eyeL',{p:PN(p)});next();return true;
   case'spells':if(p.sp)p.sp=p.sp.map(()=>1);next();return true;
   case'defAll':for(const x of within(l,s.n))killCubes(x,'r',99);next();return true}
