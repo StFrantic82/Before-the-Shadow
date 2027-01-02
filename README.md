@@ -22,7 +22,7 @@ Ouvre `index.html` dans un navigateur, ou utilise le lien GitHub Pages ci-dessus
 ## Un tour
 
 1. **Actions** : jouer ses cartes, se déplacer, agir, dans l'ordre voulu. Les cartes Ombre attendent face cachée devant soi ; certains effets permettent de les regarder ou de les défausser.
-2. **Repos** : défausser ses cartes jouées (2 💍 ou plus : 1 Corruption), repiocher, subir les blessures.
+2. **Repos** : défausser ses cartes jouées (2 💍 ou plus : 1 Corruption, sur le dessus du deck), repiocher, subir les blessures.
 3. **Ombre** : révéler et résoudre ses cartes Ombre, puis en poser de nouvelles selon les 💍 utilisés.
 
 ## Contenu du prototype
@@ -31,8 +31,11 @@ Ouvre `index.html` dans un navigateur, ou utilise le lien GitHub Pages ci-dessus
 - **Decks Alliés** : Béornides, Elfes sylvains, Galadhrim, Hommes des Bois, Hommes du Lac et de Dale, Fondcombe, Dúnedain ; extension Moria Colonie de Balin et Nains des Monts de Fer (8 cartes et 6 illustrations chacun, coût en Influence, chaque carte rapporte 1 à 3 gloire). Chaque deck a sa mécanique : blessures (Béornides), lieux voisins (Elfes sylvains), cartes Ombre (Galadhrim), défausse volontaire (Hommes des Bois), partage (Hommes du Lac), reprise dans la défausse (Fondcombe), lieux sans cube (Dúnedain), fouille du deck (Balin), Barricades (Monts de Fer).
 - **Cartes Héros et Alliés** : une carte se joue soit pour son mouvement, soit pour ses icônes et son effet, qui s'ajoutent. Une botte ✱ a une valeur variable, donnée dans le cadre de la carte.
 - **Héros** : boîte de base Aragorn ●○○, Legolas ●○○, Éowyn ●●○, Boromir ●●○, Bilbo ●●○, Gandalf ●●● ; extension Moria Gimli ●●○, Galadriel ●●● et Elrond ●●○ ; extension Rohan Saruman ●●● et Treebeard ●●○. Chaque deck compte 12 cartes et 10 illustrations, dont 1 carte qui reste en jeu.
-- **Plateaux de héros** : environ 15 cm de large, avec des places pour des cubes de 8 mm. Le Pouvoir du héros y est imprimé ; Gandalf a en plus 4 petites cartes Sort. **Aide de jeu** : 1 carte recto verso par joueur (56 × 87 mm), le tour au recto, les actions au verso.
-- **Deck Ombre** : 12 cartes communes à tous les scénarios (4 illustrations ×3) + 20 cartes propres au scénario (5 illustrations ×3, 1 boss, 4 Menaces uniques) + 4 à 12 Mouvements de l'Ombre, les mêmes à 2, 3 et 4 joueurs.
+- **Plateaux de héros** : 240 mm de large, avec le nom et le blason du héros, sa Vie sur une ligne, 3 scores de fin de partie en haut des pistes (12 cubes par joueur : 1, 1 et 2 par piste) et des places pour des cubes de 8 mm. Les encoches sont à la taille des cartes : 56 mm pour les cartes en jeu, 44 mm pour les Rencontres, les Sorts et la carte Ombre du Miroir. Le Pouvoir du héros y est imprimé ; Gandalf a en plus 4 petites cartes Sort. **Aide de jeu** : 1 carte recto verso par joueur (56 × 87 mm), le tour au recto, les actions au verso.
+- **Deck Ombre** : 12 cartes communes à tous les scénarios (4 illustrations ×3) + 20 cartes propres au scénario (5 illustrations ×3, 1 boss, 4 Menaces uniques) + 4 à 12 Mouvements de l'Ombre, les mêmes à 2, 3 et 4 joueurs. Le Mouvement de l'Ombre est une carte générique : son effet est imprimé sur le plateau central de chaque scénario.
+- **Chemins** : 0 à 3 étapes (points noirs) entre deux lieux, selon la distance.
+- **Dos de cartes** : un dos 56 × 87 mm (héros, Alliés, Corruption) et quatre dos 44 × 68 mm (Rencontres, Ombre, Sorts de Gandalf, missions secrètes).
+- **PDF** : `rulebook-*.pdf` (règle du jeu), `scenarios-*.pdf` (une fiche par scénario, recto verso), `print-and-play-*.pdf` (matériel). Générés par `src/rules.py` et `src/pnp.py`.
 - **Jetons** : chaque scénario a les siens, recto verso, avec l'effet et la gloire imprimés (Repaires, Traces, Archives, Rituel, Exploration, pierres gravées, le Fléau…). Jetons communs : Œil, Nazgûl, Corruption, Blessure, Pouvoir.
 - **Cartes Rencontre** : un deck de 24 cartes par boîte (base et Moria), coût de 2 à 4 icônes. 3 sont visibles dans les encoches en bas du plateau ; un héros les résout depuis n'importe quel lieu du type indiqué, puis glisse la carte sous son plateau. Selon le héros, 3, 4 ou 5 encoches (jusqu'à 5, 6 ou 8 gloire).
 - **Illustrations** : 178 dans la boîte de base. Une partie vient des images fournies par l'auteur du projet, le reste est peint par `src/art/` dans le même style.

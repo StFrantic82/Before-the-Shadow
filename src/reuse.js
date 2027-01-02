@@ -20,12 +20,14 @@ const EDGES=[['carrock','beorn'],['carrock','gue'],['beorn','sentier'],['sentier
 const VIA={"carrock-beorn":[223,155,223,204,211,228,290,228],"carrock-gue":[158,155,158,168,150,228,150,241],"beorn-sentier":[350,161,350,83,454,120,501,120],"sentier-thranduil":[604,158,622,158,665,168,726,168],"sentier-monts":[587,175,587,193,657,248,669,260],"gue-route":[204,308,239,308,403,328,438,328],"gue-iris":[191,325,191,334,212,362,212,371],"route-monts":[562,328,571,328,573,318,582,318],"monts-thranduil":[690,251,690,237,713,168,726,168],"route-bourg":[547,345,547,359,589,410,599,420],"rhosgobel-bourg":[452,458,466,458,529,478,543,478],"iris-rhosgobel":[288,438,297,438,319,458,328,458],"iris-lorien":[154,455,154,469,150,531,150,545],"rhosgobel-etroits":[437,475,437,502,580,536,599,555],"bourg-etroits":[620,495,620,525,620,537,620,546],"etroits-dolguldur":[533,613,482,613,479,613,469,613],"lorien-dolguldur":[237,612,246,612,282,613,291,613]};
 const curve=(a,b)=>{const v=VIA[a+'-'+b];return{d:`M${v[0]} ${v[1]}C${v.slice(2).join(' ')}`,at:t=>{const u=1-t,f=i=>u*u*u*v[i]+3*u*u*t*v[i+2]+3*u*t*t*v[i+4]+t*t*t*v[i+6];return[f(0),f(1)]}}};
 const ADJ={};
-// une étape (point noir) au milieu de la partie visible de chaque liaison
-function buildDots(){for(const k in ADJ)delete ADJ[k];for(const k in LOCS)ADJ[k]=[];
-EDGES.forEach(([a,b],i)=>{const id='e'+i,A=LOCS[a],B=LOCS[b],[mx,my]=curve(a,b).at(.5);
- LOCS[id]={t:'etape',dot:1,a,b,river:a==='lorien'&&b==='dolguldur',z:A.z===B.z?A.z:'vallee',x:mx,y:my,
-  n:[`Étape (${A.n[0]} – ${B.n[0]})`,`Waypoint (${A.n[1]} – ${B.n[1]})`,`Tappa (${A.n[2]} – ${B.n[2]})`]};
- ADJ[id]=[a,b];ADJ[a].push(id);ADJ[b].push(id)})}
+// étapes (points noirs) : 0 à 3 par chemin selon sa longueur sur le plateau
+const pathLen=c=>{let L=0,q=c.at(0);for(let i=1;i<=24;i++){const r=c.at(i/24);L+=Math.hypot(r[0]-q[0],r[1]-q[1]);q=r}return L},dotN=L=>L<81?0:L<150?1:L<222?2:3;
+function buildDots(){for(const k in ADJ)delete ADJ[k];for(const k in LOCS)ADJ[k]=[];const link=(a,b)=>{ADJ[a].push(b);ADJ[b].push(a)};
+EDGES.forEach(([a,b],i)=>{const A=LOCS[a],B=LOCS[b],c=curve(a,b),n=dotN(pathLen(c));let pv=a;
+ for(let j=0;j<n;j++){const id='e'+i+(j?'_'+j:''),[x,y]=c.at((j+1)/(n+1));ADJ[id]=[];
+  LOCS[id]={t:'etape',dot:1,a,b,river:a==='lorien'&&b==='dolguldur',z:A.z===B.z?A.z:'vallee',x,y,
+   n:[`Étape (${A.n[0]} – ${B.n[0]})`,`Waypoint (${A.n[1]} – ${B.n[1]})`,`Tappa (${A.n[2]} – ${B.n[2]})`]};link(pv,id);pv=id}
+ link(pv,b)})}
 buildDots();
 const isDot=l=>!!LOCS[l].dot;
 const LTY={carrock:['passage','riviere'],gue:['colonie','riviere'],iris:['sauvage','riviere'],monts:['sauvage','montagne'],lorien:['forteresse','sanctuaire']};
@@ -63,7 +65,8 @@ const foeI=(t,s=17)=>{const r=t==='orc',n=CUBNM[t][LI()][0];return `<span class=
 const KW={echo:['Écho','Echo','Eco']},KWT={echo:['révélez 1 autre carte Ombre','reveal 1 more Shadow card','rivela 1 altra carta Ombra']};
 // cœur : point de Vie · botte chiffrée : mouvement
 // gloire : étoile elfique à huit branches
-const gstar=(s=17)=>`<span class="ic gst"><svg role="img" aria-label="${['gloire','glory','gloria'][LI()]}" width="${s}" height="${s}" viewBox="-12 -12 24 24"><path d="M0 -11.5L1.9 -4.6L6.2 -6.2L4.6 -1.9L11.5 0L4.6 1.9L6.2 6.2L1.9 4.6L0 11.5L-1.9 4.6L-6.2 6.2L-4.6 1.9L-11.5 0L-4.6 -1.9L-6.2 -6.2L-1.9 -4.6Z" fill="#f0b93a" stroke="#7a4d08" stroke-width="1.3" stroke-linejoin="round"/><circle r="1.9" fill="#fff6d8"/></svg></span>`;
+// gloire ; neg = gloire perdue (Corruption) : couleurs inversées, rouge bordé d'or
+const gstar=(s=17,neg)=>`<span class="ic gst"><svg role="img" aria-label="${['gloire','glory','gloria'][LI()]}" width="${s}" height="${s}" viewBox="-12 -12 24 24"><path d="M0 -11.5L1.9 -4.6L6.2 -6.2L4.6 -1.9L11.5 0L4.6 1.9L6.2 6.2L1.9 4.6L0 11.5L-1.9 4.6L-6.2 6.2L-4.6 1.9L-11.5 0L-4.6 -1.9L-6.2 -6.2L-1.9 -4.6Z" fill="${neg?'#c4231b':'#f0b93a'}" stroke="${neg?'#f3c24a':'#7a4d08'}" stroke-width="${neg?1.7:1.3}" stroke-linejoin="round"/><circle r="1.9" fill="${neg?'#f7d98a':'#fff6d8'}"/></svg></span>`;
 const heart=(s=16)=>{const n=['Vie','Life','Vita'][LI()];return `<span class="ic hrt1"><svg role="img" aria-label="${n}" width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 21.5C3 14.5 1 10.5 1 7.2C1 4 3.4 1.8 6.4 1.8C8.9 1.8 11 3.2 12 5.4C13 3.2 15.1 1.8 17.6 1.8C20.6 1.8 23 4 23 7.2C23 10.5 21 14.5 12 21.5Z" fill="#b0302a" stroke="#4a1210" stroke-width="1.6"/></svg></span>`};
 const tok=t=>/^mv\d$/.test(t)?`<span class="ic mvt">${boot(t[2],27)}</span>`:CUBP[t]?foeI(t):KW[t]?`<b class="echo">${KW[t][LI()]}</b>`:tyI(t);
 const plain=s=>String(s).replace(/(\d+ )?((?:\[\[(?:orc|spi|war|wgt)\]\])+)/g,(_,n,r)=>{const c=n?+n:r.split('[[').length-1,t=r.slice(2,5);return c+' '+CUBNM[t][LI()][c>1?1:0]}).replace(/\[\[mv(\d)\]\]/g,(_,n)=>['mouvement ','movement ','movimento '][LI()]+n).replace(/\[\[echo\]\]/g,KW.echo[LI()]).replace(/\[\[(\w+)\]\]/g,(_,t)=>TN(t));

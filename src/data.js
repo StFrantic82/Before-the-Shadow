@@ -11,11 +11,11 @@ const c=(n,ty,m,i,e,x={})=>({n,ty,m,i:i?i.split(''):[],e:e||[],...x});
 const DECKS={
  aragorn:[
   ['h',c('Aragorn, Heir of Isildur','hero',3,'CIV',[{op:'mv',n:2},{op:'choice',g:['C','I','S']},{op:'trophyNext'}])],
-  ['path',c('Hidden Path','event',3,'',[{op:'mv',n:4,if:['passage']}])],
+  ['path',c('Hidden Path','event',3,'',[{op:'mv',n:4,if:['passage']}]),2],
   ['halbarad',c('Halbarad, Kinsman of the North','char',2,'V',[{op:'take',ty:'char'}])],
   ['twins',c('Elladan & Elrohir, Sons of Elrond','char',1,'CC',[{op:'fightAdj'}])],
   ['friends',c("Strider's Friends",'char',1,'I',[{op:'gain',g:{I:1,R:1},if:['colonie']}])],
-  ['sword',c("Ranger's Sword",'item',1,'C',[{op:'gain',g:{C:2},if:['sauvage']}]),2],
+  ['sword',c("Ranger's Sword",'item',1,'C',[{op:'gain',g:{C:2},if:['sauvage']}])],
   ['barahir',c('Ring of Barahir','item',1,'I',[{op:'cleanRing',n:2,if:['fort']}])],
   ['narsil',c('The Sword that was Broken','item',1,'R',[{op:'gain',g:{C:3},to:'big',g2:{C:5},if2:['eye']}])],
   ['athelas',c('Athelas','item',1,'S',[{op:'athelas'}]),2],
@@ -35,10 +35,10 @@ const DECKS={
   ['h',c('Legolas, Prince of Mirkwood','hero',3,'CCV',[{op:'mv',n:2},{op:'defeat',n:1,range:1,n2:2,if2:['foret']}])],
   ['gems',c('White Gems of Lasgalen','item',1,'R',[{op:'gain',g:{I:2,R:1},if:['fort']}])],
   ['thranduil',c('Thranduil, the Elvenking','char',1,'II',[{op:'recAny'}])],
-  ['archers',c('Woodland Archers','char',1,'C',[{op:'defeat',n:1,range:1,adjOnly:1}])],
+  ['archers',c('Woodland Archers','char',1,'C',[{op:'defeat',n:1,range:1,adjOnly:1}]),2],
   ['galion',c('Galion, the Butler','char',1,'S',[{op:'heal',n:2},{op:'draw',n:1,if:['fort']}])],
   ['bow',c('Bow of the Woodland Realm','item',1,'C',[{op:'gain',g:{C:2},to:'adj'}])],
-  ['knives',c('Twin Elven Knives','item',1,'C',[{op:'gain',g:{C:3},if:['foret']}]),2],
+  ['knives',c('Twin Elven Knives','item',1,'C',[{op:'gain',g:{C:3},if:['foret']}])],
   ['wine',c('Wine of Dorwinion','item',1,'R',[{op:'draw',n:2},{op:'discard',n:1}])],
   ['light',c('Light Step','event',3,'',[{op:'mv',n:4,if:['foret']}])],
   ['longshot',c('Long Shot','event',1,'V',[{op:'defeat',n:1,range:2,n2:2,if2:['eye']}]),2]],
@@ -47,9 +47,9 @@ const DECKS={
   ['riders',c('Riders of the Mark','char',3,'C',[{op:'mv',n:3,if:['sauvage']},{op:'gain',g:{C:1},if:['sauvage']}]),2],
   ['theoden',c('Théoden King','char',1,'II',[{op:'theoden'}])],
   ['merry',c('Merry, Esquire of Rohan','char',1,'V',[{op:'weak',n:2}])],
-  ['windfola',c('Windfola','char',3,'',[{op:'mv',n:4}]),2],
+  ['windfola',c('Windfola','char',3,'',[{op:'mv',n:4}])],
   ['shield',c('Shield of the Shieldmaiden','item',1,'V',[{op:'noWound',if:['alone']}])],
-  ['simbel',c('Simbelmynë','item',1,'S',[{op:'heal',n:2,n2:3,if2:['alone']}])],
+  ['simbel',c('Simbelmynë','item',1,'S',[{op:'heal',n:2,n2:3,if2:['alone']}]),2],
   ['grima',c("Gríma's Whispers",'event',1,'R',[{op:'draw',n:3},{op:'discard',n:2},{op:'cor',n:1,if:['noCorHand']}])],
   ['noman',c('I Am No Man!','event',0,'C',[{op:'gain',g:{C:4},to:'big'}])],
   ['courage',c('Courage of the Eorlingas','event',1,'I',[{op:'gain',g:{C:3},if:['life2']},{op:'heal',n:1,if:['life2']}])]],
@@ -57,10 +57,10 @@ const DECKS={
   ['h',c('Gimli, son of Glóin','hero',2,'CCV',[{op:'perEnemy',max:3},{op:'heal',n:1}])],
   ['gloin',c('Glóin, son of Gróin','char',1,'II',[{op:'draw',n:1,n2:2,if2:['colonie']}])],
   ['dain',c('Dwalin, Son of Fundin','char',1,'CC',[{op:'perCrowd'}])],
-  ['warriors',c('Iron Hills Warriors','char',1,'C',[{op:'gain',g:{C:3},if:['e3']}])],
+  ['warriors',c('Iron Hills Warriors','char',1,'C',[{op:'gain',g:{C:3},if:['e3']}]),2],
   ['balin',c('Balin, son of Fundin','char',1,'S',[{op:'draw',n:1,n2:2,if2:['playedChar']}])],
   ['axe',c('Dwarven Axe','item',1,'C',[{op:'gain',g:{C:3},if:['montagne']}])],
-  ['map',c("Thrór's Map",'item',1,'R',[{op:'recTop'},{op:'draw',n:1}]),2],
+  ['map',c("Thrór's Map",'item',1,'R',[{op:'recTop'},{op:'draw',n:1}])],
   ['stand',c('Last Stand','event',1,'',[{op:'defeat',n:1,range:0,n2:2,if2:['e3']}]),2],
   ['baruk',c('Baruk Khazâd!','event',1,'',[{op:'gain',g:{C:2},g2:{C:4},if2:['hero2']}])],
   ['march',c('March of the Iron Hills','event',3,'',[{op:'mv',n:4,if:['montagne','passage']}])]]};
@@ -141,19 +141,20 @@ const PERSO={ // missions personnelles : 2 étapes, chacune dans un type de lieu
  gimli:[{t:'colonie',c:'CI?',n:['Commerce des Nains','Dwarven trade','Commercio dei Nani']},{t:'fort',c:'IIC?',n:['Amitié forgée','Forged friendship','Amicizia forgiata']}]};
 const PROGK={voy:['voy0','voy1','voy2'],end:['end0','end1','end2'],her:['her0','her1','her2']};
 
-// plateaux de héros, asymétriques : piste de gauche (compense la faiblesse du deck) et scores des cases du haut (4 gloire au plus)
+// plateaux de héros, asymétriques : piste de gauche (compense la faiblesse du deck) et scores des cases du haut (sans plafond)
 const EPR={aragorn:['IS','draw','types'],gandalf:['SC','mv','dg'],legolas:['CI','vig','rec'],eowyn:['CS','life','alone'],gimli:['mv','CI','tro']};
 const LEGS={aragorn:'forts',gandalf:'pure',legolas:'forests',eowyn:'foes',gimli:'bastion'};
 const SCOREF={types:p=>['passage','colonie','sauvage','sanctuaire','forteresse'].filter(t=>mkIn(p,t).length).length,dg:p=>mkSum(p,mkIn(p,'sanctuaire')),rec:p=>p.recDone,
  alone:p=>Object.keys(p.mk).filter(l=>G.players.every(q=>q===p||!q.mk[l])).length,tro:p=>Math.floor(p.trophies/4),
- forts:p=>2*mkIn(p,'fort').length,pure:p=>{const c=corruptCount(p);return c?c===1?2:0:4},forests:p=>mkIn(p,'foret').length,foes:p=>2*(p.naz+p.chief),bastion:p=>2*Object.values(p.mk).filter(n=>n>=2).length};
-const scoreCap=(p,k)=>Math.min(4,SCOREF[k](p));
+ forts:p=>2*mkIn(p,'fort').length,pure:p=>{const c=corruptCount(p);return c?c===1?2:0:4},forests:p=>mkIn(p,'foret').length,foes:p=>2*(p.naz+p.chief+(p.troll||0)),bastion:p=>2*Object.values(p.mk).filter(n=>n>=2).length};
+const scoreCap=(p,k)=>SCOREF[k](p);
 const BTX={IS:['1 fois par tour : 1 👑 compte comme 1 📜','Once per turn: 1 👑 counts as 1 📜','1 volta per turno: 1 👑 vale 1 📜'],SC:['1 fois par tour : 1 📜 compte comme 1 ⚔️','Once per turn: 1 📜 counts as 1 ⚔️','1 volta per turno: 1 📜 vale 1 ⚔️'],CI:['1 fois par tour : 1 ⚔️ compte comme 1 👑','Once per turn: 1 ⚔️ counts as 1 👑','1 volta per turno: 1 ⚔️ vale 1 👑'],CS:['1 fois par tour : 1 ⚔️ compte comme 1 📜','Once per turn: 1 ⚔️ counts as 1 📜','1 volta per turno: 1 ⚔️ vale 1 📜'],
  draw:['Piochez 1 carte quand vous résolvez une Menace','Draw 1 card when you resolve a Threat','Pesca 1 carta quando risolvi una Minaccia'],mv:['+[[mv1]] par tour','+[[mv1]] per turn','+[[mv1]] per turno'],vig:['+1 🌿 permanente','+1 permanent 🌿','+1 🌿 permanente'],life:['+1 ❤ maximum','+1 maximum ❤','+1 ❤ massima'],
  types:['1 gloire par type de lieu avec votre cube','1 glory per location type with your cube','1 gloria per tipo di luogo con un tuo cubetto'],dg:['1 gloire par cube dans un lieu [[sanctuaire]]','1 glory per cube in a [[sanctuaire]] location','1 gloria per cubetto in un luogo [[sanctuaire]]'],rec:['1 gloire par carte recrutée','1 glory per recruited card','1 gloria per carta reclutata'],alone:['1 gloire par lieu où vous êtes seule à avoir des cubes','1 glory per location where only you have cubes','1 gloria per luogo dove solo tu hai cubetti'],tro:['1 gloire par lot de 4 trophées','1 glory per 4 trophies','1 gloria ogni 4 trofei'],
- forts:['2 gloire par lieu [[forteresse]] avec votre cube','2 glory per [[forteresse]] location with your cube','2 gloria per luogo [[forteresse]] con un tuo cubetto'],pure:['4 gloire sans Corruption, 2 avec une seule','4 glory with no Corruption, 2 with only one','4 gloria senza Corruzione, 2 con una sola'],forests:['1 gloire par lieu [[foret]] avec votre cube','1 glory per [[foret]] location with your cube','1 gloria per luogo [[foret]] con un tuo cubetto'],foes:['2 gloire par Nazgûl ou chef vaincu','2 glory per Nazgûl or chief defeated','2 gloria per Nazgûl o capo sconfitto'],bastion:['2 gloire par lieu avec 2 de vos cubes','2 glory per location with 2 of your cubes','2 gloria per luogo con 2 tuoi cubetti']};
-const boardKey=(h,k,i)=>k==='voy'?EPR[h][i]:k==='her'&&i===2?LEGS[h]:null,boardTx=(h,k,i)=>{const b=boardKey(h,k,i);return b?BTX[b][LI()]:(T().prog[PROGK[k][i]]||'').replace('{M}',{C:'⚔️',I:'👑',S:'📜'}[HEROES[h].main])};
-const hasB=(p,b)=>{const i=EPR[p.hero].indexOf(b);return i>=0&&p.tr.voy>i},maxHp=p=>HEROES[p.hero].hp+(hasB(p,'life')?1:0);
+ forts:['2 gloire par lieu [[forteresse]] avec votre cube','2 glory per [[forteresse]] location with your cube','2 gloria per luogo [[forteresse]] con un tuo cubetto'],pure:['4 gloire sans Corruption, 2 avec une seule','4 glory with no Corruption, 2 with only one','4 gloria senza Corruzione, 2 con una sola'],forests:['1 gloire par lieu [[foret]] avec votre cube','1 glory per [[foret]] location with your cube','1 gloria per luogo [[foret]] con un tuo cubetto'],foes:['2 gloire par Nazgûl, Troll ou chef vaincu','2 glory per Nazgûl, Troll or chief defeated','2 gloria per Nazgûl, Troll o capo sconfitto'],bastion:['2 gloire par lieu avec 2 de vos cubes','2 glory per location with 2 of your cubes','2 gloria per luogo con 2 tuoi cubetti']};
+const MID={};
+const boardKey=(h,k,i)=>k==='voy'?EPR[h][i]:k==='end'?MID[h][i]:k==='her'&&i===2?LEGS[h]:null,boardTx=(h,k,i)=>{const b=boardKey(h,k,i);return b?BTX[b][LI()]:(T().prog[PROGK[k][i]]||'').replace('{M}',{C:'⚔️',I:'👑',S:'📜'}[HEROES[h].main])};
+const midN=(p,b)=>MID[p.hero].filter((x,i)=>x===b&&p.tr.end>i).length,hasB=(p,b)=>{const i=EPR[p.hero].indexOf(b);return i>=0&&p.tr.voy>i||midN(p,b)>0},maxHp=p=>HEROES[p.hero].hp+(hasB(p,'life')?1:0);
 const SCN=[{n:['Les Orques des Monts Brumeux','Orcs of the Misty Mountains','Gli Orchi delle Montagne Nebbiose'],y:'2951',s:1,i:'⛰',on:1},{n:['La Traque de Gollum','The Hunt for Gollum','La Caccia a Gollum'],y:'3009–3017',s:2,i:'👣',on:1},{n:['Les Archives de Fornost','The Archives of Fornost','Gli Archivi di Fornost'],y:'',s:3,i:'🏛',on:1},{n:['Assaut sur Dol Guldur','Assault on Dol Guldur','Assalto a Dol Guldur'],y:'2951',s:4,i:'👁',on:1}];
 
 // couleurs des joueurs (jamais rouge ni noir : orques et ennemi du scénario)

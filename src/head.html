@@ -186,6 +186,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;
 #setup .box{display:flex;flex-direction:column;gap:12px}
 select,input{font:inherit;font-size:16px;padding:6px;border-radius:8px;border:1px solid var(--line);background:light-dark(#fff,#2e251b);color:var(--ink);min-height:40px}
 details summary{cursor:pointer;font-weight:700}
+.infp{font:9.6px/1.24 'Alegreya Sans',sans-serif;color:#2b2418}.infp>div.on{background:#f4dc92}.infp>div:first-child{margin-top:0}.infp p{margin:0}.infp .ic svg,.infp .ic img{width:11px!important;height:11px!important;vertical-align:-2px!important}.infp>div{display:flex;justify-content:space-between;gap:5px;align-items:center;background:#fffaf0;border:1px solid #8b6a3e;border-radius:4px;padding:0 5px;margin-top:2px;min-height:15px}.infp i{display:inline-flex;gap:1px;flex:none}
 .note{font-size:13px;color:var(--mute)}
 .flags{display:flex;gap:10px;flex-wrap:wrap}
 .flags button{display:flex;gap:8px;align-items:center;border-width:2px}
@@ -343,6 +344,39 @@ button.pri{background:radial-gradient(circle at 35% 30%,#b23a3a,#7a1f1f);border-
 #setup .seg#npb button{min-width:36px;min-height:30px;height:30px;padding:0 10px;font-size:15px}
 @media (pointer:coarse){#setup #cols{gap:12px}#setup #cols .col{width:28px;min-width:28px;height:28px;min-height:28px}#setup .seg#npb button{min-width:44px;height:36px}}
 .shcard.ty-enc .ty{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:nowrap;white-space:nowrap}.shcard.ty-enc .ty .any{width:19px;height:19px;font-size:12px;flex:none}.ecs{margin:0 3px 0 1px}
+
+/* ===== plateau de héros : 240 mm de large, encoches à la taille des cartes (56 et 44 mm) ===== */
+.pbw{container-type:inline-size;max-width:907px;margin:10px auto 0;--mm:calc(100cqw/240)}
+.pbw .pboard{max-width:none;margin:0;grid-template-columns:24px minmax(0,1fr) 24px;padding:0 8px;gap:5px 7px;overflow:visible}
+.tnr{grid-column:1/-1;display:flex;gap:3px;align-items:flex-start;min-width:0}.tnr .tn0,.tnr .tn1 .tno{flex:1 1 0;min-width:0}.tnr .tn1{flex:3 1 0;gap:3px}.tnr.spl .tn1{flex:4 1 0}.tnr.tem .tn1,.tnr.mir .tn1,.tnr:is(.two,.tok) .tn0{flex:1 1 0}.tnr .tno{border-top:none}
+.pbw .tnr:not(.spl,.cou,.tem,.mir) .tn0{flex:0 0 calc(57*var(--mm))}.pbw .tnr:is(.tem,.mir) .tn0{flex:0 0 calc(57*var(--mm))}.pbw .tnr.mir .tn1{flex:0 0 calc(44*var(--mm))}.pbw .tnr.tem .tn1{flex:0 0 calc(57*var(--mm))}
+.embl{flex:none;border-radius:50%;background:#5a2416;color:#f6e3b4;display:grid;place-items:center;border:2px solid #c9a24a;font-style:normal;line-height:0}
+.idr{display:flex;align-items:center;gap:8px;min-width:0}.idn{min-width:0;flex:1;line-height:1.1}.idn b{display:block;font:700 18px/1.1 Cinzel,serif;color:#5a2416}.idn small{font-size:12px;font-style:italic}
+.pbw .lifet{display:flex;flex-wrap:nowrap;gap:3px;align-items:center;margin:0;flex:none}.pbw .lifet>b{display:none}.pbw .lh{width:24px;height:24px;font-size:14px;flex:none}.pbw .lh.no{font-size:10px}
+.pbw .pcore{gap:7px}.pcl,.pcr{display:flex;flex-direction:column;gap:5px;min-width:0}.pcl .hb{flex:1}.pcr>*{border-top:1px dashed #8b6a3e;padding-top:4px}.pwz .pwh{margin:0 0 3px!important}.pbw .pwz.mir{display:block}
+.encw{grid-column:1/-1;min-width:0;border-top:1px dashed #8b6a3e;padding-top:3px}.encw>b{display:block;font:700 12.5px/1.2 Cinzel,serif;margin-bottom:3px}.enr{display:flex;flex-wrap:nowrap;gap:3px}.enr .nen{flex:0 0 calc(44*var(--mm));min-width:0;box-sizing:border-box;min-height:32px;font-size:11px;overflow:hidden}
+@container (max-width:419px){.idr{flex-wrap:wrap}.enr .nen{font-size:9px;padding:2px}}
+@container (min-width:720px){.pbw .pcore{display:grid;grid-template-columns:1.32fr 1fr;gap:12px}.pcr>*:first-child{border-top:none;padding-top:0}.pcr .msn{flex:1;display:flex;flex-direction:column;justify-content:center}.pcr .trz{display:block}.pcr .msn>div,.pcr .pws4{grid-template-columns:1fr 1fr}.pbw .lh{width:28px;height:28px;font-size:16px}}
+.pcr .msn>b,.pcr .trz>b{display:block;width:auto;text-align:left;white-space:nowrap;margin:0 0 3px;font-size:13px}.pcr .msn{display:block!important}.pcr .mst .mco{white-space:nowrap}.pcr .mst{gap:5px}.pcr .psp{line-height:1.18}.pbw .pwz p{margin-top:2px}
+.pbw .hbs.scr{flex:1.35;font-size:10.8px;line-height:1.13}
+
+/* icônes données par la carte : cartouche toujours centré, à cheval sur l'image et la boîte d'effet, à droite de la botte */
+.card .ibar{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);z-index:3;display:flex;gap:4px;align-items:center;justify-content:center;min-width:40px;height:32px;box-sizing:border-box;padding:0 9px;background:linear-gradient(#fffaf0,#f3e3b8);border:2px solid #4a2b15;border-radius:16px;box-shadow:0 1px 3px #0008;line-height:0}
+.card .ibar img{width:24px!important;height:24px!important;vertical-align:0;display:block}.card.hero .ibar{border-color:#7a2b2b}.card .abar{z-index:3}.card.hasi .fx{padding-top:17px}
+
+/* mouvement : cartouche en haut à gauche, à côté du titre */
+.card>.mv{position:absolute;left:-1px;top:-1px;z-index:4;width:38px;height:35px;box-sizing:border-box;display:grid;place-items:center;background:linear-gradient(#fffaf0,#f3e3b8);border:2px solid #4a2b15;border-radius:8px 0 12px 0;line-height:0}.card.hero>.mv{border-color:#7a2b2b}.card.hasb .n{padding-left:39px;padding-right:3px;height:25px}.card:not(.back){position:relative}.card .ccost{top:14px;left:-1px;border-radius:0 11px 11px 0}.card .abar{height:36px}
+
+.card.hasb .art{height:97px}.cwrap .b1{top:-9px!important;left:-9px!important}.cwrap .b2{top:140px!important;left:auto!important;right:36px!important}
+.card .n.n2{line-height:.98;text-align:center;padding-top:0}.card.hasb .n{height:26px}.card.hasb .art{height:96px}
+/* gloire : au centre du bandeau du bas, entre le type et le symbole du deck */
+.card .cft{height:23px}.cft .cgl{position:static;display:inline-flex;align-items:center;gap:1px;margin:0 auto 0 auto;padding:1px 7px;border-radius:9px;line-height:0;font-size:12px;height:17px;box-sizing:border-box}.cft .cgl .gst,.cft .cgl svg,.cft .cgl img{width:15px!important;height:15px!important;vertical-align:0}.cft .cgl.neg{line-height:1}
+.cft .cgl,.cft .cgl.neg{background:none;border:0;padding:0;gap:2px;height:auto;color:#fff8e6}.cft .cgl .gst,.cft .cgl svg,.cft .cgl img{width:18px!important;height:18px!important}.cft .cgl.neg{font-size:15px}
+.fxl{border:0;border-top:1.5px solid #c9b07a;width:72%;margin:5px auto}.mxt{display:block;line-height:1.45;font-size:13.5px}.fxl{margin:3px auto!important}.mxt .mvt svg,.mxt .boot{width:25px!important;height:25px!important;vertical-align:-7px}
+.mxt .mvt svg,.mxt .boot{vertical-align:-6px}.fxl{margin:6px auto 3px!important}
+.card.hasi .fx{padding-top:14px;padding-bottom:2px}.card.hasi .fx:is(.fx5,.fx6){font-size:10.6px;line-height:1.14}
+@container (max-width:479px){.idr{flex-wrap:wrap}.idn{flex:1 1 60%}.pbw .lifet{flex:1 0 100%}.pbw .pcore .hbs,.pbw .pcore .hbs.scr{font-size:10.4px;padding:3px 4px;flex:none;height:auto}.pbw .hb{align-items:stretch}.pbw .hbt>b.lore{font-size:12px;min-height:26px}.pbw .hbs .mvt svg,.pbw .hbs .boot{width:20px;height:20px}}
+.cwrap .b2{top:146px!important;right:50px!important}
 </style>
 <header>
   <h1 id="ttl">Assaut sur Dol Guldur</h1>

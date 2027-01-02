@@ -17,7 +17,7 @@ const S6VIA=/*V6*/{"profondeurs-niveau7": [165, 456, 165, 433, 180, 328, 180, 30
 const S6ROUTE=['profondeurs','niveau7','forges','salle2','pont','porteest'];
 const S6EDGES=['profondeurs-niveau7','niveau7-forges','forges-salle2','salle2-pont','pont-porteest','porteest-miroir','miroir-oree','mazarbul-salle2','mazarbul-niveau7','puits-profondeurs','puits-forges','puits-pont'];
 // réglages : 6 marqueurs (1 à 3 Runes, 4 à 6 gloire)
-const S6MOVES=9,RUNEC='S??',HOLDN=4,BREAKC='CCSSS',FLW=3,RUNE0={salle2:1,mazarbul:1,forges:1,niveau7:1,puits:2};
+const S6MOVES=8,RUNEC='S??',HOLDN=4,BREAKC='CCSSS',FLW=3,RUNE0={salle2:1,mazarbul:1,forges:1,niveau7:1,puits:2};
 const flAt=()=>typeof G!=='undefined'&&G&&G.fl?S6ROUTE[G.fl.i]:null;
 SCD[6]={locs:S6LOCS,via:S6VIA,edges:S6EDGES,start:'oree',foe:'spi',naz:0,moves:S6MOVES,mv:'move6',troll:'troll6',rec:{porteest:'fer',oree:'gal'},cubes:{profondeurs:{r:2,b:0},puits:{r:0,b:1}},corrupt:['profondeurs'],
  rs:{porteest:{x:707,y:96,pop:'left',v:'top'},oree:{x:692,y:466,pop:'left',v:'bottom'}},left:['profondeurs','niveau7','puits','forges'],ass:{x:36,y:30,w:238,h:86}};

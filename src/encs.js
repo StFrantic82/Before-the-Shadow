@@ -30,6 +30,6 @@ m_step:E_('montagne','C?',3,[{op:'tele'},{op:'wound',n:1}],['L’escalier en rui
 m_wind:E_('montagne','S??',4,[{op:'defeat',n:1,each:1},{op:'draw',n:1}],['Le puits de vent','The Wind Shaft','Il pozzo del vento'],['Vainquez 1 ennemi sur chaque lieu voisin, puis piochez 1 carte.','Defeat 1 enemy on each neighbouring location, then draw 1 card.','Sconfiggi 1 nemico su ogni luogo vicino, poi pesca 1 carta.']),
 m_tomb:E_('montagne','CS??',6,[{op:'trim'},{op:'trim'}],['Les noms effacés','The Worn Names','I nomi cancellati'],['Retirez du jeu jusqu’à 2 cartes de votre main ou de votre défausse.','Remove up to 2 cards in your hand or discard pile from the game.','Rimuovi dal gioco fino a 2 carte dalla mano o dagli scarti.'])});
 // encoches de chaque héros : gloire totale selon le nombre de Rencontres résolues
-const ENCS3=[1,3,5],ENCS4=[1,2,4,6],ENCS5=[1,2,3,5,8],ENCH={bilbo:ENCS5,aragorn:ENCS5,gandalf:ENCS5,gimli:ENCS3,boromir:ENCS3,treebeard:ENCS3,saruman:ENCS3};
+const ENCS3=[1,3,5],ENCS4=[1,2,4,6],ENCS5=[1,2,3,5,8],ENCH={bilbo:ENCS5,aragorn:ENCS5,gimli:ENCS3,boromir:ENCS3,treebeard:ENCS3};
 const encGl=p=>{const S=encS(p);return p.enc.length?S[Math.min(p.enc.length,S.length)-1]:0},encS=p=>ENCH[p.hero]||ENCS4,encRoom=p=>p.enc.length<encS(p).length;
 const encBox=()=>SCN[SC-1].ext||0,encDeck=()=>Object.keys(ENC).filter(k=>ENC[k].b===encBox());

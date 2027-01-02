@@ -6,12 +6,12 @@ const AIL={fast:{n:24,top:4,m:3},std:{n:110,top:8,m:8},max:{n:420,top:14,m:20}};
 let AILV='std',NZ=null,AIPLAN=null;
 // bruit reproductible d'un plan : chaque plan est une graine, qui fait varier les préférences de l'IA
 const hz=(s,k)=>{let h=s|0;for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619);h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;return(h>>>0)/4294967296};
-const nz=k=>hz(NZ.s,k);
+const nz=k=>hz(NZ.s,k),nz0=k=>NZ?nz(k):.3;
 function mkNZ(s,z){if(!s)return null;const r=k=>hz(s,k);return{s,amp:[.5,1,1.6][Math.floor(r('amp')*3)],eff:r('eff')<.35?0:r('eff')*.7,hold:r('hold')<.5?0:.3,ring:r('ring')*4,mod:r('mod')<.4?0:6,stop:r('stop')<.8?99:1+Math.floor(r('st2')*9),loc:r('loc')*7}}
 function aiPick(opts){let b=opts[0],bv=-1e9;for(const o of opts){const v=(o.s??-1e6)+(NZ&&NZ.mod&&(o.s??-9)>=-3?(nz('m'+(o.c?o.c.k:o.l))-.5)*NZ.mod*2:0);if(v>bv){b=o;bv=v}}return b}
 // icônes qu'une carte donnerait ici et maintenant, effet compris
-function yields(c){const D=CARDS[c.k],p=P(),l=p.loc,o=D.i.filter(k=>k!=='V');for(const s of D.e){if(s.if&&!locOk(l,s.if))continue;if(s.op==='gain'){if(s.to==='big'&&!(G.naz.includes(l)||G.chief===l)||s.to==='orc'&&!cubesAt(l).r)continue;const g=s.g2&&locOk(l,s.if2)?s.g2:s.g;for(const k in g)for(let i=0;i<g[k];i++)o.push(k)}else if(s.op==='choice')o.push('?');else if(allyYield(s,c))o.push(...allyYield(s,c));else if(s.op==='cleanRing')for(let i=0;i<s.n;i++)o.push('R');else if(s.op==='perEnemy')for(let i=0;i<Math.min(s.max,enemyCount(l));i++)o.push('C');else if(s.op==='perCrowd')for(let i=0;i<enemyCount(l)+G.players.filter(q=>q.loc===l).length;i++)o.push('C');else if(s.op==='ringGain')for(let i=0;i<Math.min(s.n,G.turn.rings);i++)o.push('C');else if(s.op==='perCor')for(let i=0;i<Math.min(s.n,[...p.hand,...p.discard].filter(c=>c.k==='cor').length);i++)o.push('C');else if(s.op==='encGain')for(let i=0;i<Math.min(s.n,(s.b||0)+p.enc.length);i++)o.push('C')}return o.map(k=>k==='?'?HEROES[p.hero].main:k)}
-function estPlan(cost,ctx){const t=G.turn,keep=t.pool;const pool={...keep};if(P().axe)pool.C=(pool.C||0)+P().axe;if(P().cou&&P().cou.length)pool.S=(pool.S||0)+P().cou.length;for(const c of P().hand)if(c.k!=='cor')for(const k of yields(c))pool[k]=(pool[k]||0)+1;t.pool=pool;const r=payPlan(cost,ctx);t.pool=keep;return!!r}
+function yields(c){const D=CARDS[c.k],p=P(),l=p.loc,o=D.i.filter(k=>k!=='V');for(const s of D.e){if(s.if&&!locOk(l,s.if))continue;if(s.op==='gain'){if(s.to==='big'&&!(G.naz.includes(l)||G.chief===l||G.trolls.includes(l))||s.to==='orc'&&!cubesAt(l).r)continue;const g=s.g2&&locOk(l,s.if2)?s.g2:s.g;for(const k in g)for(let i=0;i<g[k];i++)o.push(k)}else if(s.op==='choice')o.push('?');else if(allyYield(s,c))o.push(...allyYield(s,c));else if(s.op==='cleanRing')for(let i=0;i<s.n;i++)o.push('R');else if(s.op==='perEnemy')for(let i=0;i<Math.min(s.max,enemyCount(l));i++)o.push('C');else if(s.op==='perCrowd')for(let i=0;i<enemyCount(l)+G.players.filter(q=>q.loc===l).length;i++)o.push('C');else if(s.op==='ringGain')for(let i=0;i<Math.min(s.n,G.turn.rings);i++)o.push('C');else if(s.op==='perCor')for(let i=0;i<Math.min(s.n,[...p.hand,...p.discard].filter(c=>c.k==='cor').length);i++)o.push('C');else if(s.op==='encGain')for(let i=0;i<Math.min(s.n,(s.b||0)+p.enc.length);i++)o.push('C')}return o.map(k=>k==='?'?HEROES[p.hero].main:k)}
+function estPlan(cost,ctx){const t=G.turn,keep=t.pool;const pool={...keep};if(P().axe)pool.C=(pool.C||0)+P().axe;if(temOk(P()))pool.C=(pool.C||0)+TEMN;if(P().cou&&P().cou.length)pool.S=(pool.S||0)+P().cou.length;for(const c of P().hand)if(c.k!=='cor')for(const k of yields(c))pool[k]=(pool[k]||0)+1;t.pool=pool;const r=payPlan(cost,ctx);t.pool=keep;return!!r}
 function aiActVal(a){let v=a.v;if(/^st\d/.test(a.key))v+=10;if(a.boss&&a.boss.kind==='chief')v+=8;if(G.open&&a.fight&&a.fight.l==='dolguldur')v+=8;if((a.key==='rit'||a.key==='rad')&&G.rit>=ritMax()-3)v+=12;if(a.fight){const c=cubesAt(a.fight.l)[a.fight.col];if(c>=4)v+=5;}if(a.key==='heal'&&P().hp<=2)v+=6;
  return NZ&&v>0?v*Math.max(.02,1+(nz('a'+a.key)-.5)*2*NZ.amp):v}
 function aiLocVal(l){const p=P();if(isDot(l))return 0;const acts=optionsAt(l,p).filter(a=>!(a.once&&G.turn.used[a.key])).map(a=>({a,v:aiActVal(a)})).filter(x=>x.v>0&&estPlan(x.a.cost,x.a.ctx)).sort((x,y)=>y.v-x.v);
@@ -53,18 +53,20 @@ function aiMove(){const p=P(),here=aiLocVal(p.loc);
  if(p.hero==='treebeard'&&p.axe>=2&&!foesAt(p.loc)&&(!mc.length||mc[0].sc<=0)){wrathStep();return true}
  if(mc.length&&mc[0].sc>-2){play(mc[0].c.u,mc[0].eff?'e':'m');return true}
  return false}
-function aiGear(){const p=P(),l=p.loc,big=G.naz.includes(l)||G.chief===l,c=cubesAt(l);
+function aiGear(){const p=P(),l=p.loc,big=G.naz.includes(l)||G.chief===l||G.trolls.includes(l),c=cubesAt(l);
  for(const x of p.hand)if(CARDS[x.k].perm&&!hasP(p,CARDS[x.k].perm)){play(x.u,'e');return true}
  if(p.hero==='eowyn'&&!G.turn.used.flip&&big&&!p.side){flipCard();return true}
  for(const x of p.perm){const o=CARDS[x.k].out;if(!o)continue;const s=o[0];
   if(s.op==='gain'&&big||s.op==='defAll'&&within(l,s.n).reduce((a,y)=>a+cubesAt(y).r,0)>=3||s.op==='defeat'&&within(l,s.range).reduce((a,y)=>a+cubesAt(y).r+cubesAt(y).b,0)>=3||s.op==='noWound'&&p.hp<=2&&enemyCount(l)>=2&&!p.hand.length){permOut(x.u);return true}}
  if(p.sp){if(p.sp[0]&&c.r>=1){castSpell(0);return true}if(p.sp[1]&&c.r>=4){castSpell(1);return true}const h=p.hand.find(x=>CARDS[x.k].ty==='hero');if(h&&p.sp.filter(x=>!x).length>=3){play(h.u,'e');return true}}
  if(p.hero==='saruman'){const H=k=>p.hand.find(y=>y.k==='saruman_'+k);let x;if((x=H('gift'))&&[...p.hand,...p.discard].some(y=>y.k==='cor')||(x=H('fire'))&&c.r>=2&&p.hp>2||(x=H('lore'))&&foesAt(l)&&G.turn.rings>=2){play(x.u,'e');return true}}
- if(p.hero==='boromir'&&foesAt(l)&&[...p.hand,...p.discard].filter(c=>c.k==='cor').length>=2){const x=p.hand.find(y=>y.k==='boromir_gondor');if(x){play(x.u,'e');return true}}
+ if(p.hero==='boromir'){const nc=[...p.hand,...p.discard].filter(c=>c.k==='cor').length;let x=p.hand.find(y=>y.k==='boromir_gondor');if(x&&nc&&within(l,1).reduce((a,y)=>a+cubesAt(y).r+cubesAt(y).b,0)>=2){play(x.u,'e');return true}x=p.hand.find(y=>y.k==='boromir_denethor');if(x&&nc<3&&nz0('den')<.6){play(x.u,'e');return true}}
+ if(p.hero==='eowyn'){const x=p.hand.find(y=>y.k==='eowyn_courage');if(x&&!big&&p.hand.length>=3&&within(l,2).some(y=>G.naz.includes(y)||G.trolls.includes(y))&&nz0('lure')<.5){play(x.u,'e');return true}}
  if(p.hero==='bilbo')for(const x of p.hand){const o=CARDS[x.k].e.map(s=>s.op);if(o[0]==='encFree'&&encRoom(p)&&G.encOn.some(k=>hasT(l,ENC[k].ty))||o[0]==='encRe'&&p.enc.length||o[0]==='encDraw'&&p.enc.length>=2||o[0]==='encGain'&&p.enc.length>=2&&foesAt(l)){play(x.u,'e');return true}}
  return false}
 // un coup de pouce du matériel quand il manque une icône à une action
-function aiBoost(a){const p=P(),t=G.turn;if(p.axe&&a.cost.some(k=>k==='C'||k==='CS'||k==='?')){const o=t.pool.C;t.pool.C+=p.axe;const r=payPlan(a.cost,a.ctx);t.pool.C=o;if(r){useAxe();return true}}
+function aiBoost(a){const p=P(),t=G.turn;if(temOk(p)&&a.cost.some(k=>k==='C'||k==='CS'||k==='?')){const o=t.pool.C;t.pool.C+=TEMN;const r=payPlan(a.cost,a.ctx);t.pool.C=o;if(r&&!(a.cost.length===1&&a.cost[0]==='?')){tempt();return true}}
+ if(p.axe&&a.cost.some(k=>k==='C'||k==='CS'||k==='?')){const o=t.pool.C;t.pool.C+=p.axe;const r=payPlan(a.cost,a.ctx);t.pool.C=o;if(r){useAxe();return true}}
  if(p.cou&&p.cou.length){const K=['C','I','S'],o={...t.pool};let q=[[]];for(let n=1;n<=p.cou.length;n++){q=q.flatMap(x=>K.slice(x.length?K.indexOf(x[x.length-1]):0).map(k=>[...x,k]));for(const w of q){t.pool={...o};for(const k of w)t.pool[k]=(t.pool[k]||0)+1;const r=payPlan(a.cost,a.ctx);t.pool={...o};if(r){for(const k of w)useCouncil(p.cou[0].u,k);return true}}}}
  if(p.sp&&p.sp[2]&&a.cost.includes('S')){const o=t.pool.S;t.pool.S+=2;const r=payPlan(a.cost,a.ctx);t.pool.S=o;if(r){castSpell(2);return true}}
  return false}

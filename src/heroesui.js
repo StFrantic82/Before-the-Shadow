@@ -16,9 +16,12 @@ function topStrip(p,human){const X=HX(),on=human&&G&&G.phase==='main'&&G.players
   if(g.k==='spl')z=`<div class="tns">${SPELLS.map((_,i)=>not(X.spW+' '+(i+1),'',p.sp&&!p.sp[i]?`<small style="display:block">${esc(X.used)}</small>`:'')).join('')}</div>`;
   if(g.k==='two')z=`<div class="pws4">${g.sp.map((s,i)=>`<div class="psp ${p.side===null||i===(p.side?1:0)?'':'off'}">${pTok(p.side!==null&&i===(p.side?1:0))}<span><b>${esc(s.n[LI()])}</b>${tx(s.t)}</span></div>`).join('')}</div>`;
   if(g.k==='cou')z=`<div class="tns">${[0,1,2].map(i=>{const c=(p.cou||[])[i];return not(typL('char'),c&&CARDS[c.k].n,c?`<span class="cgo">${['C','I','S'].map(k=>B('k'+k+c.u,{C:'⚔️',I:'👑',S:'📜'}[k])).join('')}</span>`:'')}).join('')}</div>`;
+  if(g.k==='tem')z=`<div class="tns">${not('Corruption',p.tem?CN('cor'):'',`<span class="cgo">${B('tem',X.temB,!p.tem)}</span>`)}</div>`;
   if(g.k==='mir')z=`<div class="tns">${not(SHN(),p.mir?SN(p.mir):'')}</div>`;}
- return `<div class="tst ${g?'':'one'}"><div class="tsl"><div class="tns">${not(X.inP,inj&&CARDS[inj.k].n)}</div>${q0(p)}</div>${g?`<div class="pwz ${g.k}"><div class="pwh"><b>${esc(tx(g.n))}</b> ${g.k==='two'&&p.hero==='eowyn'?B('flip',X.flip,!t.used.flip):''}</div>${z}<p>${tx(g.r)}</p></div>`:''}</div>`}
-const q0=p=>p.hp==null?'':lifeHTML(p);
+ const nr=g&&['spl','cou','tem','mir'].includes(g.k);
+ return {n:`<div class="tnr ${g?g.k:''}"><div class="tn0">${not(X.inP,inj&&CARDS[inj.k].n)}</div>${nr?z.replace('class="tns"','class="tns tn1"'):''}</div>`,w:g?`<div class="pwz ${g.k}"><div class="pwh"><b>${esc(tx(g.n))}</b> ${g.k==='two'&&p.hero==='eowyn'?B('flip',X.flip,!t.used.flip):''}</div>${nr?'':z}<p>${tx(g.r)}</p></div>`:''}}
+// blason du héros : le même symbole que sur ses cartes
+const emblem=(h,z=34)=>{const s=SYMP[SYH(h)],c=s&&s[0];return `<i class="embl" style="width:${z}px;height:${z}px">${c?c[0]==='@'?`<svg viewBox="0 0 512 512" width="${z*.66}" height="${z*.66}"><path d="${c.slice(1)}" fill="currentColor"/></svg>`:`<svg viewBox="-11 -11 22 22" width="${z*.72}" height="${z*.72}"><path d="${c}" fill="${s[1]}" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>`:SYH(h)}</i>`};
 const typL=t=>({char:['Personnage','Character','Personaggio']})[t][LI()],SHN=()=>['Carte Ombre','Shadow card','Carta Ombra'][LI()];
 // au-dessus du plateau, contre les encoches : la carte en jeu et la carte du Miroir
 function gearHTML(p,human){const X=HX(),on=human&&G.phase==='main'&&G.cur===G.players.indexOf(p),o=[];
@@ -26,4 +29,4 @@ function gearHTML(p,human){const X=HX(),on=human&&G.phase==='main'&&G.cur===G.pl
  if(p.mir)o.push(`<div class="cw"><div class="smc sm8">${shadowCardHTML(p.mir)}</div></div>`);
  if(p.sp)p.sp.forEach((v,i)=>o.push(`<div class="cw"><div class="smc sm8">${spellCard(i,!v)}</div>${on?`<button data-g="s${i}" ${v?'':'disabled'}>${esc(v?X.cast:X.used)}</button>`:''}</div>`));
  return o.length?`<div class="gear"><div class="gbox"><div class="cards">${o.join('')}</div></div></div>`:''}
-function wireGear(){document.querySelectorAll('#me [data-g]').forEach(b=>b.onclick=()=>{const k=b.dataset.g;if(k==='axe')useAxe();else if(k==='wst')wrathStep();else if(k[0]==='k')useCouncil(+k.slice(2),k[1]);else if(k==='flip')flipCard();else if(k[0]==='s')castSpell(+k.slice(1));else permOut(+k.slice(1))})}
+function wireGear(){document.querySelectorAll('#me [data-g]').forEach(b=>b.onclick=()=>{const k=b.dataset.g;if(k==='axe')useAxe();else if(k==='tem')tempt();else if(k==='wst')wrathStep();else if(k[0]==='k')useCouncil(+k.slice(2),k[1]);else if(k==='flip')flipCard();else if(k[0]==='s')castSpell(+k.slice(1));else permOut(+k.slice(1))})}
