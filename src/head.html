@@ -329,6 +329,15 @@ button.pri{background:radial-gradient(circle at 35% 30%,#b23a3a,#7a1f1f);border-
 .aidw{max-width:600px;margin:8px auto 0}.aidw .cards{margin-top:8px}.aidc .aidb{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:3px;padding:6px 8px;background:#fffaf0;color:#3b2c18}.aidc .aidb{min-height:0;gap:1px;padding:4px 6px}.aidc .ak{font-size:9.9px;line-height:1.16;gap:5px}.aidc .ak b{display:block;font-size:10.8px}.aidc .ak svg.acti{width:17px;height:17px}.aidc .ak svg.acti{flex:none}.aidn{flex:none;width:19px;height:19px;border-radius:50%;background:#6b4b27;color:#f7ecd0;display:grid;place-items:center;font:700 11.5px Cinzel,serif}.aidc img{width:11.5px!important;height:11.5px!important;vertical-align:-2px}
 @media (max-width:640px){.pcore .hbs{flex-direction:column;align-items:stretch}.pcore .hbs .cbs{text-align:left}.tst.one .tns{flex:0 0 90px}}
 .trs{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font:700 12px Cinzel,serif;color:#2b2418;border:1px solid #2b2418;margin-left:2px}.trs.t0{background:#e8b93c}.trs.t1{background:#d9655b;color:#fff}.trs.t2{background:#dfe8ee}
+/* accueil : scénarios à gauche, réglages à droite, le tout sans défiler */
+#setup{margin:16px auto 14px}.book .page{padding:14px 30px 20px;min-height:0}.book .page::after{bottom:5px;font-size:13px}.book .pleft{gap:7px}.book .pright{gap:10px;justify-content:space-between}
+.pleft .frontis{max-width:none;padding:3px}.pleft .frontis img{height:clamp(84px,13vh,150px);object-fit:cover;object-position:50% 38%}.pleft .btitle{font-size:31px;margin-top:2px}.pleft .bsub{font-size:13.5px}.pleft .bcred{margin:0;font-size:13.5px;line-height:1.35}
+.pleft .scw{width:100%;text-align:left}.pleft .scw>label{display:none}.scg{gap:8px}.bx{padding:6px 8px 8px}.bx h3{margin:0 0 5px;font-size:14px}.bxg{gap:6px}.scb{min-height:50px;padding:4px 8px}.scb b{font-size:13.5px}.scb .sci{font-size:19px;width:24px}
+.pleft #s_intro{max-width:none;width:100%;font-size:15px;line-height:1.4;margin:2px 0 0;min-height:4.2em}#s_intro::first-letter{font-size:36px}
+#setup h2{font-size:22px;margin:0}#setup h2::after{margin-top:4px}#setup .pright .row{flex-wrap:nowrap}#setup .pright .row label{min-width:96px;flex:none}#setup .pright #seats{gap:8px}#setup .pright #seats select{flex:1;min-width:0;max-width:none}#setup .pright #n0{width:120px;flex:none;min-width:0}
+#setup .menu{grid-template-columns:repeat(3,1fr);margin-top:2px;padding-top:10px}
+@media (min-width:861px) and (max-height:760px){.flags button,#setup .seg button,#setup select,#setup input,#setup .menu button,#setup .pright .row>button{min-height:36px;padding-top:4px;padding-bottom:4px}#setup .col{height:32px;min-height:32px}.book .pright{gap:7px}}
+@media (max-width:640px){.bxg{grid-template-columns:1fr}.book .page{padding:18px 16px 26px}#setup .pright .row{flex-wrap:wrap}#setup .menu{grid-template-columns:1fr 1fr}#setup .pright #n0{flex:1}}
 </style>
 <header>
   <h1 id="ttl">Assaut sur Dol Guldur</h1>
@@ -345,14 +354,13 @@ button.pri{background:radial-gradient(circle at 35% 30%,#b23a3a,#7a1f1f);border-
     <div class="frontis" id="frontis"></div>
     <div class="btitle">Before the Shadow</div>
     <div class="bsub" id="s_base"></div><div class="bcred" id="s_cred"></div>
-    <div class="flourish">❦</div>
+    <div class="scw"><label id="s_sc"></label><div class="scg" id="scb" role="group" aria-labelledby="s_sc"></div></div>
     <p id="s_intro"></p>
    </div>
    <div class="page pright box">
     <div class="flags" id="flags"></div>
     <h2 id="s_new"></h2>
     <div class="row"><label id="s_np"></label><div class="seg" id="npb" role="group" aria-labelledby="s_np"></div><select id="np" hidden><option selected>2</option><option>3</option><option>4</option></select></div>
-    <div class="scw"><label id="s_sc"></label><div class="scg" id="scb" role="group" aria-labelledby="s_sc"></div></div>
     <div class="row" id="planrow" hidden><label for="plan" id="s_plan"></label><select id="plan"></select></div>
     <div id="seats" class="side"></div>
     <div class="row"><button class="pri" id="start"></button><button id="tutostart"></button></div>
