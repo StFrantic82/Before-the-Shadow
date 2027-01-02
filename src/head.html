@@ -22,7 +22,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 
 .card{position:relative}
 .shcard.ty-thr{border-color:#b8892a}.shcard.ty-thr .tt{background:#8a5f14}
-.shcard.ty-ene{border-color:#8e2a2a}.shcard.ty-ene .tt{background:#8e2a2a}
+.shcard:is(.ty-ene,.ty-cha){border-color:#8e2a2a}.shcard:is(.ty-ene,.ty-cha) .tt{background:#8e2a2a}
 .shcard.ty-tre .tt{background:#2b2418}
 .lifet{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lifet b{margin-right:4px;font-family:Cinzel,serif;font-size:14px}.lh{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;line-height:1;border:1.5px solid #8e2a2a;color:#b0302a;background:#fff8e8}.lh.wd{background:#b0302a;color:#fff;box-shadow:0 1px 3px #0007}.lh.no{border-style:dashed;color:#8e2a2a;font-size:11px;opacity:.75}
 .akr{grid-column:1/-1;border-top:1px solid #c9b07a;padding-top:7px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px 12px}.ak{display:flex;gap:6px;align-items:flex-start;font-size:11.5px;line-height:1.3;opacity:.72}.ak.on{opacity:1}.ak b{font-size:12px}.ak img{width:13px!important;height:13px!important;vertical-align:-2px}.ak .boot{vertical-align:-2px}@media(max-width:600px){.akr{grid-template-columns:1fr 1fr}}
@@ -217,7 +217,7 @@ details summary{cursor:pointer;font-weight:700}
 .lv-foes{display:flex;gap:22px;justify-content:center;margin-top:14px;padding-top:10px;border-top:1px dashed #c9b07a}
 .lv-end{display:flex;align-items:stretch;gap:6px}.lv-end .st{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 6px;border:1px solid #c9b07a;border-radius:10px;background:#fff6;position:relative}
 .lv-end .st .num{position:absolute;top:-10px;left:-6px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#2b2418;font:700 12px/22px Cinzel,serif}.lv-end .big{font-size:34px;line-height:40px}.lv-end .st span:last-child{font-size:13px}.lv-end .arr{align-self:center;font-size:24px;color:#8b6a3e}
-.lv-sh{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.lv-sh>div{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font-size:13px}
+.lv-sh{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.lv-sh>div{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font-size:13px}
 .lv-sh .shz .shcard{zoom:.52;width:320px;margin:0}
 @media (max-width:640px){.encs>b{width:100%}.encs{gap:5px}.nen{min-width:0;flex:1 1 20%;font-size:10px}.lv-sh{grid-template-columns:1fr 1fr}.lv-end{flex-wrap:wrap}.lv-end .arr{display:none}.lv-end .st{flex:1 1 40%}.lv-rows.two{grid-template-columns:1fr}.lv-card{flex-direction:column}}
 .dc{border:1.5px solid #2b2418;border-radius:3px;display:inline-block;vertical-align:-2px;margin-right:3px;box-shadow:0 1px 2px #0006}.dc.empty{width:12px;height:12px;background:none;border:1.5px dashed #8b6a3e;box-shadow:none}
@@ -378,6 +378,13 @@ button.pri{background:radial-gradient(circle at 35% 30%,#b23a3a,#7a1f1f);border-
 @container (max-width:479px){.idr{flex-wrap:wrap}.idn{flex:1 1 60%}.pbw .lifet{flex:1 0 100%}.pbw .pcore .hbs,.pbw .pcore .hbs.scr{font-size:10.4px;padding:3px 4px;flex:none;height:auto}.pbw .hb{align-items:stretch}.pbw .hbt>b.lore{font-size:12px;min-height:26px}.pbw .hbs .mvt svg,.pbw .hbs .boot{width:20px;height:20px}}
 
 .cwrap .b2{top:60%!important;left:-9px!important;right:auto!important}
+.fx.fxi img{width:27px!important;height:27px!important}.fx.fxi .mvt svg,.fx.fxi .boot,.fx.fxi svg{width:36px;height:36px}.fx.fxi .reps{display:inline-flex;gap:4px}
+.fx .wh{display:flex;align-items:center;justify-content:center;gap:4px;width:fit-content;max-width:none;white-space:nowrap;margin:0 auto 3px;padding:2px 6px 2px 5px;background:#3b2a5c;color:#fbf1d8;border:1px solid #221638;border-radius:5px;font-size:10.5px;letter-spacing:-.1px;line-height:1.1;text-align:center}.fx .wh svg{flex:none;width:17px!important;height:11px!important}.shcard .cft{height:20px}.shcard .cft .cgl .gst,.shcard .cft .cgl svg{width:16px!important;height:16px!important}.fx:has(>span>.wh){line-height:1.16!important}span.fxl{display:block;height:0}
+:is(.smc,.mslot,.mini) .shcard .fx:has(>span>.wh){font-size:11.6px!important;line-height:1.17!important}.fx .wh~.fxl,.fx .wh+*{}.shcard .fx .fxl{margin:4px auto 2px!important}
+:is(.smc,.mslot,.mini) .fx .wh{font-size:10.5px!important}
+.shcard .fx:has(.wh){padding-left:3px!important;padding-right:3px!important}
+.fx .rsi{vertical-align:middle;margin:0 2px;flex:none}.fx .rsl{display:flex!important;flex-wrap:nowrap;align-items:center;justify-content:center;white-space:nowrap}.fx .rsl>*{flex:none}.shcard.ty-thr .fx{padding-top:3px!important;padding-bottom:3px!important}
+.shcard.ty-thr .fx .fxl{margin:3px auto 1px!important}.shcard.ty-thr .fx:has(.wh) .wh{margin-bottom:2px}
 </style>
 <header>
   <h1 id="ttl">Assaut sur Dol Guldur</h1>

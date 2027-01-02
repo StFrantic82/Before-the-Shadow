@@ -34,20 +34,22 @@ const S2MOVES=9,S3MOVES=6,HUNTSTEP=1,HUNTF=6,ARCEND=8,ARCLOST=4,ARCMAX=2,CAPTC='
 const S2SOUTH=['celebrant','brunes','emyn','marais'];
 const ARCH0={fornost:4,annuminas:3,amonsul:2,galgals:2,tharbad:1},ARCT=n=>Math.ceil(n/4)-1; // 1-4 Annales, 5-8 Cartes, 9-12 Généalogies
 const SCD={
- 2:{locs:S2LOCS,via:S2VIA,start:'thranduil',foe:'spi',naz:1,moves:S2MOVES,mv:'move2',troll:'troll2',rec:{thranduil:'elf',esgaroth:'lac'},cubes:{etroits:{r:2,b:0},monts:{r:0,b:1}},corrupt:['dolguldur'],
+ 2:{locs:S2LOCS,via:S2VIA,start:'thranduil',foe:'spi',naz:1,moves:S2MOVES,mv:'move2',rec:{thranduil:'elf',esgaroth:'lac'},cubes:{etroits:{r:2,b:0},monts:{r:0,b:1}},corrupt:['dolguldur'],
   rs:{thranduil:{x:222,y:26,pop:'right',v:'top'},esgaroth:{x:592,y:16,pop:'left',v:'top'}},left:['route','etroits','marais'],ass:{x:766,y:214,w:214,h:86}},
- 3:{locs:S3LOCS,via:S3VIA,start:'bree',foe:'wgt',naz:2,moves:S3MOVES,mv:'move3',troll:'troll3',rec:{bree:'dun',fondcombe:'riv'},cubes:{etten:{r:2,b:0},galgals:{r:0,b:1}},corrupt:['carndum'],
+ 3:{locs:S3LOCS,via:S3VIA,start:'bree',foe:'wgt',naz:2,moves:S3MOVES,mv:'move3',rec:{bree:'dun',fondcombe:'riv'},cubes:{etten:{r:2,b:0},galgals:{r:0,b:1}},corrupt:['carndum'],
   rs:{bree:{x:222,y:281,pop:'right',v:'top'},fondcombe:{x:772,y:386,pop:'left',v:'bottom'}},left:['annuminas','fornost','carndum','galgals','amonsul','pont'],ass:{x:548,y:542,w:232,h:86}}};
 /* ---------- cartes Ombre ---------- */
 Object.assign(SH,{
  move2:{t:'mov',sc:2,x:S2MOVES,n:SH.move.n},
+ uruk2c:{t:'cha',sc:2,f:5,gl:2,fx:'troll',at:'lisiere',rw:'trim2',n:["Le Pisteur uruk", "The Uruk Tracker", "Il Battitore Uruk"]},
+ wraith2:{t:'cha',sc:2,f:4,gl:1,fx:'troll',at:'marais',rw:'purge2',n:["Le Spectre des Marais", "The Wraith of the Marshes", "Lo Spettro delle Paludi"]},
+ warl3:{t:'cha',sc:3,f:5,gl:2,fx:'troll',at:'tharbad',rw:'rec',n:["Chef de guerre d’Angmar", "Warchief of Angmar", "Capo di guerra di Angmar"]},
+ etten3:{t:'cha',sc:3,f:4,gl:1,fx:'troll',at:'etten',rw:'heal',n:["Troll des Landes d’Etten", "Troll of the Ettenmoors", "Troll delle Lande di Etten"]},
  trail2:{t:'ene',x:3,sc:2,fx:'hunters',n:['Orques sur la piste','Orcs on the Trail','Orchi sulle tracce']},
  bands2:{t:'ene',x:3,sc:2,put:[['route','r',1],['monts','r',1],['emyn','r',1]],n:['Bandes éparses','Scattered Bands','Bande sparse']},
  brood2:{t:'ene',x:3,sc:2,put:[['route','b',1],['etroits','b',1]],n:['Couvée de la Vieille Route','Brood of the Old Road','Covata della Vecchia Strada']},
- troll2:{t:'ene',sc:2,gl:2,fx:'troll',at:'emyn',n:["Troll de pierre d'Emyn Muil",'Stone Troll of Emyn Muil','Troll di pietra di Emyn Muil']},
  chase2:{t:'tre',x:3,sc:2,fx:'chase',n:['La chasse se resserre','The Hunt Closes In','La caccia si stringe']},
  slip2:{t:'tre',x:3,sc:2,v:1,fx:'slip',n:['Il nous a glissé entre les doigts','Slipped Away','Ci è sfuggito']},
- rumor2:{t:'thr',sc:2,fx:'tracks',where:'marais',cost:'CSV',n:['Les tambours du sud','Drums in the South','Tamburi da sud']},
  smug2:{t:'thr',sc:2,fx:'spy',where:'esgaroth',cost:'IIC',n:["Contrebandiers d'Esgaroth",'Smugglers of Esgaroth','Contrabbandieri di Esgaroth']},
  close2:{t:'thr',sc:2,fx:'roads',ty:'foret',where:'route',cost:'CCV',n:['La forêt se referme','The Forest Closes In','La foresta si chiude']},
  sick2:{t:'thr',sc:2,fx:'waters',where:'celebrant',cost:'SSV',n:['Le champ de bataille hanté','The Haunted Battlefield','Il campo di battaglia infestato']},
@@ -55,10 +57,8 @@ Object.assign(SH,{
  wolves3:{t:'ene',x:3,sc:3,fx:'hunters',n:['Loups du Nord','Wolves of the North','Lupi del Nord']},
  bands3:{t:'ene',x:3,sc:3,put:[['annuminas','r',1],['fornost','r',1],['amonsul','r',1]],n:["Éclaireurs d'Angmar",'Scouts of Angmar','Esploratori di Angmar']},
  dead3:{t:'ene',x:3,sc:3,put:[['fornost','b',1],['annuminas','b',1]],n:['Morts d’Arnor','Dead of Arnor','Morti di Arnor']},
- troll3:{t:'ene',sc:3,gl:2,fx:'troll',at:'pont',n:['Troll du Bois des Trolls','Troll of the Trollshaws','Troll del Bosco dei Troll']},
  angmar3:{t:'tre',x:3,sc:3,sor:1,fx:'blight',n:["L'ombre d'Angmar",'Shadow of Angmar',"L'ombra di Angmar"]},
  burn3:{t:'tre',x:3,sc:3,v:1,fx:'burn',n:['Parchemins en feu','Burning Scrolls','Pergamene in fiamme']},
- war3:{t:'thr',sc:3,fx:'tracks',where:'etten',cost:'CSV',n:['Les Landes se soulèvent','The Moors Rise','Le Lande insorgono']},
  spy3:{t:'thr',sc:3,fx:'spy',where:'bree',cost:'IIC',n:['Un espion à Bree','A Spy in Bree','Una spia a Brea']},
  pass3:{t:'thr',sc:3,fx:'roads',ty:'passage',where:'amonsul',cost:'CCV',n:['La Route de l’Est coupée','The East Road Cut','La Via Orientale interrotta']},
  lake3:{t:'thr',sc:3,fx:'waters',where:'annuminas',cost:'SSV',n:['Le lac noirci','The Darkened Lake','Il lago oscurato']}});
@@ -71,8 +71,6 @@ Object.assign(SHTX,{
  angmar3:["Posez 1 jeton Corruption sur le lieu voisin d'un lieu corrompu qui a le plus d'archives ; 1 archive y est détruite. S'il n'en reste aucun : Écho.",'Place 1 Corruption token on the location next to a corrupted one that has the most archives; 1 archive there is destroyed. If none is left: Echo.','Metti 1 segnalino Corruzione sul luogo vicino a uno corrotto con più archivi; lì 1 archivio è distrutto. Se non ne resta nessuno: Eco.'],
  burn3:["1 archive que vous portez est détruite. Si vous n'en portez pas,"+E0(0),'1 archive you carry is destroyed. If you carry none,'+E0(1),'1 archivio che porti è distrutto. Se non ne porti,'+E0(2)],
  trail2:SHTX.hunters,wolves3:SHTX.hunters,tired2:SHTX.weary,road3:SHTX.weary,lure2:SHTX.doubt,crown3:SHTX.doubt,eyes2:SHTX.spies,crebain3:SHTX.spies,cold2:SHTX.despair,winter3:SHTX.despair,
- troll2:['Emyn Muil : un Troll. Force 5 (⚔️), les coups restent. 2 blessures.','Emyn Muil: a Troll. Strength 5 (⚔️), hits stay. 2 wounds.','Emyn Muil: un Troll. Forza 5 (⚔️), i colpi restano. 2 ferite.'],
- troll3:['Dernier Pont : un Troll. Force 5 (⚔️), les coups restent. 2 blessures.','Last Bridge: a Troll. Strength 5 (⚔️), hits stay. 2 wounds.','Ultimo Ponte: un Troll. Forza 5 (⚔️), i colpi restano. 2 ferite.'],
  foul2:SHTX.sting.map(s=>s.replace('[[foret]]','[[riviere]]')),frost3:SHTX.sting.map(s=>s.replace('[[foret]]','[[montagne]]')),
  fog2:SHTX.lost.map(s=>s.replaceAll('[[foret]]','[[sauvage]]')),fog3:SHTX.lost.map(s=>s.replaceAll('[[foret]]','[[sauvage]]'))});
 {const tr=["Chaque Mouvement de l'Ombre y ajoute [[orc]].",'Each Shadow Move adds [[orc]] there.',"Ogni Movimento dell'Ombra vi aggiunge [[orc]]."],sp=['Y recruter coûte 1 👑 de plus.','Recruiting there costs 1 more 👑.','Reclutare lì costa 1 👑 in più.'],rd=t=>[`Entrer dans un lieu [[${t}]] coûte 1 pas de plus.`,`Entering a [[${t}]] location costs 1 extra step.`,`Entrare in un luogo [[${t}]] costa 1 passo in più.`],wa=['Y finir son tour donne 1 Corruption.','Ending your turn there gives 1 Corruption.','Finire il turno lì dà 1 Corruzione.'],po=['Chaque soin rend 1 ❤ de moins.','Each healing restores 1 ❤ less.','Ogni cura restituisce 1 ❤ in meno.'],fu=['Combattre des [[orc]] coûte 1 ⚔️ de plus.','Fighting [[orc]] costs 1 more ⚔️.','Combattere [[orc]] costa 1 ⚔️ in più.'],ru=['Recruter coûte 1 👑 de plus.','Recruiting costs 1 more 👑.','Reclutare costa 1 👑 in più.'];

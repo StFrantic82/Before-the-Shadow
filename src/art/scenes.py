@@ -313,7 +313,7 @@ def M_orcs(c,P,v=0):
     for x,y,k in((.14,.78,.5),(.38,.74,.46),(.63,.75,.48),(.87,.78,.52)):goblin(c,W*x,H*y,k,mix(col,P[2],.45),weap=1)
     c.fog(H*.72,40,mix(P[1],P[2],.4),.4)
     for x,y,k in((.27,.96,.92),(.73,.97,.94),(.5,1.02,1.18)):goblin(c,W*x,H*y,k,col,weap=1)
-def M_orcface(c,P):goblin(c,W/2,H*1.06,2.25,(112,124,70));c.poly([(W*.34,H*.2),(W*.38,H*.06),(W*.44,H*.15),(W*.5,H*.02),(W*.56,H*.15),(W*.62,H*.06),(W*.66,H*.2)],GOD,ang=35)
+def M_orcface(c,P):goblin(c,W/2,H*1.14,2.0,(112,124,70));c.poly([(W*.36,H*.34),(W*.39,H*.16),(W*.45,H*.26),(W*.5,H*.12),(W*.55,H*.26),(W*.61,H*.16),(W*.64,H*.34)],GOD,ang=35)
 def M_ambush(c,P):
     for s in(-1,1):
         for i in range(3):x=W/2+s*W*(.2+.13*i);y=H*(.52-.06*i);goblin(c,x,y+66,.44,(70,64,56),weap=0)
@@ -575,6 +575,139 @@ def M_mush(c,P,v):
         c.poly([(x-14*k,y),(x-9*k,y-70*k),(x+9*k,y-70*k),(x+14*k,y)],(238,230,206),ang=90,shade='h')
         c.poly([(x-52*k,y-62*k),(x-44*k,y-92*k),(x-18*k,y-116*k),(x+18*k,y-116*k),(x+44*k,y-92*k),(x+52*k,y-62*k),(x,y-54*k)],(206,222,214),ang=0,shade='v')
         for dx,dy in((-22,-88),(4,-100),(24,-82)):c.ell(x+dx*k,y+dy*k,6*k,4.5*k,(246,250,240))
+
+# ---------- personnages : figures originales, en buste, même peinture que les décors ----------
+SK=[(232,190,154),(214,164,124),(240,206,176),(190,138,100)]
+def arm(c,x0,y0,x1,y1,x2,y2,w,col,sk,k=1):
+    c.line([(x0,y0),(x1,y1),(x2,y2)],w*k,col,smooth=True);c.ell(x2,y2,12*k,12*k,sk)
+def fig(c,x,y,k=1,sk=0,coat=(74,92,60),tun=(150,124,82),hair=(92,58,34),cut='short',hood=None,helm=None,beard=None,ears=0,fem=0,hat=None,look=0,belt=1,wide=1):
+    # (x,y) : centre du visage
+    s=SK[sk] if isinstance(sk,int) else sk;Q=lambda *p:[(x+a*k,y+b*k) for a,b in p];w=(92 if not fem else 78)*wide;L=look*5*k;dk=lum(coat,.7)
+    if cut=='long' and not hood:c.poly(Q((-38,-30),(-50,20),(-54,92),(-30,120),(30,120),(54,92),(50,20),(38,-30),(0,-52)),lum(hair,.82),smooth=True)
+    c.poly(Q((-w-22,330),(-w-4,130),(-w+14,84),(-30,58),(30,58),(w-14,84),(w+4,130),(w+22,330)),coat,smooth=False,shade='h',sh=.35)
+    c.poly(Q((-34,60),(34,60),(44,330),(-44,330)),tun,shade='v',sh=.3)
+    c.line(Q((-36,60),(-44,330)),5*k,dk,smooth=False);c.line(Q((36,60),(44,330)),5*k,dk,smooth=False)
+    if belt:c.poly(Q((-46,196),(46,196),(47,216),(-47,216)),LE);c.ring(x,y+206*k,10*k,4*k,GO)
+    c.poly(Q((-17,30),(17,30),(22,72),(0,84),(-22,72)),lum(s,.86))
+    if hood:c.poly(Q((-74,92),(-60,30),(-58,-30),(-34,-72),(4,-86),(38,-70),(58,-28),(60,30),(74,92),(30,112),(-30,112)),hood,smooth=True,shade='v',sh=.4);c.ell(x,y+2*k,43*k,54*k,lum(hood,.5),edge=0)
+    if ears:
+        for q in(-1,1):c.poly(Q((q*34,-6),(q*58,-30),(q*38,16)),s)
+    elif not hood and not helm:[c.ell(x+q*37*k,y+4*k,8*k,11*k,lum(s,.92)) for q in(-1,1)]
+    c.poly(Q((-36,-26),(-36,10),(-24,38),(0,50),(24,38),(36,10),(36,-26),(0,-48)),s,smooth=True,shade='h',sh=.16)
+    for q in(-1,1):
+        c.ell(x+q*14.5*k+L,y-2*k,3.9*k,5*k,(34,24,22),edge=0);c.line([(x+q*22*k+L,y-15*k),(x+q*8*k+L,y-(15+(0 if fem else 1.5))*k)],3.8*k,lum(beard or hair,.72),smooth=False,edge=0)
+    c.line([(x+1*k+L,y+1*k),(x+5*k+L,y+15*k),(x-1*k+L,y+16*k)],2.6*k,lum(s,.72),edge=0);c.line([(x-9*k+L,y+27*k),(x+L,y+29*k),(x+9*k+L,y+26*k)],3*k,(166,84,74) if fem else lum(s,.6),edge=0)
+    if fem:[c.ell(x+q*22*k,y+14*k,8*k,6*k,(226,142,120),al=.45,blur=3,edge=0) for q in(-1,1)]
+    if beard:c.poly(Q((-37,6),(-22,22),(0,20),(22,22),(37,6),(36,44),(20,76),(0,96) ,(-20,76),(-36,44)),beard,smooth=True,shade='v',sh=.3);c.ell(x+L,y+29*k,9*k,4*k,(150,80,70),edge=0)
+    if helm:c.poly(Q((-42,-14),(-40,-46),(-20,-74),(0,-90),(20,-74),(40,-46),(42,-14),(26,-22),(6,-22),(4,12),(-4,12),(-6,-22),(-26,-22)),helm,shade='h',sh=.5);c.line(Q((-42,-18),(42,-18)),5*k,GOD,smooth=False)
+    elif hat:c.poly(Q((-66,-24),(-40,-34),(40,-34),(66,-24),(40,-18),(-40,-18)),hat,smooth=True);c.poly(Q((-36,-32),(-30,-70),(0,-82),(30,-70),(36,-32)),lum(hat,1.12),smooth=True)
+    elif not hood:
+        if cut=='bald':pass
+        elif cut in('long',):c.poly(Q((0,-60),(-28,-54),(-44,-22),(-46,30),(-42,74),(-33,60),(-37,16),(-33,-10),(-20,-30),(0,-42)),hair,smooth=True);c.poly(Q((0,-60),(28,-54),(44,-22),(46,30),(42,74),(33,60),(37,16),(33,-10),(20,-30),(0,-42)),lum(hair,.94),smooth=True)
+        elif cut=='bun':c.ell(x,y-66*k,22*k,18*k,hair);c.poly(Q((-40,8),(-44,-20),(-28,-50),(0,-58),(28,-50),(44,-20),(40,8),(30,-16),(0,-34),(-30,-16)),hair,smooth=True)
+        else:c.poly(Q((-41,2),(-44,-26),(-26,-56),(4,-62),(32,-52),(44,-24),(40,2),(32,-18),(10,-34),(-16,-28),(-32,-16)),hair,smooth=True)
+EG=(226,196,120);EB=(96,64,40);ED=(54,42,40)
+def quiver(c,x,y,k=1):c.line([(x+50*k,y+150*k),(x+84*k,y+8*k)],30*k,LE,smooth=False);[c.line([(x+(76+i*9)*k,y+4*k),(x+(84+i*11)*k,y-38*k)],6*k,[(226,222,206),(196,74,54),(226,222,206)][i]) for i in range(3)]
+def bowman(c,x,y,k,coat,tun,**o):
+    quiver(c,x-4,y+10,k);fig(c,x,y,k,coat=coat,tun=tun,**o);s=SK[o.get('sk',0)]
+    bx=x-168*k;c.line([(bx+34*k,y-128*k),(bx-8*k,y-60*k),(bx-18*k,y+52*k),(bx-8*k,y+164*k),(bx+34*k,y+232*k)],10*k,WD);c.line([(bx+34*k,y-128*k),(bx+34*k,y+232*k)],2.4*k,(240,236,220),smooth=False,edge=0)
+    arm(c,x-78*k,y+112*k,x-120*k,y+120*k,bx-14*k,y+56*k,34,lum(coat,.86),s,k)
+def spear(c,x,y0,y1,k=1):c.line([(x,y1),(x,y0)],9*k,WD,smooth=False);c.poly([(x-13*k,y0),(x,y0-50*k),(x+13*k,y0),(x,y0+12*k)],ST)
+def guard(c,x,y,k,coat,tun,sh=None,**o):
+    spear(c,x+134*k,y-120*k,H+30,k);fig(c,x,y,k,coat=coat,tun=tun,**o);s=SK[o.get('sk',0)];arm(c,x+78*k,y+112*k,x+112*k,y+168*k,x+134*k,y+128*k,34,lum(coat,.86),s,k)
+    if sh:c.ell(x-72*k,y+190*k,74*k,84*k,sh,shade='h',sh=.4);c.ring(x-72*k,y+190*k,70*k,9*k,GOD,ry=80*k);c.ell(x-72*k,y+190*k,16*k,18*k,GO)
+X0=W*.5;Y0=H*.42
+def M_p_archer(c,P,v=0):
+    o=[dict(coat=(58,92,56),tun=(132,112,66),hair=EG,cut='long',ears=1),dict(coat=(150,84,58),tun=(206,176,124),hair=EB,beard=(112,72,42),sk=1),dict(coat=(46,92,112),tun=(206,196,160),hair=(150,96,50),cut='long'),dict(coat=(66,78,62),tun=(110,96,70),hood=(54,70,50),hair=ED,ears=0)][v%4];bowman(c,X0+14,Y0,1,**o)
+def M_p_guard(c,P,v=0):
+    o=[dict(coat=(66,104,62),tun=(206,176,84),helm=(206,186,120),hair=EG,cut='long',ears=1,sh=(60,110,70)),dict(coat=(70,84,126),tun=(226,206,140),hood=None,helm=(190,200,212),hair=EG,cut='long',ears=1),dict(coat=(122,88,66),tun=(186,152,108),helm=(150,150,150),hair=EB,beard=(120,76,44),sk=1,sh=(150,70,48)),dict(coat=(92,70,52),tun=(150,110,70),hair=ED,beard=(64,44,34),sk=3,cut='long',sh=(112,76,46),wide=1.25)][v%4]
+    sh=o.pop('sh',None)
+    for q,dx in((.62,-212),(.62,214)):
+        p=dict(o);guard(c,X0+dx,Y0+52,q,p.pop('coat'),p.pop('tun'),sh,**p)
+    guard(c,X0-10,Y0,1,o.pop('coat'),o.pop('tun'),sh,**o)
+def M_p_captain(c,P,v=0):
+    o=dict(coat=(52,112,104),tun=(214,196,140),hair=(206,150,82),cut='long',ears=1)
+    for dx in(-212,214):guard(c,X0+dx,Y0+56,.62,(58,96,88),(190,170,120),None,helm=(196,190,150),hair=EG,cut='long',ears=1)
+    fig(c,X0,Y0,1,**o);c.line([(X0-40,Y0-36),(X0,Y0-30),(X0+40,Y0-36)],6,GO);c.ell(X0,Y0-31,6,7,(90,200,190));blade(c,X0+96,Y0+192,250,28,14,leaf=1);arm(c,X0+74,Y0+118,X0+114,Y0+180,X0+92,Y0+200,34,(44,96,90),SK[0])
+def M_p_ranger(c,P,v=0):
+    for dx,q in((-206,.66),(208,.66)):fig(c,X0+dx,Y0+54,q,coat=(60,66,70),tun=(94,84,70),hood=(50,56,62),hair=ED,beard=(70,52,40))
+    fig(c,X0,Y0,1,sk=1,coat=(64,76,72),tun=(104,90,70),hood=(54,66,62),hair=ED,beard=(74,54,40));c.ell(X0-52,Y0+92,13,13,(214,220,226));blade(c,X0+92,Y0+190,250,26,16);arm(c,X0+74,Y0+118,X0+112,Y0+180,X0+88,Y0+198,34,(54,64,62),SK[1])
+def M_p_guide(c,P,v=0):
+    x=X0;c.line([(x+124,H+20),(x+116,Y0-90)],12,WD,smooth=False);fig(c,x,Y0,1,sk=1,coat=[(104,92,52),(74,96,84)][v%2],tun=(178,148,98),hair=EB,beard=(126,82,48) if v%2==0 else None,hat=[(92,78,46),(104,70,46)][v%2]);arm(c,x+76,Y0+114,x+110,Y0+150,x+120,Y0+96,34,(92,80,48) if v%2==0 else (64,84,74),SK[1]);arm(c,x-78,Y0+114,x-140,Y0+120,x-196,Y0+76,34,(92,80,48) if v%2==0 else (64,84,74),SK[1]);c.line([(x-196,Y0+74),(x-226,Y0+58)],9,SK[1])
+def M_p_maiden(c,P,v=0):
+    for dx,co,h in((-186,(226,210,160),EG),(188,(188,206,178),(190,132,70))):fig(c,X0+dx,Y0+42,.76,sk=2,coat=co,tun=(244,238,214),hair=h,cut='long',ears=1,fem=1,belt=0)
+    x=X0;fig(c,x,Y0,1,sk=2,coat=(240,232,206),tun=(250,246,230),hair=EG,cut='long',ears=1,fem=1,belt=0)
+    for i in range(7):a=math.radians(-160+i*23.3);px,py=x+44*math.cos(a),Y0-12+46*math.sin(a);c.ell(px,py,8,8,(250,214,96));c.ell(px,py,3.4,3.4,(200,120,40),edge=0)
+    for i in range(9):px=x+c.r.uniform(-54,54);py=Y0+150+c.r.uniform(-26,18);c.line([(px,py),(x,Y0+226)],3,(92,124,62),edge=0);c.ell(px,py,12,12,[(250,222,110),(252,246,226)][i%2]);c.ell(px,py,4,4,(206,136,46),edge=0)
+    arm(c,x-64,Y0+110,x-84,Y0+190,x-16,Y0+214,28,(228,218,188),SK[2]);arm(c,x+64,Y0+110,x+84,Y0+190,x+16,Y0+214,28,(228,218,188),SK[2])
+def M_p_weaver(c,P,v=0):
+    x=X0-96;L=X0+120
+    for q in(-92,104):c.line([(L+q,H+10),(L+q,Y0-110)],16,WDD,smooth=False)
+    c.line([(L-112,Y0-104),(L+124,Y0-104)],16,WD,smooth=False);[c.line([(L-80+i*11,Y0-98),(L-80+i*11,H)],2.2,(244,238,214),smooth=False,edge=0) for i in range(16)];c.poly([(L-84,Y0+66),(L+90,Y0+66),(L+90,H+10),(L-84,H+10)],(92,128,92),ang=0,tex=.2)
+    for j in range(5):c.line([(L-82,Y0+84+j*26),(L+88,Y0+84+j*26)],4,[(206,186,110),(60,96,76)][j%2],smooth=False,edge=0)
+    fig(c,x,Y0,1,sk=2,coat=(112,140,116),tun=(232,226,196),hair=(170,112,60),cut='bun',ears=1,fem=1,look=1);arm(c,x+62,Y0+112,x+104,Y0+130,L-60,Y0+58,28,(100,126,104),SK[2])
+def M_p_smith(c,P,v=0):
+    x=X0-60;ax=X0+120;c.glow(ax,Y0+120,220,(255,150,60),.7);dw=v%3==1
+    if dw:fig(c,x,Y0+14,1,sk=1,coat=(104,72,48),tun=(150,104,62),hair=(170,98,48),beard=(184,108,54),wide=1.2)
+    else:fig(c,x,Y0,1,sk=1,coat=(96,82,74),tun=(104,70,46),hair=ED,cut='short',beard=(66,46,38),wide=1.12)
+    c.poly([(ax-80,Y0+150),(ax+66,Y0+150),(ax+124,Y0+162),(ax+64,Y0+186),(ax+34,Y0+190),(ax+50,H+10),(ax-50,H+10),(ax-34,Y0+190),(ax-74,Y0+182)],(74,76,84),shade='v',sh=.5);c.poly([(ax-36,Y0+138),(ax+44,Y0+138),(ax+44,Y0+150),(ax-36,Y0+150)],(255,176,70),edge=0)
+    co=(104,72,48) if dw else (96,82,74);arm(c,x+84,Y0+112,x+132,Y0+70,x+120,Y0+6,36,lum(co,.86),SK[1]);c.line([(x+112,Y0+30),(x+138,Y0-76)],13,WD,smooth=False);c.poly([(x+98,Y0-72),(x+108,Y0-112),(x+186,Y0-92),(x+176,Y0-52)],STD)
+    for i in range(16):a=c.r.uniform(-2.9,-.2);q=c.r.uniform(30,120);c.line([(ax+q*math.cos(a),Y0+138+q*.8*math.sin(a)),(ax+(q+10)*math.cos(a),Y0+138+(q+10)*.8*math.sin(a))],3,(255,226,130),edge=0)
+def M_p_rune(c,P,v=0):
+    x=X0-40;fig(c,x,Y0+6,1,sk=1,coat=(86,80,104),tun=(150,128,88),hair=(206,200,188),beard=(222,216,204),cut='bald',wide=1.15);sx=X0+112;c.poly([(sx-66,H+10),(sx-72,Y0+84),(sx-40,Y0+52),(sx+44,Y0+46),(sx+78,Y0+88),(sx+74,H+10)],(132,130,128),ang=35,shade='h',sh=.4)
+    for px in(-34,8,46):
+        q=sx+px;c.line([(q,Y0+98),(q,Y0+150)],6,(120,214,232),smooth=False,edge=0);c.line([(q,Y0+98),(q+16,Y0+114),(q,Y0+128)],5,(120,214,232),smooth=False,edge=0)
+    c.glow(sx+6,Y0+124,110,(120,214,232),.35);arm(c,x+84,Y0+118,x+110,Y0+96,x+128,Y0+74,34,(74,68,90),SK[1]);c.line([(x+120,Y0+62),(x+146,Y0+98)],8,STD,smooth=False)
+def M_p_pick(c,P,v=0):
+    for dx,b in((-196,(150,86,44)),(198,(96,70,54))):
+        c.line([(X0+dx+70,H+10),(X0+dx+70,Y0-20)],8,WD,smooth=False);c.line([(X0+dx+30,Y0-2),(X0+dx+70,Y0-26),(X0+dx+112,Y0-2)],10,ST);fig(c,X0+dx,Y0+70,.74,sk=1,coat=(92,76,66),tun=(140,104,66),hair=b,beard=b,helm=(150,152,156),wide=1.2)
+    x=X0;c.line([(x+122,H+10),(x+118,Y0-92)],12,WD,smooth=False);c.line([(x+50,Y0-62),(x+118,Y0-100),(x+188,Y0-62)],15,ST);fig(c,x,Y0+14,1,sk=1,coat=(112,70,50),tun=(160,118,70),hair=(190,108,50),beard=(204,118,54),helm=(176,178,180),wide=1.22);arm(c,x+92,Y0+124,x+128,Y0+170,x+122,Y0+110,38,(98,62,44),SK[1])
+def M_p_warrior(c,P,v=0):
+    for dx,b in((-196,(86,62,50)),(198,(178,112,58))):M_axe(c,P,x=X0+dx+74,y=Y0+50,k=.5,rot=6);fig(c,X0+dx,Y0+70,.74,sk=1,coat=(86,92,104),tun=(140,50,40),hair=b,beard=b,helm=(140,146,154),wide=1.2)
+    x=X0;M_axe(c,P,x=x+138,y=Y0+30,k=.78,rot=8);fig(c,x,Y0+14,1,sk=1,coat=(96,104,118),tun=(158,54,42),hair=(120,74,44),beard=(132,80,46),helm=(178,184,190),wide=1.22);arm(c,x+92,Y0+124,x+130,Y0+180,x+134,Y0+128,38,(84,92,106),SK[1])
+def M_p_merchant(c,P,v=0):
+    x=X0-50;fig(c,x,Y0,1,sk=2,coat=(150,52,58),tun=(232,206,142),hair=EB,beard=(128,82,46),hat=(108,38,50),wide=1.18);a=X0+122
+    c.poly([(a-84,H+10),(a-84,Y0+170),(a+84,Y0+170),(a+84,H+10)],WD,ang=0);c.poly([(a-92,Y0+156),(a+92,Y0+156),(a+92,Y0+172),(a-92,Y0+172)],WDD,ang=0)
+    for i,(px,co) in enumerate(((-58,(206,74,54)),(-22,(228,176,72)),(14,(206,74,54)),(50,(110,140,70)))):c.ell(a+px,Y0+142,19,17,co)
+    arm(c,x+86,Y0+114,x+122,Y0+110,x+148,Y0+74,34,(132,46,52),SK[2]);[c.ell(x+148+q*12,Y0+60-abs(q)*3,8,8,GO) for q in(-1,0,1)]
+def M_p_watch(c,P,v=0):
+    x=X0-30;spear(c,x-116,Y0-92,H+20);fig(c,x,Y0,1,sk=0,coat=(44,70,96),tun=(120,112,96),hood=(38,60,84),hair=EB,beard=(112,80,54));arm(c,x-78,Y0+114,x-112,Y0+170,x-116,Y0+124,34,(38,60,84),SK[0]);lx,ly=x+158,Y0+74;c.glow(lx,ly,210,(255,206,104),.85);arm(c,x+78,Y0+114,x+120,Y0+70,lx,Y0-6,34,(38,60,84),SK[0])
+    c.ring(lx,ly-64,12,4,GOD);c.poly([(lx-32,ly-36),(lx,ly-58),(lx+32,ly-36)],GOD);c.poly([(lx-27,ly-36),(lx+27,ly-36),(lx+31,ly+44),(lx-31,ly+44)],(255,226,140),edge=0);[c.line([(lx+q,ly-36),(lx+q*1.1,ly+44)],5,GOD,smooth=False) for q in(-28,0,28)];c.poly([(lx-36,ly+44),(lx+36,ly+44),(lx+36,ly+56),(lx-36,ly+56)],GOD)
+def M_p_chief(c,P,v=0):
+    for dx,o in((-200,dict(coat=(120,92,58),tun=(184,150,100),hair=EB,beard=(112,72,42))),(202,dict(coat=(92,104,66),tun=(196,166,110),hair=(170,110,60),cut='long',fem=1))):fig(c,X0+dx,Y0+56,.7,sk=1,**o)
+    x=X0;fig(c,x,Y0,1,sk=1,coat=(108,76,50),tun=(168,116,66),hair=(150,142,130),beard=(178,170,156),cut='long',wide=1.15);c.poly([(x-104,Y0+84),(x-60,Y0+60),(x-18,Y0+96),(x,Y0+108),(x+18,Y0+96),(x+60,Y0+60),(x+104,Y0+84),(x+84,Y0+124),(x+30,Y0+128),(x-30,Y0+128),(x-84,Y0+124)],(70,50,38),smooth=True,tex=.3);c.line([(x-40,Y0-34),(x,Y0-42),(x+40,Y0-34)],7,GOD);M_axe(c,P,x=x+132,y=Y0+60,k=.62,rot=6);arm(c,x+86,Y0+124,x+124,Y0+178,x+130,Y0+136,36,(92,64,42),SK[1])
+def M_p_barred(c,P,v=0):
+    # palissade fermée, pieux taillés, deux guetteurs
+    for dx,o in((-120,dict(coat=(92,80,62),tun=(150,124,86),hair=EB,beard=(112,76,46))),(132,dict(coat=(70,86,78),tun=(168,146,104),hair=(160,104,56),hood=(64,78,70)))):fig(c,X0+dx,Y0-34,.72,sk=1,**o)
+    spear(c,X0-206,Y0-150,H,.8)
+    for i in range(17):x=-8+i*46;h=c.r.uniform(-10,12);c.poly([(x,H+10),(x,Y0+74+h),(x+21,Y0+40+h),(x+42,Y0+74+h),(x+42,H+10)],mix(WD,WDD,c.r.uniform(.1,.7)),shade='h',sh=.5)
+    for y in(Y0+108,Y0+172):c.poly([(-10,y),(W+10,y),(W+10,y+17),(-10,y+17)],WDD,ang=0)
+    c.poly([(X0-86,Y0+124),(X0+96,Y0+112),(X0+96,Y0+136),(X0-86,Y0+148)],(146,98,58),ang=0)
+def M_p_spy(c,P,v=0):
+    # silhouette encapuchonnée, foulard sur la bouche, à moitié cachée par un pilier
+    x=X0-24;fig(c,x,Y0,1,sk=1,coat=(52,44,58),tun=(74,62,70),hood=(44,36,50),hair=ED,look=1);c.poly([(x-44,Y0+14),(x,Y0+22),(x+44,Y0+14),(x+40,Y0+74),(x,Y0+92),(x-40,Y0+74)],(96,44,52),smooth=True);arm(c,x-70,Y0+116,x-86,Y0+190,x-30,Y0+186,34,(42,36,48),SK[1]);blade(c,x-26,Y0+192,110,20,64)
+    for q in(0,1):c.poly([(X0+62+q*9,-10),(X0+190-q*9,-10),(X0+190-q*9,H+10),(X0+62+q*9,H+10)],[(44,84,78),(74,128,118)][q],shade='h',sh=.5)
+    c.poly([(X0+46,H-70),(X0+206,H-70),(X0+214,H+10),(X0+38,H+10)],(52,96,88))
+def M_c_warg(c,P,v=0):
+    wolf(c,W*.44,H*1.02,2.05,(64,58,66),(255,120,50))
+    for i in range(5):c.poly([(W*.44-60+i*38,H*.47-i*9),(W*.44-46+i*38,H*.35-i*10),(W*.44-30+i*38,H*.46-i*9)],(44,40,48))
+    c.fog(H*.9,40,P[1],.3)
+def M_c_uruk(c,P,v=0):
+    goblin(c,W/2,H*1.16,1.85,(74,66,56) if v==0 else (96,108,80),weap=0)
+    x=W/2;Y=lambda f:H*(f*.88+.14);c.poly([(x-104,Y(.34)),(x-84,Y(.1)),(x,Y(.0)),(x+84,Y(.1)),(x+104,Y(.34)),(x+40,Y(.25)),(x,Y(.33)),(x-40,Y(.25))],(62,62,70) if v==0 else (120,96,50),smooth=False,shade='h',sh=.5)
+    for s in(-1,1):c.poly([(x+s*92,Y(.16)),(x+s*(150 if v==0 else 168),Y(.02 if v==0 else -.04)),(x+s*112,Y(.3))],(216,206,180) if v else (48,48,54))
+    if v==0:c.ell(x,Y(.16),20,12,(226,222,206),edge=0);c.ell(x,Y(.16),6,6,(170,30,24),edge=0)
+    blade(c,W*.86,H*.98,330,30,8 if v==0 else -6)
+def M_c_queen(c,P,v=0):
+    web(c,W*.5,H*.4,380);spider(c,W*.5,H*.52,2.0,(44,34,46) if v==0 else (96,70,58))
+    if v==0:c.poly([(W*.5-38,H*.34),(W*.5-36,H*.18),(W*.5-18,H*.27),(W*.5,H*.14),(W*.5+18,H*.27),(W*.5+36,H*.18),(W*.5+38,H*.34)],(214,206,226),ang=35)
+    else:[c.ell(W*(.1+.16*i),H*(.93-.03*(i%2)),44,36,(232,224,204),shade='v') for i in range(6)]
+def M_c_thing(c,P,v=0):
+    x=W/2;c.glow(x,H*.62,240,(90,200,170),.5);c.ell(x,H*1.02,W*.46,H*.16,(18,34,38),edge=0)
+    for s in(-1,1):
+        for i,(a,b,t) in enumerate(((60,.2,.1),(130,.34,.42),(190,.55,.6))):c.line([(x+s*(20+i*26),H*1.0),(x+s*(a+20),H*.78),(x+s*(a+70-i*14),H*(b+.12)),(x+s*(a+10+i*16),H*b),(x+s*(a-26+i*30),H*(b+.07))],34-i*5,lum((74,112,104),1-.12*i))
+    c.poly([(x-104,H*1.04),(x-98,H*.66),(x-54,H*.46),(x,H*.41),(x+54,H*.46),(x+98,H*.66),(x+104,H*1.04)],(58,92,90),smooth=True,shade='v',sh=.5)
+    for q,(a,b,r) in enumerate(((-44,.64,14),(44,.64,14),(0,.55,18),(-20,.75,9),(24,.76,9))):c.ell(x+a,H*b,r*1.2,r,(250,226,120),edge=0);c.ell(x+a,H*b,r*.34,r*.8,(20,20,20),edge=0);c.glow(x+a,H*b,r*2.4,(250,226,120),.35)
 MOT={k[2:]:v for k,v in globals().items() if k.startswith('M_')}
 def scene(key,mot,st,pal,v=0,fg=1):
     c=C(key);P=PAL[pal];SET[st](c,P)
@@ -603,6 +736,107 @@ def M_smith(c,P):
     x,y=W/2,H*.84;c.glow(W*.5,H*.5,260,(255,150,60),.8);c.poly([(x-150,y-150),(x+110,y-150),(x+190,y-132),(x+110,y-100),(x+50,y-90),(x+46,y-46),(x+90,y),(x-90,y),(x-46,y-46),(x-50,y-96),(x-110,y-106)],(70,72,80),shade='v',sh=.5);c.ring(x-20,y-166,44,11,GO,ry=15);M_axe(c,P,x=x+120,y=y-230,k=.0) if 0 else None
     c.line([(x+30,y-190),(x+190,y-290)],15,WD,smooth=False);c.poly([(x-6,y-210),(x+34,y-236),(x+70,y-182),(x+28,y-156)],STD,ang=35)
     for i in range(22):a=c.r.uniform(-3,-.1);q=c.r.uniform(50,210);c.line([(x+q*math.cos(a),y-166+q*.9*math.sin(a)),(x+(q+12)*math.cos(a),y-166+(q+12)*.9*math.sin(a))],3.5,(255,226,130),edge=0)
+
+# ---------- personnages : figures originales, en buste, même peinture que les décors ----------
+SK=[(232,190,154),(214,164,124),(240,206,176),(190,138,100)]
+def arm(c,x0,y0,x1,y1,x2,y2,w,col,sk,k=1):
+    c.line([(x0,y0),(x1,y1),(x2,y2)],w*k,col,smooth=True);c.ell(x2,y2,12*k,12*k,sk)
+def fig(c,x,y,k=1,sk=0,coat=(74,92,60),tun=(150,124,82),hair=(92,58,34),cut='short',hood=None,helm=None,beard=None,ears=0,fem=0,hat=None,look=0,belt=1,wide=1):
+    # (x,y) : centre du visage
+    s=SK[sk] if isinstance(sk,int) else sk;Q=lambda *p:[(x+a*k,y+b*k) for a,b in p];w=(92 if not fem else 78)*wide;L=look*5*k;dk=lum(coat,.7)
+    if cut=='long' and not hood:c.poly(Q((-38,-30),(-50,20),(-54,92),(-30,120),(30,120),(54,92),(50,20),(38,-30),(0,-52)),lum(hair,.82),smooth=True)
+    c.poly(Q((-w-22,330),(-w-4,130),(-w+14,84),(-30,58),(30,58),(w-14,84),(w+4,130),(w+22,330)),coat,smooth=False,shade='h',sh=.35)
+    c.poly(Q((-34,60),(34,60),(44,330),(-44,330)),tun,shade='v',sh=.3)
+    c.line(Q((-36,60),(-44,330)),5*k,dk,smooth=False);c.line(Q((36,60),(44,330)),5*k,dk,smooth=False)
+    if belt:c.poly(Q((-46,196),(46,196),(47,216),(-47,216)),LE);c.ring(x,y+206*k,10*k,4*k,GO)
+    c.poly(Q((-17,30),(17,30),(22,72),(0,84),(-22,72)),lum(s,.86))
+    if hood:c.poly(Q((-74,92),(-60,30),(-58,-30),(-34,-72),(4,-86),(38,-70),(58,-28),(60,30),(74,92),(30,112),(-30,112)),hood,smooth=True,shade='v',sh=.4);c.ell(x,y+2*k,43*k,54*k,lum(hood,.5),edge=0)
+    if ears:
+        for q in(-1,1):c.poly(Q((q*34,-6),(q*58,-30),(q*38,16)),s)
+    elif not hood and not helm:[c.ell(x+q*37*k,y+4*k,8*k,11*k,lum(s,.92)) for q in(-1,1)]
+    c.poly(Q((-36,-26),(-36,10),(-24,38),(0,50),(24,38),(36,10),(36,-26),(0,-48)),s,smooth=True,shade='h',sh=.16)
+    for q in(-1,1):
+        c.ell(x+q*14.5*k+L,y-2*k,3.9*k,5*k,(34,24,22),edge=0);c.line([(x+q*22*k+L,y-15*k),(x+q*8*k+L,y-(15+(0 if fem else 1.5))*k)],3.8*k,lum(beard or hair,.72),smooth=False,edge=0)
+    c.line([(x+1*k+L,y+1*k),(x+5*k+L,y+15*k),(x-1*k+L,y+16*k)],2.6*k,lum(s,.72),edge=0);c.line([(x-9*k+L,y+27*k),(x+L,y+29*k),(x+9*k+L,y+26*k)],3*k,(166,84,74) if fem else lum(s,.6),edge=0)
+    if fem:[c.ell(x+q*22*k,y+14*k,8*k,6*k,(226,142,120),al=.45,blur=3,edge=0) for q in(-1,1)]
+    if beard:c.poly(Q((-37,6),(-22,22),(0,20),(22,22),(37,6),(36,44),(20,76),(0,96) ,(-20,76),(-36,44)),beard,smooth=True,shade='v',sh=.3);c.ell(x+L,y+29*k,9*k,4*k,(150,80,70),edge=0)
+    if helm:c.poly(Q((-42,-14),(-40,-46),(-20,-74),(0,-90),(20,-74),(40,-46),(42,-14),(26,-22),(6,-22),(4,12),(-4,12),(-6,-22),(-26,-22)),helm,shade='h',sh=.5);c.line(Q((-42,-18),(42,-18)),5*k,GOD,smooth=False)
+    elif hat:c.poly(Q((-66,-24),(-40,-34),(40,-34),(66,-24),(40,-18),(-40,-18)),hat,smooth=True);c.poly(Q((-36,-32),(-30,-70),(0,-82),(30,-70),(36,-32)),lum(hat,1.12),smooth=True)
+    elif not hood:
+        if cut=='bald':pass
+        elif cut in('long',):c.poly(Q((0,-60),(-28,-54),(-44,-22),(-46,30),(-42,74),(-33,60),(-37,16),(-33,-10),(-20,-30),(0,-42)),hair,smooth=True);c.poly(Q((0,-60),(28,-54),(44,-22),(46,30),(42,74),(33,60),(37,16),(33,-10),(20,-30),(0,-42)),lum(hair,.94),smooth=True)
+        elif cut=='bun':c.ell(x,y-66*k,22*k,18*k,hair);c.poly(Q((-40,8),(-44,-20),(-28,-50),(0,-58),(28,-50),(44,-20),(40,8),(30,-16),(0,-34),(-30,-16)),hair,smooth=True)
+        else:c.poly(Q((-41,2),(-44,-26),(-26,-56),(4,-62),(32,-52),(44,-24),(40,2),(32,-18),(10,-34),(-16,-28),(-32,-16)),hair,smooth=True)
+EG=(226,196,120);EB=(96,64,40);ED=(54,42,40)
+def quiver(c,x,y,k=1):c.line([(x+50*k,y+150*k),(x+84*k,y+8*k)],30*k,LE,smooth=False);[c.line([(x+(76+i*9)*k,y+4*k),(x+(84+i*11)*k,y-38*k)],6*k,[(226,222,206),(196,74,54),(226,222,206)][i]) for i in range(3)]
+def bowman(c,x,y,k,coat,tun,**o):
+    quiver(c,x-4,y+10,k);fig(c,x,y,k,coat=coat,tun=tun,**o);s=SK[o.get('sk',0)]
+    bx=x-168*k;c.line([(bx+34*k,y-128*k),(bx-8*k,y-60*k),(bx-18*k,y+52*k),(bx-8*k,y+164*k),(bx+34*k,y+232*k)],10*k,WD);c.line([(bx+34*k,y-128*k),(bx+34*k,y+232*k)],2.4*k,(240,236,220),smooth=False,edge=0)
+    arm(c,x-78*k,y+112*k,x-120*k,y+120*k,bx-14*k,y+56*k,34,lum(coat,.86),s,k)
+def spear(c,x,y0,y1,k=1):c.line([(x,y1),(x,y0)],9*k,WD,smooth=False);c.poly([(x-13*k,y0),(x,y0-50*k),(x+13*k,y0),(x,y0+12*k)],ST)
+def guard(c,x,y,k,coat,tun,sh=None,**o):
+    spear(c,x+134*k,y-120*k,H+30,k);fig(c,x,y,k,coat=coat,tun=tun,**o);s=SK[o.get('sk',0)];arm(c,x+78*k,y+112*k,x+112*k,y+168*k,x+134*k,y+128*k,34,lum(coat,.86),s,k)
+    if sh:c.ell(x-72*k,y+190*k,74*k,84*k,sh,shade='h',sh=.4);c.ring(x-72*k,y+190*k,70*k,9*k,GOD,ry=80*k);c.ell(x-72*k,y+190*k,16*k,18*k,GO)
+X0=W*.5;Y0=H*.42
+def M_p_archer(c,P,v=0):
+    o=[dict(coat=(58,92,56),tun=(132,112,66),hair=EG,cut='long',ears=1),dict(coat=(150,84,58),tun=(206,176,124),hair=EB,beard=(112,72,42),sk=1),dict(coat=(46,92,112),tun=(206,196,160),hair=(150,96,50),cut='long'),dict(coat=(66,78,62),tun=(110,96,70),hood=(54,70,50),hair=ED,ears=0)][v%4];bowman(c,X0+14,Y0,1,**o)
+def M_p_guard(c,P,v=0):
+    o=[dict(coat=(66,104,62),tun=(206,176,84),helm=(206,186,120),hair=EG,cut='long',ears=1,sh=(60,110,70)),dict(coat=(70,84,126),tun=(226,206,140),hood=None,helm=(190,200,212),hair=EG,cut='long',ears=1),dict(coat=(122,88,66),tun=(186,152,108),helm=(150,150,150),hair=EB,beard=(120,76,44),sk=1,sh=(150,70,48)),dict(coat=(92,70,52),tun=(150,110,70),hair=ED,beard=(64,44,34),sk=3,cut='long',sh=(112,76,46),wide=1.25)][v%4]
+    sh=o.pop('sh',None)
+    for q,dx in((.62,-212),(.62,214)):
+        p=dict(o);guard(c,X0+dx,Y0+52,q,p.pop('coat'),p.pop('tun'),sh,**p)
+    guard(c,X0-10,Y0,1,o.pop('coat'),o.pop('tun'),sh,**o)
+def M_p_captain(c,P,v=0):
+    o=dict(coat=(52,112,104),tun=(214,196,140),hair=(206,150,82),cut='long',ears=1)
+    for dx in(-212,214):guard(c,X0+dx,Y0+56,.62,(58,96,88),(190,170,120),None,helm=(196,190,150),hair=EG,cut='long',ears=1)
+    fig(c,X0,Y0,1,**o);c.line([(X0-40,Y0-36),(X0,Y0-30),(X0+40,Y0-36)],6,GO);c.ell(X0,Y0-31,6,7,(90,200,190));blade(c,X0+96,Y0+192,250,28,14,leaf=1);arm(c,X0+74,Y0+118,X0+114,Y0+180,X0+92,Y0+200,34,(44,96,90),SK[0])
+def M_p_ranger(c,P,v=0):
+    for dx,q in((-206,.66),(208,.66)):fig(c,X0+dx,Y0+54,q,coat=(60,66,70),tun=(94,84,70),hood=(50,56,62),hair=ED,beard=(70,52,40))
+    fig(c,X0,Y0,1,sk=1,coat=(64,76,72),tun=(104,90,70),hood=(54,66,62),hair=ED,beard=(74,54,40));c.ell(X0-52,Y0+92,13,13,(214,220,226));blade(c,X0+92,Y0+190,250,26,16);arm(c,X0+74,Y0+118,X0+112,Y0+180,X0+88,Y0+198,34,(54,64,62),SK[1])
+def M_p_guide(c,P,v=0):
+    x=X0;c.line([(x+124,H+20),(x+116,Y0-90)],12,WD,smooth=False);fig(c,x,Y0,1,sk=1,coat=[(104,92,52),(74,96,84)][v%2],tun=(178,148,98),hair=EB,beard=(126,82,48) if v%2==0 else None,hat=[(92,78,46),(104,70,46)][v%2]);arm(c,x+76,Y0+114,x+110,Y0+150,x+120,Y0+96,34,(92,80,48) if v%2==0 else (64,84,74),SK[1]);arm(c,x-78,Y0+114,x-140,Y0+120,x-196,Y0+76,34,(92,80,48) if v%2==0 else (64,84,74),SK[1]);c.line([(x-196,Y0+74),(x-226,Y0+58)],9,SK[1])
+def M_p_maiden(c,P,v=0):
+    for dx,co,h in((-186,(226,210,160),EG),(188,(188,206,178),(190,132,70))):fig(c,X0+dx,Y0+42,.76,sk=2,coat=co,tun=(244,238,214),hair=h,cut='long',ears=1,fem=1,belt=0)
+    x=X0;fig(c,x,Y0,1,sk=2,coat=(240,232,206),tun=(250,246,230),hair=EG,cut='long',ears=1,fem=1,belt=0)
+    for i in range(7):a=math.radians(-160+i*23.3);px,py=x+44*math.cos(a),Y0-12+46*math.sin(a);c.ell(px,py,8,8,(250,214,96));c.ell(px,py,3.4,3.4,(200,120,40),edge=0)
+    for i in range(9):px=x+c.r.uniform(-54,54);py=Y0+150+c.r.uniform(-26,18);c.line([(px,py),(x,Y0+226)],3,(92,124,62),edge=0);c.ell(px,py,12,12,[(250,222,110),(252,246,226)][i%2]);c.ell(px,py,4,4,(206,136,46),edge=0)
+    arm(c,x-64,Y0+110,x-84,Y0+190,x-16,Y0+214,28,(228,218,188),SK[2]);arm(c,x+64,Y0+110,x+84,Y0+190,x+16,Y0+214,28,(228,218,188),SK[2])
+def M_p_weaver(c,P,v=0):
+    x=X0-96;L=X0+120
+    for q in(-92,104):c.line([(L+q,H+10),(L+q,Y0-110)],16,WDD,smooth=False)
+    c.line([(L-112,Y0-104),(L+124,Y0-104)],16,WD,smooth=False);[c.line([(L-80+i*11,Y0-98),(L-80+i*11,H)],2.2,(244,238,214),smooth=False,edge=0) for i in range(16)];c.poly([(L-84,Y0+66),(L+90,Y0+66),(L+90,H+10),(L-84,H+10)],(92,128,92),ang=0,tex=.2)
+    for j in range(5):c.line([(L-82,Y0+84+j*26),(L+88,Y0+84+j*26)],4,[(206,186,110),(60,96,76)][j%2],smooth=False,edge=0)
+    fig(c,x,Y0,1,sk=2,coat=(112,140,116),tun=(232,226,196),hair=(170,112,60),cut='bun',ears=1,fem=1,look=1);arm(c,x+62,Y0+112,x+104,Y0+130,L-60,Y0+58,28,(100,126,104),SK[2])
+def M_p_smith(c,P,v=0):
+    x=X0-60;ax=X0+120;c.glow(ax,Y0+120,220,(255,150,60),.7);dw=v%3==1
+    if dw:fig(c,x,Y0+14,1,sk=1,coat=(104,72,48),tun=(150,104,62),hair=(170,98,48),beard=(184,108,54),wide=1.2)
+    else:fig(c,x,Y0,1,sk=1,coat=(96,82,74),tun=(104,70,46),hair=ED,cut='short',beard=(66,46,38),wide=1.12)
+    c.poly([(ax-80,Y0+150),(ax+66,Y0+150),(ax+124,Y0+162),(ax+64,Y0+186),(ax+34,Y0+190),(ax+50,H+10),(ax-50,H+10),(ax-34,Y0+190),(ax-74,Y0+182)],(74,76,84),shade='v',sh=.5);c.poly([(ax-36,Y0+138),(ax+44,Y0+138),(ax+44,Y0+150),(ax-36,Y0+150)],(255,176,70),edge=0)
+    co=(104,72,48) if dw else (96,82,74);arm(c,x+84,Y0+112,x+132,Y0+70,x+120,Y0+6,36,lum(co,.86),SK[1]);c.line([(x+112,Y0+30),(x+138,Y0-76)],13,WD,smooth=False);c.poly([(x+98,Y0-72),(x+108,Y0-112),(x+186,Y0-92),(x+176,Y0-52)],STD)
+    for i in range(16):a=c.r.uniform(-2.9,-.2);q=c.r.uniform(30,120);c.line([(ax+q*math.cos(a),Y0+138+q*.8*math.sin(a)),(ax+(q+10)*math.cos(a),Y0+138+(q+10)*.8*math.sin(a))],3,(255,226,130),edge=0)
+def M_p_rune(c,P,v=0):
+    x=X0-40;fig(c,x,Y0+6,1,sk=1,coat=(86,80,104),tun=(150,128,88),hair=(206,200,188),beard=(222,216,204),cut='bald',wide=1.15);sx=X0+112;c.poly([(sx-66,H+10),(sx-72,Y0+84),(sx-40,Y0+52),(sx+44,Y0+46),(sx+78,Y0+88),(sx+74,H+10)],(132,130,128),ang=35,shade='h',sh=.4)
+    for px in(-34,8,46):
+        q=sx+px;c.line([(q,Y0+98),(q,Y0+150)],6,(120,214,232),smooth=False,edge=0);c.line([(q,Y0+98),(q+16,Y0+114),(q,Y0+128)],5,(120,214,232),smooth=False,edge=0)
+    c.glow(sx+6,Y0+124,110,(120,214,232),.35);arm(c,x+84,Y0+118,x+110,Y0+96,x+128,Y0+74,34,(74,68,90),SK[1]);c.line([(x+120,Y0+62),(x+146,Y0+98)],8,STD,smooth=False)
+def M_p_pick(c,P,v=0):
+    for dx,b in((-196,(150,86,44)),(198,(96,70,54))):
+        c.line([(X0+dx+70,H+10),(X0+dx+70,Y0-20)],8,WD,smooth=False);c.line([(X0+dx+30,Y0-2),(X0+dx+70,Y0-26),(X0+dx+112,Y0-2)],10,ST);fig(c,X0+dx,Y0+70,.74,sk=1,coat=(92,76,66),tun=(140,104,66),hair=b,beard=b,helm=(150,152,156),wide=1.2)
+    x=X0;c.line([(x+122,H+10),(x+118,Y0-92)],12,WD,smooth=False);c.line([(x+50,Y0-62),(x+118,Y0-100),(x+188,Y0-62)],15,ST);fig(c,x,Y0+14,1,sk=1,coat=(112,70,50),tun=(160,118,70),hair=(190,108,50),beard=(204,118,54),helm=(176,178,180),wide=1.22);arm(c,x+92,Y0+124,x+128,Y0+170,x+122,Y0+110,38,(98,62,44),SK[1])
+def M_p_warrior(c,P,v=0):
+    for dx,b in((-196,(86,62,50)),(198,(178,112,58))):M_axe(c,P,x=X0+dx+74,y=Y0+50,k=.5,rot=6);fig(c,X0+dx,Y0+70,.74,sk=1,coat=(86,92,104),tun=(140,50,40),hair=b,beard=b,helm=(140,146,154),wide=1.2)
+    x=X0;M_axe(c,P,x=x+138,y=Y0+30,k=.78,rot=8);fig(c,x,Y0+14,1,sk=1,coat=(96,104,118),tun=(158,54,42),hair=(120,74,44),beard=(132,80,46),helm=(178,184,190),wide=1.22);arm(c,x+92,Y0+124,x+130,Y0+180,x+134,Y0+128,38,(84,92,106),SK[1])
+def M_p_merchant(c,P,v=0):
+    x=X0-50;fig(c,x,Y0,1,sk=2,coat=(150,52,58),tun=(232,206,142),hair=EB,beard=(128,82,46),hat=(108,38,50),wide=1.18);a=X0+122
+    c.poly([(a-84,H+10),(a-84,Y0+170),(a+84,Y0+170),(a+84,H+10)],WD,ang=0);c.poly([(a-92,Y0+156),(a+92,Y0+156),(a+92,Y0+172),(a-92,Y0+172)],WDD,ang=0)
+    for i,(px,co) in enumerate(((-58,(206,74,54)),(-22,(228,176,72)),(14,(206,74,54)),(50,(110,140,70)))):c.ell(a+px,Y0+142,19,17,co)
+    arm(c,x+86,Y0+114,x+122,Y0+110,x+148,Y0+74,34,(132,46,52),SK[2]);[c.ell(x+148+q*12,Y0+60-abs(q)*3,8,8,GO) for q in(-1,0,1)]
+def M_p_watch(c,P,v=0):
+    x=X0-30;spear(c,x-116,Y0-92,H+20);fig(c,x,Y0,1,sk=0,coat=(44,70,96),tun=(120,112,96),hood=(38,60,84),hair=EB,beard=(112,80,54));arm(c,x-78,Y0+114,x-112,Y0+170,x-116,Y0+124,34,(38,60,84),SK[0]);lx,ly=x+158,Y0+74;c.glow(lx,ly,210,(255,206,104),.85);arm(c,x+78,Y0+114,x+120,Y0+70,lx,Y0-6,34,(38,60,84),SK[0])
+    c.ring(lx,ly-64,12,4,GOD);c.poly([(lx-32,ly-36),(lx,ly-58),(lx+32,ly-36)],GOD);c.poly([(lx-27,ly-36),(lx+27,ly-36),(lx+31,ly+44),(lx-31,ly+44)],(255,226,140),edge=0);[c.line([(lx+q,ly-36),(lx+q*1.1,ly+44)],5,GOD,smooth=False) for q in(-28,0,28)];c.poly([(lx-36,ly+44),(lx+36,ly+44),(lx+36,ly+56),(lx-36,ly+56)],GOD)
+def M_p_chief(c,P,v=0):
+    for dx,o in((-200,dict(coat=(120,92,58),tun=(184,150,100),hair=EB,beard=(112,72,42))),(202,dict(coat=(92,104,66),tun=(196,166,110),hair=(170,110,60),cut='long',fem=1))):fig(c,X0+dx,Y0+56,.7,sk=1,**o)
+    x=X0;fig(c,x,Y0,1,sk=1,coat=(108,76,50),tun=(168,116,66),hair=(150,142,130),beard=(178,170,156),cut='long',wide=1.15);c.poly([(x-104,Y0+84),(x-60,Y0+60),(x-18,Y0+96),(x,Y0+108),(x+18,Y0+96),(x+60,Y0+60),(x+104,Y0+84),(x+84,Y0+124),(x+30,Y0+128),(x-30,Y0+128),(x-84,Y0+124)],(70,50,38),smooth=True,tex=.3);c.line([(x-40,Y0-34),(x,Y0-42),(x+40,Y0-34)],7,GOD);M_axe(c,P,x=x+132,y=Y0+60,k=.62,rot=6);arm(c,x+86,Y0+124,x+124,Y0+178,x+130,Y0+136,36,(92,64,42),SK[1])
 MOT={k[2:]:v for k,v in globals().items() if k.startswith('M_')}
 # ---------- images fournies ----------
 import glob
@@ -670,4 +904,105 @@ def M_flood(c,P):
     for x,y,k in((.26,.62,1.0),(.52,.72,1.25),(.78,.64,1.0)):horse(c,W*x,H*y,k,(226,240,242))
     for i in range(50):c.ell(c.r.uniform(0,W),c.r.uniform(H*.4,H*.75),3,3,(250,255,255),edge=0,al=.8)
     c.fog(H*.82,26,(236,246,246),.7)
+
+# ---------- personnages : figures originales, en buste, même peinture que les décors ----------
+SK=[(232,190,154),(214,164,124),(240,206,176),(190,138,100)]
+def arm(c,x0,y0,x1,y1,x2,y2,w,col,sk,k=1):
+    c.line([(x0,y0),(x1,y1),(x2,y2)],w*k,col,smooth=True);c.ell(x2,y2,12*k,12*k,sk)
+def fig(c,x,y,k=1,sk=0,coat=(74,92,60),tun=(150,124,82),hair=(92,58,34),cut='short',hood=None,helm=None,beard=None,ears=0,fem=0,hat=None,look=0,belt=1,wide=1):
+    # (x,y) : centre du visage
+    s=SK[sk] if isinstance(sk,int) else sk;Q=lambda *p:[(x+a*k,y+b*k) for a,b in p];w=(92 if not fem else 78)*wide;L=look*5*k;dk=lum(coat,.7)
+    if cut=='long' and not hood:c.poly(Q((-38,-30),(-50,20),(-54,92),(-30,120),(30,120),(54,92),(50,20),(38,-30),(0,-52)),lum(hair,.82),smooth=True)
+    c.poly(Q((-w-22,330),(-w-4,130),(-w+14,84),(-30,58),(30,58),(w-14,84),(w+4,130),(w+22,330)),coat,smooth=False,shade='h',sh=.35)
+    c.poly(Q((-34,60),(34,60),(44,330),(-44,330)),tun,shade='v',sh=.3)
+    c.line(Q((-36,60),(-44,330)),5*k,dk,smooth=False);c.line(Q((36,60),(44,330)),5*k,dk,smooth=False)
+    if belt:c.poly(Q((-46,196),(46,196),(47,216),(-47,216)),LE);c.ring(x,y+206*k,10*k,4*k,GO)
+    c.poly(Q((-17,30),(17,30),(22,72),(0,84),(-22,72)),lum(s,.86))
+    if hood:c.poly(Q((-74,92),(-60,30),(-58,-30),(-34,-72),(4,-86),(38,-70),(58,-28),(60,30),(74,92),(30,112),(-30,112)),hood,smooth=True,shade='v',sh=.4);c.ell(x,y+2*k,43*k,54*k,lum(hood,.5),edge=0)
+    if ears:
+        for q in(-1,1):c.poly(Q((q*34,-6),(q*58,-30),(q*38,16)),s)
+    elif not hood and not helm:[c.ell(x+q*37*k,y+4*k,8*k,11*k,lum(s,.92)) for q in(-1,1)]
+    c.poly(Q((-36,-26),(-36,10),(-24,38),(0,50),(24,38),(36,10),(36,-26),(0,-48)),s,smooth=True,shade='h',sh=.16)
+    for q in(-1,1):
+        c.ell(x+q*14.5*k+L,y-2*k,3.9*k,5*k,(34,24,22),edge=0);c.line([(x+q*22*k+L,y-15*k),(x+q*8*k+L,y-(15+(0 if fem else 1.5))*k)],3.8*k,lum(beard or hair,.72),smooth=False,edge=0)
+    c.line([(x+1*k+L,y+1*k),(x+5*k+L,y+15*k),(x-1*k+L,y+16*k)],2.6*k,lum(s,.72),edge=0);c.line([(x-9*k+L,y+27*k),(x+L,y+29*k),(x+9*k+L,y+26*k)],3*k,(166,84,74) if fem else lum(s,.6),edge=0)
+    if fem:[c.ell(x+q*22*k,y+14*k,8*k,6*k,(226,142,120),al=.45,blur=3,edge=0) for q in(-1,1)]
+    if beard:c.poly(Q((-37,6),(-22,22),(0,20),(22,22),(37,6),(36,44),(20,76),(0,96) ,(-20,76),(-36,44)),beard,smooth=True,shade='v',sh=.3);c.ell(x+L,y+29*k,9*k,4*k,(150,80,70),edge=0)
+    if helm:c.poly(Q((-42,-14),(-40,-46),(-20,-74),(0,-90),(20,-74),(40,-46),(42,-14),(26,-22),(6,-22),(4,12),(-4,12),(-6,-22),(-26,-22)),helm,shade='h',sh=.5);c.line(Q((-42,-18),(42,-18)),5*k,GOD,smooth=False)
+    elif hat:c.poly(Q((-66,-24),(-40,-34),(40,-34),(66,-24),(40,-18),(-40,-18)),hat,smooth=True);c.poly(Q((-36,-32),(-30,-70),(0,-82),(30,-70),(36,-32)),lum(hat,1.12),smooth=True)
+    elif not hood:
+        if cut=='bald':pass
+        elif cut in('long',):c.poly(Q((0,-60),(-28,-54),(-44,-22),(-46,30),(-42,74),(-33,60),(-37,16),(-33,-10),(-20,-30),(0,-42)),hair,smooth=True);c.poly(Q((0,-60),(28,-54),(44,-22),(46,30),(42,74),(33,60),(37,16),(33,-10),(20,-30),(0,-42)),lum(hair,.94),smooth=True)
+        elif cut=='bun':c.ell(x,y-66*k,22*k,18*k,hair);c.poly(Q((-40,8),(-44,-20),(-28,-50),(0,-58),(28,-50),(44,-20),(40,8),(30,-16),(0,-34),(-30,-16)),hair,smooth=True)
+        else:c.poly(Q((-41,2),(-44,-26),(-26,-56),(4,-62),(32,-52),(44,-24),(40,2),(32,-18),(10,-34),(-16,-28),(-32,-16)),hair,smooth=True)
+EG=(226,196,120);EB=(96,64,40);ED=(54,42,40)
+def quiver(c,x,y,k=1):c.line([(x+50*k,y+150*k),(x+84*k,y+8*k)],30*k,LE,smooth=False);[c.line([(x+(76+i*9)*k,y+4*k),(x+(84+i*11)*k,y-38*k)],6*k,[(226,222,206),(196,74,54),(226,222,206)][i]) for i in range(3)]
+def bowman(c,x,y,k,coat,tun,**o):
+    quiver(c,x-4,y+10,k);fig(c,x,y,k,coat=coat,tun=tun,**o);s=SK[o.get('sk',0)]
+    bx=x-168*k;c.line([(bx+34*k,y-128*k),(bx-8*k,y-60*k),(bx-18*k,y+52*k),(bx-8*k,y+164*k),(bx+34*k,y+232*k)],10*k,WD);c.line([(bx+34*k,y-128*k),(bx+34*k,y+232*k)],2.4*k,(240,236,220),smooth=False,edge=0)
+    arm(c,x-78*k,y+112*k,x-120*k,y+120*k,bx-14*k,y+56*k,34,lum(coat,.86),s,k)
+def spear(c,x,y0,y1,k=1):c.line([(x,y1),(x,y0)],9*k,WD,smooth=False);c.poly([(x-13*k,y0),(x,y0-50*k),(x+13*k,y0),(x,y0+12*k)],ST)
+def guard(c,x,y,k,coat,tun,sh=None,**o):
+    spear(c,x+134*k,y-120*k,H+30,k);fig(c,x,y,k,coat=coat,tun=tun,**o);s=SK[o.get('sk',0)];arm(c,x+78*k,y+112*k,x+112*k,y+168*k,x+134*k,y+128*k,34,lum(coat,.86),s,k)
+    if sh:c.ell(x-72*k,y+190*k,74*k,84*k,sh,shade='h',sh=.4);c.ring(x-72*k,y+190*k,70*k,9*k,GOD,ry=80*k);c.ell(x-72*k,y+190*k,16*k,18*k,GO)
+X0=W*.5;Y0=H*.42
+def M_p_archer(c,P,v=0):
+    o=[dict(coat=(58,92,56),tun=(132,112,66),hair=EG,cut='long',ears=1),dict(coat=(150,84,58),tun=(206,176,124),hair=EB,beard=(112,72,42),sk=1),dict(coat=(46,92,112),tun=(206,196,160),hair=(150,96,50),cut='long'),dict(coat=(66,78,62),tun=(110,96,70),hood=(54,70,50),hair=ED,ears=0)][v%4];bowman(c,X0+14,Y0,1,**o)
+def M_p_guard(c,P,v=0):
+    o=[dict(coat=(66,104,62),tun=(206,176,84),helm=(206,186,120),hair=EG,cut='long',ears=1,sh=(60,110,70)),dict(coat=(70,84,126),tun=(226,206,140),hood=None,helm=(190,200,212),hair=EG,cut='long',ears=1),dict(coat=(122,88,66),tun=(186,152,108),helm=(150,150,150),hair=EB,beard=(120,76,44),sk=1,sh=(150,70,48)),dict(coat=(92,70,52),tun=(150,110,70),hair=ED,beard=(64,44,34),sk=3,cut='long',sh=(112,76,46),wide=1.25)][v%4]
+    sh=o.pop('sh',None)
+    for q,dx in((.62,-212),(.62,214)):
+        p=dict(o);guard(c,X0+dx,Y0+52,q,p.pop('coat'),p.pop('tun'),sh,**p)
+    guard(c,X0-10,Y0,1,o.pop('coat'),o.pop('tun'),sh,**o)
+def M_p_captain(c,P,v=0):
+    o=dict(coat=(52,112,104),tun=(214,196,140),hair=(206,150,82),cut='long',ears=1)
+    for dx in(-212,214):guard(c,X0+dx,Y0+56,.62,(58,96,88),(190,170,120),None,helm=(196,190,150),hair=EG,cut='long',ears=1)
+    fig(c,X0,Y0,1,**o);c.line([(X0-40,Y0-36),(X0,Y0-30),(X0+40,Y0-36)],6,GO);c.ell(X0,Y0-31,6,7,(90,200,190));blade(c,X0+96,Y0+192,250,28,14,leaf=1);arm(c,X0+74,Y0+118,X0+114,Y0+180,X0+92,Y0+200,34,(44,96,90),SK[0])
+def M_p_ranger(c,P,v=0):
+    for dx,q in((-206,.66),(208,.66)):fig(c,X0+dx,Y0+54,q,coat=(60,66,70),tun=(94,84,70),hood=(50,56,62),hair=ED,beard=(70,52,40))
+    fig(c,X0,Y0,1,sk=1,coat=(64,76,72),tun=(104,90,70),hood=(54,66,62),hair=ED,beard=(74,54,40));c.ell(X0-52,Y0+92,13,13,(214,220,226));blade(c,X0+92,Y0+190,250,26,16);arm(c,X0+74,Y0+118,X0+112,Y0+180,X0+88,Y0+198,34,(54,64,62),SK[1])
+def M_p_guide(c,P,v=0):
+    x=X0;c.line([(x+124,H+20),(x+116,Y0-90)],12,WD,smooth=False);fig(c,x,Y0,1,sk=1,coat=[(104,92,52),(74,96,84)][v%2],tun=(178,148,98),hair=EB,beard=(126,82,48) if v%2==0 else None,hat=[(92,78,46),(104,70,46)][v%2]);arm(c,x+76,Y0+114,x+110,Y0+150,x+120,Y0+96,34,(92,80,48) if v%2==0 else (64,84,74),SK[1]);arm(c,x-78,Y0+114,x-140,Y0+120,x-196,Y0+76,34,(92,80,48) if v%2==0 else (64,84,74),SK[1]);c.line([(x-196,Y0+74),(x-226,Y0+58)],9,SK[1])
+def M_p_maiden(c,P,v=0):
+    for dx,co,h in((-186,(226,210,160),EG),(188,(188,206,178),(190,132,70))):fig(c,X0+dx,Y0+42,.76,sk=2,coat=co,tun=(244,238,214),hair=h,cut='long',ears=1,fem=1,belt=0)
+    x=X0;fig(c,x,Y0,1,sk=2,coat=(240,232,206),tun=(250,246,230),hair=EG,cut='long',ears=1,fem=1,belt=0)
+    for i in range(7):a=math.radians(-160+i*23.3);px,py=x+44*math.cos(a),Y0-12+46*math.sin(a);c.ell(px,py,8,8,(250,214,96));c.ell(px,py,3.4,3.4,(200,120,40),edge=0)
+    for i in range(9):px=x+c.r.uniform(-54,54);py=Y0+150+c.r.uniform(-26,18);c.line([(px,py),(x,Y0+226)],3,(92,124,62),edge=0);c.ell(px,py,12,12,[(250,222,110),(252,246,226)][i%2]);c.ell(px,py,4,4,(206,136,46),edge=0)
+    arm(c,x-64,Y0+110,x-84,Y0+190,x-16,Y0+214,28,(228,218,188),SK[2]);arm(c,x+64,Y0+110,x+84,Y0+190,x+16,Y0+214,28,(228,218,188),SK[2])
+def M_p_weaver(c,P,v=0):
+    x=X0-96;L=X0+120
+    for q in(-92,104):c.line([(L+q,H+10),(L+q,Y0-110)],16,WDD,smooth=False)
+    c.line([(L-112,Y0-104),(L+124,Y0-104)],16,WD,smooth=False);[c.line([(L-80+i*11,Y0-98),(L-80+i*11,H)],2.2,(244,238,214),smooth=False,edge=0) for i in range(16)];c.poly([(L-84,Y0+66),(L+90,Y0+66),(L+90,H+10),(L-84,H+10)],(92,128,92),ang=0,tex=.2)
+    for j in range(5):c.line([(L-82,Y0+84+j*26),(L+88,Y0+84+j*26)],4,[(206,186,110),(60,96,76)][j%2],smooth=False,edge=0)
+    fig(c,x,Y0,1,sk=2,coat=(112,140,116),tun=(232,226,196),hair=(170,112,60),cut='bun',ears=1,fem=1,look=1);arm(c,x+62,Y0+112,x+104,Y0+130,L-60,Y0+58,28,(100,126,104),SK[2])
+def M_p_smith(c,P,v=0):
+    x=X0-60;ax=X0+120;c.glow(ax,Y0+120,220,(255,150,60),.7);dw=v%3==1
+    if dw:fig(c,x,Y0+14,1,sk=1,coat=(104,72,48),tun=(150,104,62),hair=(170,98,48),beard=(184,108,54),wide=1.2)
+    else:fig(c,x,Y0,1,sk=1,coat=(96,82,74),tun=(104,70,46),hair=ED,cut='short',beard=(66,46,38),wide=1.12)
+    c.poly([(ax-80,Y0+150),(ax+66,Y0+150),(ax+124,Y0+162),(ax+64,Y0+186),(ax+34,Y0+190),(ax+50,H+10),(ax-50,H+10),(ax-34,Y0+190),(ax-74,Y0+182)],(74,76,84),shade='v',sh=.5);c.poly([(ax-36,Y0+138),(ax+44,Y0+138),(ax+44,Y0+150),(ax-36,Y0+150)],(255,176,70),edge=0)
+    co=(104,72,48) if dw else (96,82,74);arm(c,x+84,Y0+112,x+132,Y0+70,x+120,Y0+6,36,lum(co,.86),SK[1]);c.line([(x+112,Y0+30),(x+138,Y0-76)],13,WD,smooth=False);c.poly([(x+98,Y0-72),(x+108,Y0-112),(x+186,Y0-92),(x+176,Y0-52)],STD)
+    for i in range(16):a=c.r.uniform(-2.9,-.2);q=c.r.uniform(30,120);c.line([(ax+q*math.cos(a),Y0+138+q*.8*math.sin(a)),(ax+(q+10)*math.cos(a),Y0+138+(q+10)*.8*math.sin(a))],3,(255,226,130),edge=0)
+def M_p_rune(c,P,v=0):
+    x=X0-40;fig(c,x,Y0+6,1,sk=1,coat=(86,80,104),tun=(150,128,88),hair=(206,200,188),beard=(222,216,204),cut='bald',wide=1.15);sx=X0+112;c.poly([(sx-66,H+10),(sx-72,Y0+84),(sx-40,Y0+52),(sx+44,Y0+46),(sx+78,Y0+88),(sx+74,H+10)],(132,130,128),ang=35,shade='h',sh=.4)
+    for px in(-34,8,46):
+        q=sx+px;c.line([(q,Y0+98),(q,Y0+150)],6,(120,214,232),smooth=False,edge=0);c.line([(q,Y0+98),(q+16,Y0+114),(q,Y0+128)],5,(120,214,232),smooth=False,edge=0)
+    c.glow(sx+6,Y0+124,110,(120,214,232),.35);arm(c,x+84,Y0+118,x+110,Y0+96,x+128,Y0+74,34,(74,68,90),SK[1]);c.line([(x+120,Y0+62),(x+146,Y0+98)],8,STD,smooth=False)
+def M_p_pick(c,P,v=0):
+    for dx,b in((-196,(150,86,44)),(198,(96,70,54))):
+        c.line([(X0+dx+70,H+10),(X0+dx+70,Y0-20)],8,WD,smooth=False);c.line([(X0+dx+30,Y0-2),(X0+dx+70,Y0-26),(X0+dx+112,Y0-2)],10,ST);fig(c,X0+dx,Y0+70,.74,sk=1,coat=(92,76,66),tun=(140,104,66),hair=b,beard=b,helm=(150,152,156),wide=1.2)
+    x=X0;c.line([(x+122,H+10),(x+118,Y0-92)],12,WD,smooth=False);c.line([(x+50,Y0-62),(x+118,Y0-100),(x+188,Y0-62)],15,ST);fig(c,x,Y0+14,1,sk=1,coat=(112,70,50),tun=(160,118,70),hair=(190,108,50),beard=(204,118,54),helm=(176,178,180),wide=1.22);arm(c,x+92,Y0+124,x+128,Y0+170,x+122,Y0+110,38,(98,62,44),SK[1])
+def M_p_warrior(c,P,v=0):
+    for dx,b in((-196,(86,62,50)),(198,(178,112,58))):M_axe(c,P,x=X0+dx+74,y=Y0+50,k=.5,rot=6);fig(c,X0+dx,Y0+70,.74,sk=1,coat=(86,92,104),tun=(140,50,40),hair=b,beard=b,helm=(140,146,154),wide=1.2)
+    x=X0;M_axe(c,P,x=x+138,y=Y0+30,k=.78,rot=8);fig(c,x,Y0+14,1,sk=1,coat=(96,104,118),tun=(158,54,42),hair=(120,74,44),beard=(132,80,46),helm=(178,184,190),wide=1.22);arm(c,x+92,Y0+124,x+130,Y0+180,x+134,Y0+128,38,(84,92,106),SK[1])
+def M_p_merchant(c,P,v=0):
+    x=X0-50;fig(c,x,Y0,1,sk=2,coat=(150,52,58),tun=(232,206,142),hair=EB,beard=(128,82,46),hat=(108,38,50),wide=1.18);a=X0+122
+    c.poly([(a-84,H+10),(a-84,Y0+170),(a+84,Y0+170),(a+84,H+10)],WD,ang=0);c.poly([(a-92,Y0+156),(a+92,Y0+156),(a+92,Y0+172),(a-92,Y0+172)],WDD,ang=0)
+    for i,(px,co) in enumerate(((-58,(206,74,54)),(-22,(228,176,72)),(14,(206,74,54)),(50,(110,140,70)))):c.ell(a+px,Y0+142,19,17,co)
+    arm(c,x+86,Y0+114,x+122,Y0+110,x+148,Y0+74,34,(132,46,52),SK[2]);[c.ell(x+148+q*12,Y0+60-abs(q)*3,8,8,GO) for q in(-1,0,1)]
+def M_p_watch(c,P,v=0):
+    x=X0-30;spear(c,x-116,Y0-92,H+20);fig(c,x,Y0,1,sk=0,coat=(44,70,96),tun=(120,112,96),hood=(38,60,84),hair=EB,beard=(112,80,54));arm(c,x-78,Y0+114,x-112,Y0+170,x-116,Y0+124,34,(38,60,84),SK[0]);lx,ly=x+158,Y0+74;c.glow(lx,ly,210,(255,206,104),.85);arm(c,x+78,Y0+114,x+120,Y0+70,lx,Y0-6,34,(38,60,84),SK[0])
+    c.ring(lx,ly-64,12,4,GOD);c.poly([(lx-32,ly-36),(lx,ly-58),(lx+32,ly-36)],GOD);c.poly([(lx-27,ly-36),(lx+27,ly-36),(lx+31,ly+44),(lx-31,ly+44)],(255,226,140),edge=0);[c.line([(lx+q,ly-36),(lx+q*1.1,ly+44)],5,GOD,smooth=False) for q in(-28,0,28)];c.poly([(lx-36,ly+44),(lx+36,ly+44),(lx+36,ly+56),(lx-36,ly+56)],GOD)
+def M_p_chief(c,P,v=0):
+    for dx,o in((-200,dict(coat=(120,92,58),tun=(184,150,100),hair=EB,beard=(112,72,42))),(202,dict(coat=(92,104,66),tun=(196,166,110),hair=(170,110,60),cut='long',fem=1))):fig(c,X0+dx,Y0+56,.7,sk=1,**o)
+    x=X0;fig(c,x,Y0,1,sk=1,coat=(108,76,50),tun=(168,116,66),hair=(150,142,130),beard=(178,170,156),cut='long',wide=1.15);c.poly([(x-104,Y0+84),(x-60,Y0+60),(x-18,Y0+96),(x,Y0+108),(x+18,Y0+96),(x+60,Y0+60),(x+104,Y0+84),(x+84,Y0+124),(x+30,Y0+128),(x-30,Y0+128),(x-84,Y0+124)],(70,50,38),smooth=True,tex=.3);c.line([(x-40,Y0-34),(x,Y0-42),(x+40,Y0-34)],7,GOD);M_axe(c,P,x=x+132,y=Y0+60,k=.62,rot=6);arm(c,x+86,Y0+124,x+124,Y0+178,x+130,Y0+136,36,(92,64,42),SK[1])
 MOT={k[2:]:v for k,v in globals().items() if k.startswith('M_')}

@@ -33,13 +33,13 @@ const huntTok=()=>tkart('S_uruk2','#e0752a');
 // pose d'un jeton sur un dessin : (x, y), largeur w
 const tkAt=(s,x,y,w=28)=>`<g transform="translate(${x} ${y}) scale(${w/32})">${s}</g>`,tkSvg=(s,w=24,tip='')=>`<svg viewBox="-16 -16 32 32" width="${w}" height="${w}" ${tip?`data-tip="${esc(esc(tip))}"`:''} style="flex:none;vertical-align:middle">${s}</svg>`;
 // planche à imprimer d'un scénario : [nom, diamètre en mm, recto, verso]
-function tokSheet(sc){const t=(a,b,c)=>[a,b,c][LI()],N=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i),O=[],boss=k=>O.push([SN(k),26,tkart('S_'+k,'#5a4630'),tkart('S_'+k,'#5a4630')]),set=(nm,a,b,mm=20)=>{for(const n of N(a,b))O.push([nm,mm,tokF(sc,n),tokB(sc,n)])};
- if(sc===1){set(t('Repaires','Lairs','Covi'),1,6);boss('grand')}
- if(sc===2){set(t('Traces','Trails','Tracce'),1,8);O.push([T().huntN,26,huntTok(),huntTok()]);boss('troll2')}
- if(sc===3){set(t('Archives','Archives','Archivi'),1,12);boss('troll3')}
- if(sc===4){O.push([t('Rituel','Ritual','Rituale'),20,ritTok(),ritTok()],[t('Assaut','Assault','Assalto'),20,assTok(),assTok()],[t('Capitaine','Captain','Capitano'),26,tkart('S_nine','#6b1010'),tkart('S_nine','#6b1010')]);boss('troll')}
- if(sc===5){set(t('Exploration','Exploration','Esplorazione'),1,12);for(let i=0;i<4;i++)O.push([t('Pertes de la Colonie','Colony losses','Perdite della Colonia'),20,lossTok(),lossTok()]);boss('troll5')}
- if(sc===6){set(t('Pierres gravées','Carved stones','Pietre incise'),1,6);O.push([T().flN,30,baneF(),baneB()]);for(let i=0;i<BARMAX;i++)O.push([t('Barricades','Barricades','Barricate'),20,barTok(),barTok()]);boss('troll6')}
+function tokSheet(sc){const t=(a,b,c)=>[a,b,c][LI()],N=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i),O=[],set=(nm,a,b,mm=20)=>{for(const n of N(a,b))O.push([nm,mm,tokF(sc,n),tokB(sc,n)])};
+ if(sc===1){set(t('Repaires','Lairs','Covi'),1,6)}
+ if(sc===2){set(t('Traces','Trails','Tracce'),1,8);O.push([T().huntN,26,huntTok(),huntTok()])}
+ if(sc===3){set(t('Archives','Archives','Archivi'),1,12)}
+ if(sc===4){O.push([t('Rituel','Ritual','Rituale'),20,ritTok(),ritTok()],[t('Assaut','Assault','Assalto'),20,assTok(),assTok()],[t('Capitaine','Captain','Capitano'),26,tkart('S_nine','#6b1010'),tkart('S_nine','#6b1010')])}
+ if(sc===5){set(t('Exploration','Exploration','Esplorazione'),1,12);for(let i=0;i<4;i++)O.push([t('Pertes de la Colonie','Colony losses','Perdite della Colonia'),20,lossTok(),lossTok()])}
+ if(sc===6){set(t('Pierres gravées','Carved stones','Pietre incise'),1,6);O.push([T().flN,30,baneF(),baneB()]);for(let i=0;i<BARMAX;i++)O.push([t('Barricades','Barricades','Barricate'),20,barTok(),barTok()])}
  return O}
 
 /* ================= dos de cartes =================

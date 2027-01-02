@@ -22,4 +22,4 @@ for(let g=0;g<N;g++){const hs=E.HEROES?E.HEROES.split(','):shuffle(HKS.slice()).
  if(fd){const us=G.players.map((_,i)=>utility(i));for(const[i,f]of cur)buf.push(us[i],...f);rows+=cur.length;if(buf.length>2e5||g===N-1){fs.writeSync(fd,Buffer.from(new Float32Array(buf).buffer));buf.length=0}}}
 console.log('S'+SC,np+'j',N+' parties','groupe '+Math.round(100*ok/N)+'%','manches '+(rr/N).toFixed(1),bl?'BLOQUÉ '+bl:'',Object.keys(W).map(l=>l+': 1er '+Math.round(100*W[l].w/W[l].n)+'% gloire '+(W[l].g/W[l].n).toFixed(1)+' u '+(W[l].u/W[l].n).toFixed(3)).join(' | '),((Date.now()-t0)/N/1000).toFixed(2)+'s/partie',rows?rows+' lignes':'');
 `;
-new Function('Q','setTimeout','process','console','N','E','fs',pre+src+post)(Q,f=>{Q.push(f);return 1},process,console,N,E,fs);
+new Function('Q','setTimeout','process','console','N','E','fs','const boot=()=>"";'+pre+src+post)(Q,f=>{Q.push(f);return 1},process,console,N,E,fs);
