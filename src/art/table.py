@@ -40,3 +40,6 @@ EX={'eagles':('eagle','river','rose',0),'feast':('food','hall','sepia',0),'trade
 T.update({'S_'+k:v for k,v in SX.items()});T.update({'E_'+k:v for k,v in EX.items()})
 T.update({'S_walls5':('ambush','cave','fog',0),'S_bands5':('orcs','cave','fire',1),'S_webs5':('spiders','cave','night',1),'S_troll5':('troll','cave','sepia',1),'S_drums5':('drum','cave','blood',0),'S_thief5':('hands','cave','plum',0),'S_rise5':('lair','cave','grey',0),'S_greed5':('hoard','cave','gold',0),'S_crack5':('bridge','cave','teal',0),'S_black5':('fog','marsh','night',0),
 'col1':('round','cave','gold',0),'col2':('book','cave','sepia',1),'col3':('axes2','cave','teal',0),'col4':('axe','cave','fire',0),'col5':('gems','cave','grey',0),'col6':('lantern','cave','gold',0)})
+
+T.update({'S_arrows6':('arrows','cave','night',0),'S_host6':('spears','cave','blood',1),'S_things6':('spiders','cave','plum',0),'S_troll6':('troll','hall','fire',0),'S_flame6':('crop','57093c5f',.5,.4,.84),'S_whip6':('crop','57093c5f',.17,.5,.5),'S_well6':('lair','cave','teal',1),'S_siege6':('ambush','mount','fire',1),'S_stairs6':('boulders','cave','sepia',0),'S_dead6':('tomb','cave','grey',1),
+'fer1':('dwarf','mount','grey',1),'fer2':('axes2','mount','fire',1),'fer3':('smith','cave','gold',1),'fer4':('mail','cave','teal',1),'fer5':('gem','cave','sepia',2),'fer6':('ponies','mount','rose',1)})

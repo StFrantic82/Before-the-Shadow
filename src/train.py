@@ -2,7 +2,7 @@
 import numpy as np,sys,json,glob,time
 pat,out,ep=sys.argv[1],sys.argv[2],int(sys.argv[3]) if len(sys.argv)>3 else 12
 NF=int(open('/tmp/nf').read());NET={};rng=np.random.default_rng(1)
-for s in ([int(sys.argv[4])] if len(sys.argv)>4 else (1,2,3,4,5)):
+for s in ([int(sys.argv[4])] if len(sys.argv)>4 else (1,2,3,4,5,6)):
     fs=[f for p in pat.split(',') for f in glob.glob(p.replace('%',str(s)))]
     if not fs:continue
     t0=time.time();D=[np.fromfile(f,np.float32).reshape(-1,NF+1) for f in fs]

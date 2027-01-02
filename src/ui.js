@@ -40,6 +40,7 @@ function renderMap(){const p=P(),human=mine(p);
  let s=`<svg viewBox="0 0 1000 650" role="img" aria-label="${esc(T().map)}">`+mapBG();
  for(const l of G.corrupt)if(!isDot(l))s+=`<circle cx="${LOCS[l].x}" cy="${LOCS[l].y}" r="78" fill="url(#corr)"/>`;
  for(const[a,b]of EDGES){const riv=(a==='lorien'&&b==='dolguldur');s+=`<path d="${curve(a,b).d}" fill="none" stroke="${riv?'#4f7f9c':'#5a3d1e'}" stroke-width="${riv?3.5:3}" stroke-dasharray="${riv?'10 7':'1.5 7'}" stroke-linecap="round" opacity=".85"/>`}
+ if(SC===6)s+=baneRoute();
  const badges=(l,x,y)=>{let out='',k=0;const mk=(fill,label,txt)=>{out+=`<g data-tip="${esc(esc(label))}"><circle cx="${x+k*18}" cy="${y}" r="8.5" fill="${fill}" stroke="#fff" stroke-width="1.5"/><text x="${x+k*18}" y="${y+3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${txt}</text></g>`;k++};
   const c=cubesAt(l);if(c.r)mk('#b0302a',`${T().orc} ×${c.r}`,c.r);if(c.b)mk('#1b1b1b',`${T().blk} ×${c.b}`,c.b);
   const nz=G.naz.filter(x=>x===l).length;if(nz)mk('#3a1e3a','Nazgûl ×'+nz,nz>1?'N'+nz:'N');if(G.chief===l)mk('#6b1010',T().fightChief,'C');if(G.trolls.includes(l))mk('#5a4630',SN(TROLLK()),SC===1?'G':'T');
@@ -96,7 +97,7 @@ function recRow(){const X=T();return `<div class="recrow">${Object.keys(RECLOC).
 function locInfo(l){const X=T(),out=[];const c=cubesAt(l);
  if((G.lairs||[]).some(r=>r.l===l))out.push(`<p><b>${esc(X.lair)}</b> · ${LAIRCOST.map(k=>ic(k,15)).join('')}</p>`);
  if(c.r)out.push(`<p>🟥 ${c.r} ${esc(X.orcsW)}</p>`);if(c.b)out.push(`<p>⬛ ${c.b} ${esc(X.blkW)}</p>`);
- const nz=G.naz.filter(x=>x===l).length;if(nz)out.push(`<p>Nazgûl ×${nz} · ${esc(X.nazSub)}</p>`);if(G.chief===l)out.push(`<p><b>${esc(X.fightChief)}</b> · ${esc(X.chiefSub)}</p>`);if(G.trolls.includes(l))out.push(`<p><b>${esc(SN(TROLLK()))}</b> · ${esc(X.trollSub)}</p>`);
+ const nz=G.naz.filter(x=>x===l).length;if(nz)out.push(`<p>Nazgûl ×${nz} · ${esc(X.nazSub)}</p>`);if(flAt()===l)out.push(`<p><b>${esc(G.fl.up?X.flN:X.flD)}</b> · ${esc(X.flS)}</p>`);if(G.chief===l)out.push(`<p><b>${esc(X.fightChief)}</b> · ${esc(X.chiefSub)}</p>`);if(G.trolls.includes(l))out.push(`<p><b>${esc(SN(TROLLK()))}</b> · ${esc(X.trollSub)}</p>`);
  for(const t of G.threats.filter(t=>t.loc===l))out.push(`<div class="shmini">${shadowCardHTML(t.k)}</div>`);
  for(const k of G.encOn)if(hasT(l,ENC[k].ty))out.push(`<div class="shmini">${encCardHTML(k)}</div>`);
  if(RECLOC[l]){const d=G.rec[RECLOC[l]];if(d.length)out.push(`<p>${esc(X.tip.recruit)} : ${esc(RECNAME[RECLOC[l]][LI()])} (${d.length}) · ${esc(X.tip.top)}</p>`+cardHTML(d[0],''))}
@@ -144,7 +145,7 @@ function playerBoard(p,human){const X=T(),top=p.discard[p.discard.length-1];
 // mission personnelle, imprimée sur le plateau : un cube de la réserve couvre chaque étape accomplie
 function missionHTML(p){const X=T(),n=p.per||0;return `<div class="msn"><b>${esc(X.perA)}</b><div>${PERSO[p.hero].map((m,i)=>`<div class="mst ${i<n?'on':i===n?'nx':''}"><i class="mck">${i<n?'<i class="cube r"></i>':i+1}</i>${tyI(m.t==='fort'?'forteresse':m.t,22)}<span><em>${esc(m.n[LI()])}</em><span class="mco">${m.c.split('').map(k=>k==='?'?'<span class="any">?</span>':ic(k,17)).join('')} → ${cubI(pc(p),11).repeat(i+1)}</span></span></div>`).join('')}</div></div>`}
 function encsHTML(p){const X=T(),n=p.enc.length;return `<div class="encs"><b>${esc(X.encM)}</b>${ENCGL.map((g,i)=>{const k=p.enc[i],more=i===3&&n>4?` +${n-4}`:'';return `<div class="nen ${k?'on':''}"${k?` data-tip="${esc('<b>'+esc(ENC[k].n[LI()])+'</b><br>'+esc(plain(ENC[k].tx[LI()])))}"`:''}><em>${gstar(14)}${g}</em><span>${k?esc(ENC[k].n[LI()])+more:''}</span></div>`}).join('')}</div>`}
-function scoreTable(){const X=T(),R=ranking();const rows=[['sB','epr'],['sF','leg'],['sT','tro'],['sN','naz'],['sC','chief'],['sTr','troll'],['sCa','cards'],['sEn','enc'],...(SC===1?[['sLair','lair'],['sMaj','maj']]:SC===2?[['sMrk','mrk']]:SC===3?[['sSet','sets']]:SC===5?[['sTrs','trs']]:[]),['sS','sec'],['sCo','cor']].filter(r=>SC===4||!(SC===1||SC===5?['naz','chief']:['chief']).includes(r[1]));
+function scoreTable(){const X=T(),R=ranking();const rows=[['sB','epr'],['sF','leg'],['sT','tro'],['sN','naz'],['sC','chief'],['sTr','troll'],['sCa','cards'],['sEn','enc'],...(SC===1?[['sLair','lair'],['sMaj','maj']]:SC===2?[['sMrk','mrk']]:SC===3?[['sSet','sets']]:SC===5?[['sTrs','trs']]:SC===6?[['sMrk','mrk']]:[]),['sS','sec'],['sCo','cor']].filter(r=>SC===4||!(SC===1||SC>=5?['naz','chief']:['chief']).includes(r[1]));
  return `<table class="sc"><tr><th></th>${R.map(r=>`<th>${esc(r.p.name)}</th>`).join('')}</tr>${rows.map(([lab,k])=>`<tr><td>${esc(X[lab])}</td>${R.map(r=>`<td>${k==='cor'?'−':''}${r.s[k]}</td>`).join('')}</tr>`).join('')}<tr><td><b>${X.sTot}</b></td>${R.map(r=>`<td><b>${r.s.total}</b></td>`).join('')}</tr></table>`}
 function render(){if(!G||SIMQ)return;const X=T();checkLast();$('ttl').textContent='Before the Shadow · '+X.scenT;
  netSync();
@@ -186,7 +187,7 @@ function modal(title,html,opts,force){
 function locTip(l){const X=T(),Y=X.tip,L=LOCS[l],p=P(),out=[];
  out.push(`<b>${esc(LN(l))}</b> · ${esc(L.dot?TN('etape'):L.ty.map(TN).join(' · '))}`);if(!L.dot)out.push(esc(Y.cats[L.cat]));
  if(foesAt(l))out.push(`<span style="color:#f0a9a6">${esc(Y.blocked)}</span>`);if(G.corrupt.includes(l)&&!L.dot)out.push(`<span style="color:#d9b3f0">${esc(Y.corrupt)}</span>`);
- const c=cubesAt(l);if(c.r)out.push(`${X.orc} ×${c.r}`);if(c.b)out.push(`${X.blk} ×${c.b}`);const nz=G.naz.filter(x=>x===l).length;if(nz)out.push('Nazgûl ×'+nz);if(G.chief===l)out.push(esc(X.fightChief));
+ const c=cubesAt(l);if(c.r)out.push(`${X.orc} ×${c.r}`);if(c.b)out.push(`${X.blk} ×${c.b}`);const nz=G.naz.filter(x=>x===l).length;if(nz)out.push('Nazgûl ×'+nz);if(flAt()===l)out.push(G.fl.up?X.flN:X.flD);if(G.chief===l)out.push(esc(X.fightChief));
  for(const t of G.threats.filter(t=>t.loc===l))out.push(`<b>${esc(SN(t.k))}</b> : ${esc(plain(SHTX[t.k][LI()]))}`);
  if(RECLOC[l]){const d=G.rec[RECLOC[l]];if(d.length)out.push(`${esc(Y.recruit)} : ${esc(RECNAME[RECLOC[l]][LI()])} · ${esc(Y.top)} ${esc(CARDS[d[0].k].n)} (${CARDS[d[0].k].cost} 👑)`)}
  if((G.lairs||[]).some(r=>r.l===l))out.push(`<b>${esc(X.lair)}</b> : ${LAIRCOST.map(k=>ic(k,14)).join('')}`);
@@ -276,7 +277,7 @@ const introTx=()=>SCSEL===1?U1[LANG].intro1:SCSEL===4?U[LANG].intro:U23[SCSEL][L
 const pageTitle=()=>{document.title='Before the Shadow · '+SCN[SCSEL-1].n[LI()]};
 const pickScen=n=>{SCSEL=n;try{localStorage.setItem('dg-sc',n)}catch(e){}$('s_intro').textContent=introTx();pageTitle();pickers()};
 function pickers(){const X=T(),n=+$('np').value;$('npb').innerHTML=[2,3,4].map(k=>`<button data-n="${k}" aria-pressed="${k===n}">${k}</button>`).join('');$('npb').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('np').value=b.dataset.n;seats();pickers()});
- $('s_sc').textContent=X.scL;$('scb').innerHTML=SCN.map((s,i)=>`<button class="scb ${s.on?'':'soon'}" data-s="${i+1}" aria-pressed="${i+1===SCSEL}" ${s.on?'':'aria-disabled="true"'}><span class="sci">${s.i}</span><span class="scn"><b>${i+1}. ${esc(s.n[LI()])}</b><span class="stars" aria-label="${s.s}/5">${'★'.repeat(s.s)}<i>${'★'.repeat(5-s.s)}</i></span></span>${s.on?'':`<em>${esc(X.soon)}</em>`}</button>`).join('');$('s_base').textContent=X.base;$('scb').querySelectorAll('.scb:not(.soon)').forEach(b=>b.onclick=()=>pickScen(+b.dataset.s))}
+ $('s_sc').textContent=X.scL;$('scb').innerHTML=BOXN.map((bx,k)=>{const sc=SCN.map((s,i)=>(s.ext||0)!==k?'':`<button class="scb ${s.on?'':'soon'}" data-s="${i+1}" aria-pressed="${i+1===SCSEL}" ${s.on?'':'aria-disabled="true"'}><span class="sci">${s.i}</span><span class="scn"><b>${i+1}. ${esc(s.n[LI()])}</b><span class="stars" aria-label="${s.s}/5">${'★'.repeat(s.s)}<i>${'★'.repeat(5-s.s)}</i></span></span>${s.on?'':`<em>${esc(X.soon)}</em>`}</button>`).join('');return sc&&`<section class="bx" aria-label="${esc(bx[LI()])}"><h3>${esc(bx[LI()])}</h3><div class="bxg">${sc}</div></section>`}).join('');$('s_base').textContent=X.base;$('scb').querySelectorAll('.scb:not(.soon)').forEach(b=>b.onclick=()=>pickScen(+b.dataset.s))}
 $('tutostart').onclick=()=>{setScen(1);tutoPending=true;$('setup').hidden=true;$('game').hidden=false;newGame([{hero:'aragorn',name:'',ai:false,col:seatCol(0)},{hero:'gandalf',name:'',ai:true,col:seatCol(1)}])};
 $('start').onclick=()=>{const n=+$('np').value,s=[];for(let i=0;i<n;i++)s.push({hero:$('h'+i).value,name:i===0?$('n0').value.trim():'',ai:i>0,col:seatCol(i)});
  if(new Set(s.map(x=>x.hero)).size!==n){modal(T().dupT,`<p>${T().dupM}</p>`,[{l:T().ok,f:()=>{}}]);return}

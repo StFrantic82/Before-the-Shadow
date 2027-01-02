@@ -107,4 +107,4 @@ Object.assign(RECNAME,{lac:['Hommes du Lac','Men of the Lake','Uomini del Lago']
 Object.assign(RECSYM,{lac:'🐟',riv:'🏠',dun:'🧭'});
 Object.assign(ARTMAP,{lac1:['banner','hero'],lac2:['bow','dep'],lac3:['bow','elf'],lac4:['chest','beo'],lac5:['boat','elf'],lac6:['shield','dep'],lac7:['chest','hero'],lac8:['lembas','beo'],riv1:['sword','gal'],riv2:['star','gal'],riv3:['scroll','gal'],riv4:['sword','dep'],riv5:['wanderer','elf'],riv6:['hall','gal'],riv7:['lembas','gal'],riv8:['star','hero'],dun1:['star','hero'],dun2:['wanderer','elf'],dun3:['shield','hero'],dun4:['sword','hero'],dun5:['wanderer','dep'],dun6:['cloak','elf'],dun7:['road','dep'],dun8:['inn','beo']});
 genTx(Object.keys(SH).filter(k=>SH[k].sc===2||SH[k].sc===3));
-const SYMK=sc=>({1:'peak',2:'step',3:'tower',4:'eye',5:'gate'})[sc]||'moon';
+const SYMK=sc=>({1:'peak',2:'step',3:'tower',4:'eye',5:'gate',6:'fire'})[sc]||'moon';

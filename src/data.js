@@ -210,3 +210,5 @@ const ENC={
  ferry1:{ty:'riviere',c:'I',e:[{op:'river'},{op:'draw',n:1}],v:4,n:['Le passeur','The Ferryman','Il traghettatore'],tx:['Allez sur n’importe quel autre lieu [[riviere]], puis piochez 1 carte.','Go to any other [[riviere]] location, then draw 1 card.','Vai in qualsiasi altro luogo [[riviere]], poi pesca 1 carta.']},
  gleam1:{ty:'riviere',c:'S',e:[{op:'draw',n:3},{op:'cor',n:1}],v:4,n:['Un éclat dans les roseaux','A Gleam in the Reeds','Un bagliore tra le canne'],tx:['Piochez 3 cartes et prenez 1 Corruption.','Draw 3 cards and take 1 Corruption.','Pesca 3 carte e prendi 1 Corruzione.']},
  fish2:{ty:'riviere',c:'I',e:[{op:'draw',n:2}],v:4,n:['La pêche du soir','The Evening Catch','La pesca della sera'],tx:['Piochez 2 cartes.','Draw 2 cards.','Pesca 2 carte.']}};
+// boîtes de jeu : base puis extensions (SCN[].ext donne la boîte)
+const BOXN=[['Jeu de base','Base game','Gioco base'],['Extension Moria','Moria expansion','Espansione Moria'],['Extension Rohan','Rohan expansion','Espansione Rohan'],['Extension Gondor','Gondor expansion','Espansione Gondor'],['Extension Erebor','Erebor expansion','Espansione Erebor']];

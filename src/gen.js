@@ -1,7 +1,7 @@
 // parties entre IA : node gen.js N ; SC, NP, LV (niveaux par siège, ex. "std,heur"), OUT (jeu de données), HEROES
 const fs=require('fs'),d=process.env.DIR||__dirname+'/';const N=+process.argv[2]||10,E=process.env;
 const rd=f=>fs.readFileSync(d+f,'utf8');const Q=[];
-const src=['text.js','reuse.js','data.js','scen.js','s23.js','s23t.js','s5.js','heroes.js','deckval.js','names.js','engine.js','ai.js'].map(rd).join('\n')+'\n'+(fs.existsSync(E.NET||d+'netw.js')?fs.readFileSync(E.NET||d+'netw.js','utf8'):'');
+const src=['text.js','reuse.js','data.js','scen.js','s23.js','s23t.js','s5.js','s6.js','heroes.js','deckval.js','names.js','engine.js','ai.js'].map(rd).join('\n')+'\n'+(fs.existsSync(E.NET||d+'netw.js')?fs.readFileSync(E.NET||d+'netw.js','utf8'):'');
 const pre=`const tsz=()=>1,ART={},glo=()=>'',foot=()=>'',fxBox=()=>'';const NET={on:false};const drives=()=>true,mine=()=>false,location={hash:'#fast'},localStorage={getItem:()=>null,setItem(){}};const document={getElementById:()=>({classList:{contains:()=>false}})};let tutoPending=false;let clearTimeout=()=>{};
 const tel=()=>{};function briefing(){beginTurn()}function recStat(){}
 function render(){if(SIMQ)return;checkLast();if(G&&!G.over)scheduleAI()}

@@ -6,7 +6,7 @@ Un jeu de **Simone Luciani & Matthieu Verdier** · 2 à 4 joueurs · 14 ans et +
 
 Prototype jouable d'un jeu de société de deckbuilding et d'aventure en Terre du Milieu, entre 2951 et 3018 du Troisième Âge. Le Conseil Blanc envoie ses héros contenir l'Ombre, mais chacun brigue la gloire.
 
-**Scénarios jouables :** 1. Les Orques des Monts Brumeux (★☆☆☆☆), une course entre héros sans défaite possible, idéale pour apprendre ; 2. La Traque de Gollum (★★☆☆☆), retrouver Gollum et le livrer à Thranduil avant les Chasseurs ; 3. Les Archives de Fornost (★★★☆☆), sauver 8 archives avant que l'ombre d'Angmar n'en détruise 4 ; 4. Assaut sur Dol Guldur (★★★★☆), contenir le Rituel du Nécromancien et mener l'Assaut du Conseil Blanc. Vous jouez un héros contre 1 à 3 héros menés par l'IA, ou en ligne. Extension Moria : 5. La Colonie de Balin (★★☆☆☆), explorer des salles cachées et rapporter 8 trésors avant que les orques n'emportent la Colonie.
+**Scénarios jouables :** 1. Les Orques des Monts Brumeux (★☆☆☆☆), une course entre héros sans défaite possible, idéale pour apprendre ; 2. La Traque de Gollum (★★☆☆☆), retrouver Gollum et le livrer à Thranduil avant les Chasseurs ; 3. Les Archives de Fornost (★★★☆☆), sauver 8 archives avant que l'ombre d'Angmar n'en détruise 4 ; 4. Assaut sur Dol Guldur (★★★★☆), contenir le Rituel du Nécromancien et mener l'Assaut du Conseil Blanc. Vous jouez un héros contre 1 à 3 héros menés par l'IA, ou en ligne. Extension Moria : 5. La Colonie de Balin (★★☆☆☆), explorer des salles cachées et rapporter 8 trésors avant que les orques n'emportent la Colonie ; 6. Le Fléau de Durin (★★★★★), retrouver 3 Runes, attirer le Fléau sur le Pont et le rompre sous lui avant qu'il n'atteigne la Porte de l'Est.
 
 ## Jouer
 
@@ -28,7 +28,7 @@ Ouvre `index.html` dans un navigateur, ou utilise le lien GitHub Pages ci-dessus
 ## Contenu du prototype
 
 - **Icônes** : ⚔️ Combat, 👑 Influence, 📜 Sagesse, 🌿 Vigilance (passive), 💍 Anneau (n'importe quelle icône).
-- **Decks Alliés** : Béornides, Elfes sylvains, Galadhrim, Hommes des Bois, Hommes du Lac et de Dale, Fondcombe, Dúnedain (8 cartes et 6 illustrations chacun, coût en Influence, chaque carte rapporte 1 à 3 gloire).
+- **Decks Alliés** : Béornides, Elfes sylvains, Galadhrim, Hommes des Bois, Hommes du Lac et de Dale, Fondcombe, Dúnedain ; extension Moria Colonie de Balin et Nains des Monts de Fer (8 cartes et 6 illustrations chacun, coût en Influence, chaque carte rapporte 1 à 3 gloire).
 - **Cartes Héros et Alliés** : une carte se joue soit pour son mouvement, soit pour ses icônes et son effet, qui s'ajoutent. Une botte ✱ a une valeur variable, donnée dans le cadre de la carte.
 - **Héros** : boîte de base Aragorn ●○○, Legolas ●○○, Éowyn ●●○, Boromir ●●○, Bilbo ●●○, Gandalf ●●● ; extension Moria Gimli ●●○, Galadriel ●●● et Elrond ●●○ ; extension Rohan Saruman ●●● et Treebeard ●●○. Chaque deck compte 12 cartes et 10 illustrations, dont 1 carte qui reste en jeu.
 - **Plateaux de héros** : environ 15 cm de large, avec des places pour des cubes de 8 mm. Le Pouvoir du héros y est imprimé ; Gandalf a en plus 4 petites cartes Sort. **Aide de jeu** : 1 carte recto verso par joueur (56 × 87 mm), le tour au recto, les actions au verso.
